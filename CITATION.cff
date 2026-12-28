@@ -1,13 +1,9 @@
-# Metadatos de citación (formato CFF 1.2.0). GitHub los usa para el botón "Cite this repository".
-# IMPORTANTE: si existe .zenodo.json, Zenodo usa SOLO ese archivo al archivar.
-# Mantén título, versión, autores y licencia IDÉNTICOS en ambos archivos.
-#
 cff-version: 1.2.0
 message: "Si usas este material, cítalo con los metadatos siguientes."
 type: dataset
 title: "Ecuaciones Diferenciales. Curso 2026: sesiones, ejercicios y banco de preguntas"
-version: "1.0.0"
-date-released: "2026-12-28"          # ajustar a la fecha real del release
+version: "V.0.1"
+date-released: "2026-12-28"         
 abstract: >-
   Sitio web de un curso universitario de Ecuaciones Diferenciales en 22 sesiones
   (ED de primer orden, de segundo orden, sistemas de ED y transformada de Laplace),
