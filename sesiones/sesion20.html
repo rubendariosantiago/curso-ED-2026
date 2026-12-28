@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 20: Impulsos y convolución</title>
+
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/quiz.css">
+
+    <script src="../assets/js/mathjax-config.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body data-session="20">
+    <div class="container">
+
+        <header class="session-header">
+            <p class="session-meta">Unidad 4 · Transformada de Laplace · Sesión 20</p>
+            <h1>Impulsos y convolución</h1>
+        </header>
+
+        <!-- ================= SECCIÓN 1 ================= -->
+        <section id="teoria">
+            <h2>1. Marco teórico y fundamentos matemáticos</h2>
+
+            <p>Un martillazo, el golpe de un bate o una descarga eléctrica instantánea actúan durante un tiempo tan corto que no importa cómo varía la fuerza, sino su efecto acumulado. Esta sesión formaliza esa idea con la <strong>delta de Dirac</strong> y estudia una operación, la <strong>convolución</strong>, que expresa la respuesta de un sistema a <em>cualquier</em> forzamiento a partir de su respuesta a un impulso.</p>
+
+            <div class="box box-theory">
+                <h3>Impulso y delta de Dirac</h3>
+                <p>Si una fuerza $F(t)$ actúa sobre una masa durante un intervalo corto, su <strong>impulso</strong> es $J=\int F\,dt$ y, por la segunda ley de Newton, es igual al cambio de momento: $m\,\Delta v=J$. Para modelar un impulso unitario en $t=a$ consideramos pulsos cada vez más angostos y más altos con área $1$:</p>
+                $$d_\varepsilon(t-a)=\frac1\varepsilon\Big[U(t-a)-U(t-a-\varepsilon)\Big],\qquad\int_0^\infty d_\varepsilon\,dt=1.$$
+                <p>La <strong>delta de Dirac</strong> $\delta(t-a)$ es el límite de estos pulsos cuando $\varepsilon\to0$. No es una función ordinaria (vale «infinito» en $t=a$ y cero en otro lugar, con área $1$), sino una <em>distribución</em> que se define por su acción sobre funciones continuas, la <strong>propiedad de muestreo</strong>:</p>
+                $$\int_0^\infty f(t)\,\delta(t-a)\,dt=f(a).$$
+                <p>Tomando $f=e^{-st}$ se obtiene la transformada, que también sale del límite de los pulsos, $\dfrac{e^{-as}-e^{-(a+\varepsilon)s}}{\varepsilon s}\to e^{-as}$:</p>
+                $$\mathcal L\{\delta(t-a)\}=e^{-as},\qquad \mathcal L\{\delta(t)\}=1.$$
+                <p>Formalmente, $\delta=U'$: la delta es la «derivada» del escalón, y $U$ es la integral de $\delta$.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Efecto de un impulso en una ecuación diferencial</h3>
+                <p>En $a\,y''+b\,y'+c\,y=A\,\delta(t-t_0)$, integrar alrededor de $t_0$ muestra que $y$ es continua y que $y'$ tiene un <em>salto</em>:</p>
+                $$y'(t_0^+)-y'(t_0^-)=\frac{A}{a}.$$
+                <p>En una masa, $a=m$, $A=J$ y el salto $J/m$ es el cambio de velocidad. Por tanto, un impulso en $t_0$ equivale a aplicar la ecuación homogénea con una nueva velocidad inicial. Con Laplace no hay que tratarlo aparte: el término $A\,e^{-t_0s}$ se incluye en la transformada y se antitransforma con el segundo teorema de traslación.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Convolución</h3>
+                <p>La <strong>convolución</strong> de $f$ y $g$ (definidas para $t\ge0$) es</p>
+                $$(f*g)(t)=\int_0^tf(\tau)\,g(t-\tau)\,d\tau.$$
+                <p>Es conmutativa, asociativa y distributiva respecto a la suma, y la delta es su elemento neutro: $f*\delta=f$. El resultado central es que <strong>convierte la convolución en un producto</strong>:</p>
+                $$\mathcal L\{f*g\}=F(s)\,G(s),\qquad \mathcal L^{-1}\{F(s)\,G(s)\}=(f*g)(t).$$
+                <p>Demostración: $\mathcal L\{f*g\}=\int_0^\infty\left(\int_0^tf(\tau)g(t-\tau)d\tau\right)e^{-st}dt$. La región de integración es $0\le\tau\le t\lt\infty$; al cambiar el orden, $\int_0^\infty f(\tau)\left(\int_\tau^\infty g(t-\tau)e^{-st}dt\right)d\tau$. Con $u=t-\tau$ la integral interna es $e^{-s\tau}G(s)$, y queda $F(s)G(s)$. Observa que <em>no</em> es cierto que $\mathcal L\{fg\}=FG$: el producto de transformadas corresponde a la convolución, no al producto de funciones.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Respuesta al impulso y solución de una ED con forzamiento arbitrario</h3>
+                <p>Considera $a\,y''+b\,y'+c\,y=f(t)$ con condiciones iniciales nulas. La transformada da $Y(s)=\dfrac{F(s)}{P(s)}$, con $P(s)=as^2+bs+c$. Si definimos la <strong>respuesta al impulso</strong> (o función de Green)</p>
+                $$g(t)=\mathcal L^{-1}\left\{\frac1{P(s)}\right\},$$
+                <p>que es la solución con $f=\delta(t)$, entonces el teorema de convolución da la fórmula</p>
+                $$y(t)=(g*f)(t)=\int_0^tg(t-\tau)\,f(\tau)\,d\tau.$$
+                <p>La interpretación física es la <em>superposición</em>: el forzamiento se descompone en una sucesión de impulsos $f(\tau)\,d\tau$ aplicados en cada instante $\tau$; el sistema responde a cada uno con $g(t-\tau)$, y la respuesta total es la suma. El método vale para cualquier $f$ que se pueda integrar, aunque no tenga transformada sencilla. La función $\dfrac1{P(s)}$ se llama <em>función de transferencia</em>.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Ecuaciones integrales de tipo convolución</h3>
+                <p>Una ecuación de Volterra $y(t)=h(t)+\int_0^tk(t-\tau)\,y(\tau)\,d\tau$ es $y=h+k*y$. Al transformar, $Y=H+KY$, y por tanto $Y=\dfrac{H}{1-K}$. La estrategia es la misma de siempre: transformar, despejar y antitransformar.</p>
+            </div>
+
+            <div class="box box-danger">
+                <h3>Errores comunes</h3>
+                <ul>
+                    <li>Tratar a la delta como una función con valor numérico en $t=a$. Solo tiene sentido dentro de una integral.</li>
+                    <li>Calcular la transformada de una convolución con las fórmulas equivocadas de $F$ y $G$: por ejemplo, $\mathcal L\{e^t\}=\dfrac{1}{s-1}$, no $\dfrac1{s+1}$.</li>
+                    <li>Escribir mal los límites o los argumentos de la convolución: $\int_0^tf(\tau)g(t-\tau)\,d\tau$ (de $0$ a $t$, con $t-\tau$ en la segunda función).</li>
+                    <li>Suponer que $f*1=f$. El neutro de la convolución es la delta; $1*f$ es la integral $\int_0^tf$.</li>
+                    <li>Con la delta en $t=0$, confundir $y'(0^-)$ con $y'(0^+)$: el impulso en el origen se incorpora como parte del forzamiento, con las condiciones iniciales en $0^-$.</li>
+                </ul>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 2 ================= -->
+        <section id="ejercicios">
+            <h2>2. Ejercicios resueltos</h2>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 1. Convoluciones directas y sus transformadas</div>
+                <div class="exercise-statement">Calcula $t*e^{t}$, $\;\sin2t*\cos2t$ y $\;e^{2t}*e^{2t}$, y comprueba el teorema de convolución con sus transformadas.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Para la primera, $t*e^t=\displaystyle\int_0^t\tau e^{t-\tau}d\tau=e^t\int_0^t\tau e^{-\tau}d\tau$. La integral por partes es $\big[-e^{-\tau}(\tau+1)\big]_0^t=1-(t+1)e^{-t}$, y entonces</p>
+                    $$t*e^t=e^t\big(1-(t+1)e^{-t}\big)=e^t-t-1.$$
+                    <p>Para la segunda usamos $2\sin A\cos B=\sin(A+B)+\sin(A-B)$ con $A=2\tau$, $B=2t-2\tau$, de modo que el integrando es $\tfrac12\big[\sin2t+\sin(4\tau-2t)\big]$:</p>
+                    $$\sin2t*\cos2t=\tfrac12\Big[\tau\sin2t-\tfrac14\cos(4\tau-2t)\Big]_0^t=\tfrac12t\sin2t,$$
+                    <p>porque los términos con coseno se cancelan por ser el coseno una función par. La tercera es inmediata, ya que $e^{2\tau}e^{2(t-\tau)}=e^{2t}$ no depende de $\tau$:</p>
+                    $$e^{2t}*e^{2t}=\int_0^te^{2t}d\tau=t\,e^{2t}.$$
+                    <p>Comprobación con el teorema: $\mathcal L\{t\}\,\mathcal L\{e^t\}=\dfrac1{s^2}\cdot\dfrac1{s-1}$, que coincide con $\mathcal L\{e^t-t-1\}=\dfrac1{s-1}-\dfrac1{s^2}-\dfrac1s=\dfrac{1}{s^2(s-1)}$. Del mismo modo, $\dfrac{2}{s^2+4}\cdot\dfrac{s}{s^2+4}=\dfrac{2s}{(s^2+4)^2}$ es la transformada de $\tfrac12t\sin2t$, y $\dfrac{1}{(s-2)^2}$ la de $te^{2t}$.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 2. Transformadas inversas con el teorema de convolución</div>
+                <div class="exercise-statement">Encuentra $\mathcal L^{-1}\left\{\dfrac{1}{s^2(s+1)}\right\}$ y $\mathcal L^{-1}\left\{\dfrac{1}{(s^2+1)^2}\right\}$ usando convolución.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Escribimos cada fracción como un producto de dos transformadas de la tabla. En el primer caso, $\dfrac1{s^2}\cdot\dfrac1{s+1}$ corresponde a $t$ y $e^{-t}$, de modo que</p>
+                    $$f_1(t)=t*e^{-t}=\int_0^t(t-\tau)e^{-\tau}d\tau=t-1+e^{-t}.$$
+                    <p>Se verifica con fracciones parciales: $\dfrac1{s^2(s+1)}=\dfrac1{s^2}-\dfrac1s+\dfrac1{s+1}$. En el segundo, $\dfrac{1}{s^2+1}\cdot\dfrac1{s^2+1}$ corresponde a $\sin t*\sin t$. Con $2\sin A\sin B=\cos(A-B)-\cos(A+B)$, $A=t-\tau$, $B=\tau$,</p>
+                    $$\sin t*\sin t=\tfrac12\int_0^t\big[\cos(t-2\tau)-\cos t\big]d\tau=\tfrac12\Big[-\tfrac12\sin(t-2\tau)-\tau\cos t\Big]_0^t=\tfrac12\big(\sin t-t\cos t\big).$$
+                    <p>Esta transformada inversa, imposible de obtener con la tabla y las fracciones parciales simples, es la que aparece en problemas de resonancia (por ejemplo, la sesión 21).</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 3. Ecuación con un impulso</div>
+                <div class="exercise-statement">Resuelve $y''+4y=\delta(t-\pi)$ con $y(0)=1$ y $y'(0)=0$ e interpreta el resultado.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Al transformar, usando $\mathcal L\{\delta(t-\pi)\}=e^{-\pi s}$, tenemos $s^2Y-s+4Y=e^{-\pi s}$, es decir,</p>
+                    $$Y=\frac{s}{s^2+4}+\frac{1}{s^2+4}\,e^{-\pi s}.$$
+                    <p>El primer término es $\cos2t$. Para el segundo, $\dfrac1{s^2+4}$ proviene de $\tfrac12\sin2t$, y al llevar el factor $e^{-\pi s}$ sustituimos $t\to t-\pi$ y agregamos el escalón; como $\sin(2t-2\pi)=\sin2t$,</p>
+                    $$y(t)=\cos2t+\tfrac12\sin2t\;U(t-\pi).$$
+                    <p>Hasta $t=\pi$ el sistema oscila libremente, con $y(\pi)=1$ y $y'(\pi^-)=0$. En $t=\pi$ el impulso es unitario, así que $y'$ salta en $1$ y $y$ permanece continua, y desde ese instante la oscilación se superpone con una de amplitud $\tfrac12$. Como $\cos 2t$ y $\tfrac12\sin2t$ tienen la misma frecuencia, la suma es una única oscilación de amplitud $\sqrt{1+\tfrac14}$.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 4. Respuesta al impulso y fórmula de convolución</div>
+                <div class="exercise-statement">Para el sistema $x''+2x'+5x=f(t)$ con condiciones nulas, determina la respuesta al impulso $g(t)$ y úsala para hallar la respuesta al forzamiento $f(t)=e^{-t}$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La respuesta al impulso es la solución para $f=\delta(t)$, y su transformada es $\dfrac1{P(s)}$ con $P(s)=s^2+2s+5=(s+1)^2+4$. Completando el cuadrado,</p>
+                    $$g(t)=\mathcal L^{-1}\left\{\frac12\cdot\frac{2}{(s+1)^2+4}\right\}=\tfrac12\,e^{-t}\sin2t.$$
+                    <p>Es una oscilación amortiguada: el golpe unitario da velocidad inicial $1$ y la masa vibra con frecuencia $2$ y decae como $e^{-t}$. Con la fórmula de superposición, la respuesta a $f=e^{-t}$ es</p>
+                    $$x(t)=\int_0^tg(t-\tau)\,e^{-\tau}d\tau=\tfrac12\int_0^te^{-(t-\tau)}\sin\big(2(t-\tau)\big)e^{-\tau}d\tau=\tfrac12\,e^{-t}\int_0^t\sin\big(2(t-\tau)\big)d\tau,$$
+                    <p>porque $e^{-(t-\tau)}e^{-\tau}=e^{-t}$ no depende de $\tau$. La integral vale $\dfrac{1-\cos2t}{2}$, y entonces</p>
+                    $$x(t)=\tfrac14\,e^{-t}\big(1-\cos2t\big)=\tfrac12\,e^{-t}\sin^2t.$$
+                    <p>Se comprueba con la transformada: $X=\dfrac{1}{(s+1)\,[(s+1)^2+4]}$. Con $u=s+1$, $\dfrac1{u(u^2+4)}=\tfrac14\left(\dfrac1u-\dfrac{u}{u^2+4}\right)$, cuya inversa es $\tfrac14e^{-t}(1-\cos2t)$.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 5. Ecuación integral de Volterra</div>
+                <div class="exercise-statement">Resuelve $y(t)=t+\displaystyle\int_0^t\sin(t-\tau)\,y(\tau)\,d\tau$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La integral es la convolución $\sin t*y$, así que la ecuación es $y=t+\sin t*y$. Al transformar,</p>
+                    $$Y=\frac1{s^2}+\frac{1}{s^2+1}\,Y\quad\Longrightarrow\quad Y\left(\frac{s^2}{s^2+1}\right)=\frac1{s^2}\quad\Longrightarrow\quad Y=\frac{s^2+1}{s^4}=\frac1{s^2}+\frac1{s^4}.$$
+                    <p>Con $\mathcal L^{-1}\left\{\dfrac1{s^4}\right\}=\dfrac{t^3}{6}$ resulta</p>
+                    $$y(t)=t+\frac{t^3}{6}.$$
+                    <p>Se puede comprobar directamente: $\int_0^t\sin(t-\tau)\left(\tau+\tfrac{\tau^3}6\right)d\tau=\tfrac{t^3}{6}$, que sumada a $t$ da $y$. En la sección 3 se verifica numéricamente con iteraciones de Picard.</p>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 3 ================= -->
+        <section id="python">
+            <h2>3. Simulación en Python</h2>
+            <p>El script ilustra tres ideas. A la izquierda, la delta de Dirac como límite: pulsos de área $1$ y ancho $\varepsilon$ aplicados al oscilador $y''+4y=d_\varepsilon(t)$ producen respuestas que convergen a la respuesta al impulso $\tfrac12\sin2t$. En el centro, la convolución numérica del ejercicio 4. A la derecha, la ecuación de Volterra del ejercicio 5 resuelta con iteraciones de Picard.</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+
+def conv(a, b, dt):
+    """Convolución discreta (regla del trapecio): integral de a(tau) b(t - tau) de 0 a t."""
+    n = len(a)
+    return dt*(np.convolve(a, b)[:n] - 0.5*(a*b[0] + a[0]*b))
+
+fig, ax = plt.subplots(1, 3, figsize=(16, 4.6))
+
+# 1) La delta como límite de pulsos: y'' + 4y = d_eps(t), y(0) = y'(0) = 0
+t = np.linspace(0, 6, 1200)
+for eps in (1.0, 0.3, 0.05):
+    f = lambda t, u, e=eps: [u[1], (1/e if t < e else 0.0) - 4*u[0]]
+    sol = solve_ivp(f, (0, 6), [0, 0], t_eval=t, rtol=1e-10, atol=1e-12, max_step=eps/20)
+    ax[0].plot(t, sol.y[0], label=f"pulso de ancho ε = {eps}")
+ax[0].plot(t, 0.5*np.sin(2*t), "k--", lw=2, label="impulso: (1/2) sen 2t")
+ax[0].set_title("Delta de Dirac como límite de pulsos"); ax[0].set_xlabel("t"); ax[0].legend(fontsize=8)
+
+# 2) Convolución numérica: x'' + 2x' + 5x = e^{-t}, con g(t) = (1/2) e^{-t} sen 2t
+dt = 0.001
+tt = np.arange(0, 6 + dt, dt)
+g = 0.5*np.exp(-tt)*np.sin(2*tt)
+x_num = conv(g, np.exp(-tt), dt)
+x_exacta = 0.25*np.exp(-tt)*(1 - np.cos(2*tt))
+print("Ej. 4, error máximo de la convolución:", np.max(np.abs(x_num - x_exacta)))
+ax[1].plot(tt, x_exacta, lw=2.2, label="exacta: (1/4) e^{-t}(1 - cos 2t)")
+ax[1].plot(tt[::300], x_num[::300], "ko", ms=4, label="convolución numérica")
+ax[1].set_title("Ej. 4: respuesta por convolución"); ax[1].set_xlabel("t"); ax[1].legend(fontsize=8)
+
+# 3) Volterra y = t + sen*y mediante iteraciones de Picard
+T = 3
+t3 = np.arange(0, T + dt, dt)
+y = t3.copy()
+for k in range(14):
+    y = t3 + conv(np.sin(t3), y, dt)
+print("Ej. 5, error máximo de Picard:", np.max(np.abs(y - (t3 + t3**3/6))))
+ax[2].plot(t3, t3 + t3**3/6, lw=2.2, label="exacta: t + t³/6")
+ax[2].plot(t3[::250], y[::250], "ko", ms=4, label="iteraciones de Picard")
+ax[2].set_title("Ej. 5: ecuación de Volterra"); ax[2].set_xlabel("t"); ax[2].legend(fontsize=8)
+
+for a in ax: a.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()</code></pre>
+            <figure>
+                <img class="figure" src="img/s20fig1.png" alt="Respuestas del oscilador a pulsos cada vez más angostos que convergen a la respuesta al impulso; respuesta por convolución; y solución de la ecuación de Volterra por iteraciones de Picard">
+                <figcaption>Resultado del script.</figcaption>
+            </figure>
+        </section>
+
+        <!-- ================= SECCIÓN 4 ================= -->
+        <section id="ia">
+            <h2>4. Práctica de apoyo con Inteligencia Artificial</h2>
+            <p>Copia el siguiente prompt en tu tutor de IA:</p>
+<pre><code>Actúa como un profesor universitario de Ecuaciones Diferenciales y Señales.
+Explícame, sin demostrar todo, por qué la delta de Dirac es el límite de pulsos
+rectangulares de area 1 y qué significa la propiedad de muestreo.
+Después, para el sistema m x'' + c x' + k x = f(t) con m = 1, c = 2, k = 5,
+pídeme que (1) calcule la respuesta al impulso g(t) con Laplace, (2) escriba la
+solución para un forzamiento arbitrario como una convolución, y (3) evalúe la
+integral para f(t) = 1 y para f(t) = t. Revisa cada paso y corrígeme.
+Por último, dame una ecuación integral de Volterra de convolución y pídeme que
+la resuelva transformando. Pregúntame por qué L{f g} no es F G.</code></pre>
+            <p><strong>Tarea de análisis.</strong> Comprueba con el script (segunda gráfica) la fórmula de convolución del ejercicio 4 para otra entrada, por ejemplo $f(t)=\cos t$.</p>
+        </section>
+
+        <!-- ================= SECCIÓN 5 ================= -->
+        <section id="quiz" class="quiz-container">
+            <h2>5. Autoevaluación interactiva</h2>
+            <p>Cada examen toma 5 preguntas al azar de un banco de 10, con las opciones en orden aleatorio.</p>
+            <div id="quiz-score" class="quiz-score" role="status"></div>
+            <div id="quiz-questions"></div>
+            <div class="btn-group">
+                <button type="button" id="btn-evaluate" class="btn-action btn-evaluate">Evaluar respuestas</button>
+                <button type="button" id="btn-reload" class="btn-action btn-reload">Generar nuevo examen</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="../assets/js/sessions-data.js"></script>
+    <script src="../assets/js/session-ui.js"></script>
+    <script src="../assets/js/quiz-data/sesion20.js"></script>
+    <script src="../assets/js/quiz-engine.js"></script>
+</body>
+</html>

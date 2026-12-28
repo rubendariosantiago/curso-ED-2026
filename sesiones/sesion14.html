@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 14: Métodos numéricos (Euler, Heun y RK4) para ecuaciones diferenciales</title>
+
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/quiz.css">
+
+    <script src="../assets/js/mathjax-config.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body data-session="14">
+    <div class="container">
+
+        <header class="session-header">
+            <p class="session-meta">Unidad 3 · Sistemas de ecuaciones diferenciales · Sesión 14</p>
+            <h1>Métodos numéricos para ED: Euler, Heun y Runge-Kutta de cuarto orden</h1>
+        </header>
+
+        <!-- ================= SECCIÓN 1 ================= -->
+        <section id="teoria">
+            <h2>1. Marco teórico y fundamentos matemáticos</h2>
+
+            <p>La mayoría de las ecuaciones diferenciales que surgen en la práctica, sobre todo las no lineales, no tienen solución en términos de funciones elementales. Aun así, el teorema de existencia y unicidad garantiza que el PVI tiene solución. Los métodos numéricos construyen una aproximación de esa solución en una cantidad finita de puntos.</p>
+
+            <div class="box box-theory">
+                <h3>El problema y la malla</h3>
+                <p>Queremos aproximar la solución del PVI</p>
+                $$y'=f(t,y),\qquad y(t_0)=y_0,$$
+                <p>en los puntos $t_n=t_0+nh$, donde $h$ es el <strong>tamaño de paso</strong>. Escribimos $y_n\approx y(t_n)$. Todos los métodos de esta sesión son de <em>un paso</em>: calculan $y_{n+1}$ a partir de $y_n$ únicamente.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Los tres métodos</h3>
+                <p><strong>Euler.</strong> Sigue la recta tangente en $(t_n,y_n)$. Surge del desarrollo de Taylor $y(t+h)=y(t)+h\,y'(t)+\frac{h^2}{2}y''(\xi)$ al truncar después del término lineal:</p>
+                $$y_{n+1}=y_n+h\,f(t_n,y_n).$$
+                <p><strong>Heun</strong> (Euler mejorado, Runge-Kutta de orden 2). Predice con Euler y corrige promediando las pendientes en los dos extremos del intervalo, que equivale a la regla del trapecio:</p>
+                \begin{align*}
+                k_1&=f(t_n,y_n),\\
+                k_2&=f(t_n+h,\;y_n+h\,k_1),\\
+                y_{n+1}&=y_n+\frac h2\,(k_1+k_2).
+                \end{align*}
+                <p><strong>Runge-Kutta de cuarto orden (RK4).</strong> Combina cuatro pendientes, con pesos que reproducen la regla de Simpson:</p>
+                \begin{align*}
+                k_1&=f(t_n,y_n), & k_2&=f\!\left(t_n+\tfrac h2,\;y_n+\tfrac h2k_1\right),\\
+                k_3&=f\!\left(t_n+\tfrac h2,\;y_n+\tfrac h2k_2\right), & k_4&=f(t_n+h,\;y_n+h\,k_3),
+                \end{align*}
+                $$y_{n+1}=y_n+\frac h6\,(k_1+2k_2+2k_3+k_4).$$
+            </div>
+
+            <div class="box box-theory">
+                <h3>Error y orden de convergencia</h3>
+                <p>El <strong>error local de truncamiento</strong> es el error cometido en <em>un</em> paso partiendo de la solución exacta. El <strong>error global</strong> es la acumulación de esos errores en $N=(T-t_0)/h$ pasos: se pierde una potencia de $h$. Un método es de orden $p$ si el error global es $O(h^p)$, es decir, $E\approx Ch^p$. Al dividir $h$ entre $2$, el error se divide entre $2^p$.</p>
+                <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Método</th><th>Error local</th><th>Error global</th><th>Evaluaciones de $f$ por paso</th><th>Al dividir $h$ entre 2</th></tr></thead>
+                    <tbody>
+                        <tr><td>Euler</td><td>$O(h^2)$</td><td>$O(h)$</td><td>1</td><td>El error se divide entre $2$.</td></tr>
+                        <tr><td>Heun</td><td>$O(h^3)$</td><td>$O(h^2)$</td><td>2</td><td>Se divide entre $4$.</td></tr>
+                        <tr><td>RK4</td><td>$O(h^5)$</td><td>$O(h^4)$</td><td>4</td><td>Se divide entre $16$.</td></tr>
+                    </tbody>
+                </table>
+                </div>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Estabilidad</h3>
+                <p>Para la ecuación de prueba $y'=\lambda y$ con $\lambda\lt0$ (solución que decae), cada método multiplica $y_n$ por un factor de amplificación $R(z)$, con $z=h\lambda$, y la aproximación decae solo si $|R(z)|\lt1$:</p>
+                $$R_{\text{Euler}}=1+z,\qquad R_{\text{Heun}}=1+z+\frac{z^2}{2},\qquad R_{\text{RK4}}=1+z+\frac{z^2}{2}+\frac{z^3}{6}+\frac{z^4}{24}.$$
+                <p>Para Euler esto exige $h\lt\dfrac{2}{|\lambda|}$; para Heun también $h\lt\dfrac2{|\lambda|}$; para RK4, $h\lt\dfrac{2.78}{|\lambda|}$. Un paso mayor produce oscilaciones que crecen, aunque la solución exacta decaiga. Cuando un problema combina escalas muy distintas (rigidez), la estabilidad, y no la precisión, limita el paso.</p>
+            </div>
+
+            <div class="box box-danger">
+                <h3>Errores comunes</h3>
+                <ul>
+                    <li>Confundir error local y global: Euler es de orden $1$ globalmente, aunque su error por paso sea $O(h^2)$.</li>
+                    <li>Elegir $h$ por la precisión deseada sin comprobar la estabilidad: con $y'=-20y$ y $h=0.12$, Euler explota.</li>
+                    <li>En ecuaciones no autónomas, olvidar avanzar $t$ en $k_2$, $k_3$ y $k_4$ (por ejemplo, evaluar $f(t_n,\dots)$ en lugar de $f(t_n+h/2,\dots)$).</li>
+                    <li>Creer que reducir $h$ siempre mejora el resultado: por debajo de cierto valor domina el error de redondeo.</li>
+                    <li>No validar: conviene comparar con una solución conocida, con otro $h$ o con otro método.</li>
+                </ul>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 2 ================= -->
+        <section id="ejercicios">
+            <h2>2. Ejercicios resueltos</h2>
+
+            <p>Los cuatro primeros ejercicios usan el PVI $y'=t+y$, $y(0)=1$, cuya solución exacta, $y(t)=2e^{t}-t-1$, permite medir el error: $y(0.2)=1.242806$ y $y(0.3)=1.399718$.</p>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 1. Método de Euler</div>
+                <div class="exercise-statement">Aproxima $y(0.3)$ con el método de Euler y $h=0.1$, y calcula el error.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Con $f(t,y)=t+y$, el primer avance es $y_1=1+0.1\,(0+1)=1.1$. Con esa nueva pareja $(t_1,y_1)=(0.1,\,1.1)$, la pendiente es $f=1.2$ y</p>
+                    $$y_2=1.1+0.1\,(0.1+1.1)=1.22.$$
+                    <p>El tercer avance usa $(t_2,y_2)=(0.2,\,1.22)$, con pendiente $1.42$:</p>
+                    $$y_3=1.22+0.1\,(0.2+1.22)=1.362.$$
+                    <p>El valor exacto es $1.399718$, de modo que el error es $0.0377$ (un $2.7\,\%$). Euler subestima porque la solución es convexa y la tangente queda por debajo de la curva.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 2. Método de Heun</div>
+                <div class="exercise-statement">Repite el ejercicio 1 con el método de Heun y $h=0.1$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>En el primer paso, $k_1=f(0,1)=1$, la predicción de Euler es $y_0+hk_1=1.1$ y $k_2=f(0.1,\,1.1)=1.2$. Entonces</p>
+                    $$y_1=1+\frac{0.1}{2}(1+1.2)=1.11.$$
+                    <p>En el segundo, $k_1=f(0.1,\,1.11)=1.21$, la predicción es $1.11+0.121=1.231$ y $k_2=f(0.2,\,1.231)=1.431$, así que</p>
+                    $$y_2=1.11+0.05\,(1.21+1.431)=1.24205.$$
+                    <p>En el tercero, $k_1=f(0.2,\,1.24205)=1.44205$, la predicción es $1.386255$ y $k_2=f(0.3,\,1.386255)=1.686255$, y</p>
+                    $$y_3=1.24205+0.05\,(1.44205+1.686255)=1.398465.$$
+                    <p>El error es $0.00125$, unas $30$ veces menor que el de Euler con el mismo paso y solo con el doble de evaluaciones de $f$.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 3. Runge-Kutta de cuarto orden</div>
+                <div class="exercise-statement">Aproxima $y(0.2)$ con un solo paso de RK4 con $h=0.2$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Calculamos las cuatro pendientes. La primera es $k_1=f(0,1)=1$. La segunda se evalúa en el punto medio con la pendiente $k_1$: $k_2=f(0.1,\,1+0.1\cdot1)=1.2$. La tercera usa $k_2$: $k_3=f(0.1,\,1+0.1\cdot1.2)=1.22$. La cuarta se evalúa al final del paso con $k_3$: $k_4=f(0.2,\,1+0.2\cdot1.22)=f(0.2,\,1.244)=1.444$. Entonces</p>
+                    $$y_1=1+\frac{0.2}{6}\,(1+2\cdot1.2+2\cdot1.22+1.444)=1+\frac{0.2}{6}(7.284)=1.2428.$$
+                    <p>El valor exacto es $1.242806$ y el error es $5.5\times10^{-6}$: con un solo paso de longitud $0.2$, RK4 es unas $8000$ veces más preciso que Euler con $h=0.2$ ($0.0428$).</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 4. Verificación experimental del orden</div>
+                <div class="exercise-statement">Calcula $y(0.2)$ con Euler y con Heun usando $h=0.2$ y $h=0.1$, y comprueba el orden de convergencia con el cociente de errores.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Con Euler y $h=0.2$ se necesita un paso: $y_1=1+0.2\cdot1=1.2$, con error $0.04281$. Con $h=0.1$ se tienen dos pasos y el resultado es $1.22$, con error $0.02281$. Con Heun y $h=0.2$: $k_1=1$, $k_2=f(0.2,\,1.2)=1.4$ y $y_1=1+0.1\,(2.4)=1.24$, con error $0.00281$; con $h=0.1$ resulta $1.24205$, con error $0.000756$. Los cocientes son</p>
+                    $$\frac{E_{\text{Euler}}(0.2)}{E_{\text{Euler}}(0.1)}=\frac{0.04281}{0.02281}\approx1.88\approx2^1,\qquad \frac{E_{\text{Heun}}(0.2)}{E_{\text{Heun}}(0.1)}=\frac{0.00281}{0.000756}\approx3.71\approx2^2.$$
+                    <p>Euler es de orden $1$ y Heun de orden $2$; los cocientes se acercan a $2$ y $4$ a medida que $h\to0$. En la práctica, $p\approx\log_2\big(E(h)/E(h/2)\big)$ sirve para estimar el orden de un método cuando no se conoce la solución exacta, usando soluciones con tres pasos distintos.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 5. Estabilidad numérica</div>
+                <div class="exercise-statement">Para $y'=-20y$, $y(0)=1$ (solución exacta $e^{-20t}$), determina el valor máximo de $h$ para que Euler sea estable y compara los tres métodos con $h=0.12$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Con Euler, $y_{n+1}=y_n(1-20h)$, así que $y_n=(1-20h)^n$. La aproximación decae solo si $|1-20h|\lt1$, es decir, si $0\lt h\lt0.1$. Con $h=0.12$ el factor es $z=-2.4$, y los factores de amplificación son</p>
+                    \begin{align*}
+                    R_{\text{Euler}}(-2.4)&=1-2.4=-1.4,\\
+                    R_{\text{Heun}}(-2.4)&=1-2.4+2.88=1.48,\\
+                    R_{\text{RK4}}(-2.4)&=1-2.4+2.88-2.304+1.3824=0.5584.
+                    \end{align*}
+                    <p>Euler y Heun tienen $|R|\gt1$ y por tanto $y_n$ crece oscilando ($-1.4$ en cada paso), aunque la solución exacta decae a cero: es inestabilidad numérica, no error de truncamiento. RK4, con una región de estabilidad mayor ($|z|\lt2.78$), decae, aunque con poca precisión cuantitativa. Este fenómeno se agrava en los sistemas rígidos, como se verá en la sesión 15.</p>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 3 ================= -->
+        <section id="python">
+            <h2>3. Simulación en Python</h2>
+            <p>Los tres métodos se implementan en una sola función genérica. El script mide el error global de cada método frente a $h$ en escala logarítmica (las pendientes son los órdenes $1$, $2$ y $4$) y reproduce la inestabilidad del ejercicio 5.</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+
+def euler(f, t, y, h):
+    return y + h*f(t, y)
+
+def heun(f, t, y, h):
+    k1 = f(t, y)
+    k2 = f(t + h, y + h*k1)
+    return y + h/2*(k1 + k2)
+
+def rk4(f, t, y, h):
+    k1 = f(t, y)
+    k2 = f(t + h/2, y + h/2*k1)
+    k3 = f(t + h/2, y + h/2*k2)
+    k4 = f(t + h, y + h*k3)
+    return y + h/6*(k1 + 2*k2 + 2*k3 + k4)
+
+def integrar(metodo, f, t0, y0, T, h):
+    n = int(round((T - t0)/h))
+    t = t0 + h*np.arange(n + 1)
+    y = np.zeros(n + 1); y[0] = y0
+    for i in range(n):
+        y[i + 1] = metodo(f, t[i], y[i], h)
+    return t, y
+
+metodos = {"Euler": euler, "Heun": heun, "RK4": rk4}
+fig, ax = plt.subplots(1, 3, figsize=(16, 4.8))
+
+# --- Error global en t = 1 para y' = t + y, y(0) = 1 ---
+f = lambda t, y: t + y
+exacta = lambda t: 2*np.exp(t) - t - 1
+hs = np.array([0.2, 0.1, 0.05, 0.025, 0.0125])
+for nombre, m in metodos.items():
+    err = [abs(integrar(m, f, 0, 1, 1, h)[1][-1] - exacta(1)) for h in hs]
+    pendiente = np.polyfit(np.log(hs), np.log(err), 1)[0]
+    ax[0].loglog(hs, err, "o-", label=f"{nombre} (orden ≈ {pendiente:.2f})")
+    print(f"{nombre}: orden estimado = {pendiente:.2f}")
+ax[0].set_title("Error global en t = 1"); ax[0].set_xlabel("h"); ax[0].set_ylabel("|error|")
+ax[0].legend(); ax[0].grid(alpha=0.3, which="both")
+
+# --- Soluciones con paso grande h = 0.5 ---
+t = np.linspace(0, 3, 300)
+ax[1].plot(t, exacta(t), "k", lw=2, label="exacta")
+for nombre, m in metodos.items():
+    ax[1].plot(*integrar(m, f, 0, 1, 3, 0.5), "o--", ms=4, label=nombre)
+ax[1].set_title("y' = t + y con h = 0.5"); ax[1].set_xlabel("t"); ax[1].legend(); ax[1].grid(alpha=0.3)
+
+# --- Estabilidad: y' = -20 y con h = 0.12 ---
+g = lambda t, y: -20*y
+t = np.linspace(0, 1.5, 300)
+ax[2].plot(t, np.exp(-20*t), "k", lw=2, label="exacta")
+for nombre, m in metodos.items():
+    ax[2].plot(*integrar(m, g, 0, 1, 1.5, 0.12), "o--", ms=4, label=nombre)
+ax[2].set_ylim(-3, 3)
+ax[2].set_title("y' = -20y con h = 0.12 (inestabilidad)"); ax[2].set_xlabel("t")
+ax[2].legend(); ax[2].grid(alpha=0.3)
+
+plt.tight_layout()
+plt.show()</code></pre>
+            <figure>
+                <img class="figure" src="img/s14fig1.png" alt="Error global en escala logarítmica con pendientes 1, 2 y 4; soluciones con paso grande; e inestabilidad de Euler y Heun con paso 0.12">
+                <figcaption>Resultado del script.</figcaption>
+            </figure>
+        </section>
+
+        <!-- ================= SECCIÓN 4 ================= -->
+        <section id="ia">
+            <h2>4. Práctica de apoyo con Inteligencia Artificial</h2>
+            <p>Copia el siguiente prompt en tu tutor de IA:</p>
+<pre><code>Actúa como un profesor universitario de Métodos Numéricos y Ecuaciones Diferenciales.
+Considera el PVI y' = y - t^2 + 1, y(0) = 0.5 en [0, 2].
+Pídeme que calcule a mano, una etapa a la vez, un paso de Euler, de Heun y
+de RK4 con h = 0.5, y que explique de dónde sale cada pendiente k_i.
+Después de cada cálculo, compara mi resultado con la solución exacta
+y(t) = (t+1)^2 - 0.5 e^t y corrígeme.
+Al final, pregúntame (1) cómo estimaría el orden del método sin conocer la
+solución exacta y (2) por qué, con y' = -50y, un paso h = 0.05 hace explotar
+a Euler pero no a la solución exacta.</code></pre>
+            <p><strong>Tarea de análisis.</strong> Verifica que $y=(t+1)^2-0.5e^t$ satisface la ecuación y la condición inicial.</p>
+        </section>
+
+        <!-- ================= SECCIÓN 5 ================= -->
+        <section id="quiz" class="quiz-container">
+            <h2>5. Autoevaluación interactiva</h2>
+            <p>Cada examen toma 5 preguntas al azar de un banco de 10, con las opciones en orden aleatorio.</p>
+            <div id="quiz-score" class="quiz-score" role="status"></div>
+            <div id="quiz-questions"></div>
+            <div class="btn-group">
+                <button type="button" id="btn-evaluate" class="btn-action btn-evaluate">Evaluar respuestas</button>
+                <button type="button" id="btn-reload" class="btn-action btn-reload">Generar nuevo examen</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="../assets/js/sessions-data.js"></script>
+    <script src="../assets/js/session-ui.js"></script>
+    <script src="../assets/js/quiz-data/sesion14.js"></script>
+    <script src="../assets/js/quiz-engine.js"></script>
+</body>
+</html>

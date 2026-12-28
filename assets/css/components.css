@@ -1,0 +1,46 @@
+/* ==========================================================
+   components.css — cajas, ejercicios, código, navegación, índice
+   ========================================================== */
+
+/* Cajas de teoría y errores comunes */
+.box { padding: 24px 28px; border-radius: 10px; margin: 24px 0; border-left: 5px solid; }
+.box > :last-child { margin-bottom: 0; }
+.box-theory { background-color: var(--accent-box-bg); border-color: var(--accent-box-border); }
+.box-theory h3 { color: #1e40af; margin-top: 0; }
+.box-danger { background-color: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+.box-danger h3 { color: var(--danger-text); margin-top: 0; }
+.box-danger p, .box-danger li { color: var(--danger-text); }
+
+/* Ejercicios resueltos */
+.exercise-card { background: #fafafa; border: 1px solid var(--border-color); border-radius: 12px; padding: 25px; margin: 30px 0; }
+.exercise-title { font-size: 1.15rem; font-weight: 700; color: var(--primary-accent); margin-bottom: 12px; }
+.exercise-statement { font-size: 1.05rem; color: var(--primary); margin-bottom: 15px; padding: 16px 20px; background: #fff; border-radius: 8px; border-left: 4px solid var(--secondary); }
+.exercise-statement > :last-child { margin-bottom: 0; }
+.solution-tag { color: var(--solution-color); font-weight: 800; font-size: 1.1rem; margin-top: 15px; margin-bottom: 12px; display: block; text-transform: uppercase; letter-spacing: 0.05em; }
+.exercise-body p { margin-bottom: 14px; }
+
+/* Código */
+.code-block { position: relative; }
+pre { background-color: #0f172a; color: #f8fafc; padding: 20px; border-radius: 10px; overflow-x: auto; font-family: var(--font-code); font-size: 0.9rem; margin: 20px 0; line-height: 1.5; }
+.btn-copy { position: absolute; top: 10px; right: 10px; background: #334155; color: #f8fafc; border: 0; border-radius: 6px; padding: 6px 12px; font-size: 0.8rem; cursor: pointer; }
+.btn-copy:hover { background: #475569; }
+
+/* Navegación entre sesiones (superior e inferior) */
+.session-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; font-size: 0.95rem; }
+.session-nav.bottom { margin: 40px 0 0; padding-top: 20px; border-top: 1px solid var(--border-color); }
+.session-nav a { text-decoration: none; padding: 8px 14px; border: 1px solid var(--border-color); border-radius: 8px; color: var(--primary-accent); font-weight: 600; background: #fff; }
+.session-nav a:hover { background: var(--accent-box-bg); border-color: var(--accent-box-border); }
+.session-nav .spacer { flex: 1; }
+
+/* Página de inicio */
+.unit { margin: 36px 0; }
+.unit h2 { margin-top: 0; padding-bottom: 8px; border-bottom: 2px solid var(--border-color); }
+.unit-desc { color: var(--text-muted); margin-bottom: 14px; }
+.session-grid { list-style: none; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.session-grid li { margin: 0; }
+.session-grid a { display: block; height: 100%; padding: 14px 16px; border: 1px solid var(--border-color); border-left: 4px solid var(--secondary); border-radius: 8px; text-decoration: none; color: var(--text-main); background: #fff; }
+.session-grid a:hover { background: var(--accent-box-bg); border-left-color: var(--accent-box-border); }
+.session-grid .s-num { display: block; font-size: 0.85rem; color: var(--text-muted); }
+.session-grid .s-title { font-weight: 600; color: var(--primary); }
+
+footer.site-footer { margin-top: 40px; text-align: center; color: var(--text-muted); font-size: 0.9rem; }

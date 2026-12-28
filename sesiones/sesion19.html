@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 19: Funciones escalonadas y el segundo teorema de traslación</title>
+
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/quiz.css">
+
+    <script src="../assets/js/mathjax-config.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body data-session="19">
+    <div class="container">
+
+        <header class="session-header">
+            <p class="session-meta">Unidad 4 · Transformada de Laplace · Sesión 19</p>
+            <h1>Funciones escalonadas y el segundo teorema de traslación</h1>
+        </header>
+
+        <!-- ================= SECCIÓN 1 ================= -->
+        <section id="teoria">
+            <h2>1. Marco teórico y fundamentos matemáticos</h2>
+
+            <p>Muchas fuerzas externas no son suaves: un interruptor que se cierra y se abre, una válvula que se activa durante un intervalo, una carga que se aplica de golpe. Con coeficientes indeterminados o variación de parámetros, estos forzamientos obligan a resolver por tramos y a empalmar soluciones. La transformada de Laplace los trata con el mismo procedimiento de siempre, gracias a la función escalón.</p>
+
+            <div class="box box-theory">
+                <h3>La función escalón unitario</h3>
+                <p>La <strong>función escalón unitario</strong> (o de Heaviside) con salto en $t=a\ge0$ es</p>
+                $$U(t-a)=\begin{cases}0,&t\lt a,\\1,&t\ge a.\end{cases}$$
+                <p>Actúa como un interruptor que se enciende en $t=a$. Multiplicar una función por $U(t-a)$ la «enciende» a partir de ese instante, y la diferencia $U(t-a)-U(t-b)$, con $a\lt b$, es una <em>ventana</em> que vale $1$ solo en $[a,b)$. Con ella se puede escribir cualquier función por tramos. Si $f=f_1$ para $t\lt a$ y $f=f_2$ para $a\le t\lt b$ y $f=f_3$ para $t\ge b$,</p>
+                $$f(t)=f_1(t)+\big[f_2(t)-f_1(t)\big]\,U(t-a)+\big[f_3(t)-f_2(t)\big]\,U(t-b),$$
+                <p>es decir, se parte de la primera expresión y en cada punto de cambio se <em>suma la diferencia</em> entre la expresión nueva y la anterior. La transformada del escalón se obtiene directamente de la definición:</p>
+                $$\mathcal L\{U(t-a)\}=\int_a^\infty e^{-st}dt=\frac{e^{-as}}{s},\qquad s\gt0.$$
+            </div>
+
+            <div class="box box-theory">
+                <h3>Segundo teorema de traslación</h3>
+                <p>Si $F(s)=\mathcal L\{f(t)\}$ y $a\gt0$, entonces</p>
+                $$\mathcal L\{f(t-a)\,U(t-a)\}=e^{-as}F(s),\qquad \mathcal L^{-1}\{e^{-as}F(s)\}=f(t-a)\,U(t-a).$$
+                <p>La demostración es un cambio de variable: $\int_a^\infty f(t-a)e^{-st}dt$ con $x=t-a$ da $e^{-as}\int_0^\infty f(x)e^{-sx}dx=e^{-as}F(s)$. El teorema dice que <em>retrasar</em> una señal $a$ unidades en el tiempo equivale a multiplicar su transformada por $e^{-as}$: la función $f$ original se traslada hacia la derecha y vale cero antes de $t=a$.</p>
+                <p>Una forma equivalente es la que se usa para transformar $g(t)\,U(t-a)$ cuando $g$ no está escrita en términos de $t-a$:</p>
+                $$\mathcal L\{g(t)\,U(t-a)\}=e^{-as}\,\mathcal L\{g(t+a)\}.$$
+                <p>Se trata de «reescribir $g$ en la variable $t-a$»: se sustituye $t$ por $t+a$ en $g$, se transforma, y se multiplica por $e^{-as}$.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Estrategia para ecuaciones con forzamiento discontinuo</h3>
+                <p>El procedimiento de la sesión 18 sigue siendo el mismo, con dos ajustes:</p>
+                <ul>
+                    <li><strong>Transformar:</strong> primero se escribe el forzamiento con funciones escalón, y se transforma cada término con el segundo teorema.</li>
+                    <li><strong>Despejar:</strong> $Y(s)$ resulta una suma de términos $G(s)$ (sin exponencial) y $G_k(s)\,e^{-a_ks}$.</li>
+                    <li><strong>Antitransformar:</strong> para cada término con $e^{-as}$ se calcula <em>primero</em> $g(t)=\mathcal L^{-1}\{G(s)\}$ y <em>después</em> se sustituye $t\to t-a$ en toda la expresión y se multiplica por $U(t-a)$.</li>
+                </ul>
+                <p>La solución obtenida tiene una lectura física clara: antes de $t=a$ coincide con la de la ecuación sin la perturbación, y a partir de $t=a$ aparece un término de corrección. En una ecuación de segundo orden, $y$ y $y'$ son continuas en los puntos de salto (solo $y''$ salta), de modo que la solución después del salto se puede ver como la solución homogénea con las condiciones $y(a)$ y $y'(a)$ de la solución anterior.</p>
+            </div>
+
+            <div class="box box-danger">
+                <h3>Errores comunes</h3>
+                <ul>
+                    <li><strong>Confundir $f(t)U(t-a)$ con $f(t-a)U(t-a)$.</strong> Solo la segunda tiene transformada $e^{-as}F(s)$; para la primera hay que transformar $f(t+a)$.</li>
+                    <li>Al antitransformar $G(s)e^{-as}$, sustituir $t\to t-a$ solo en <em>una parte</em> de $g$: el desplazamiento afecta a <em>toda</em> la expresión, por ejemplo $\sin2t\to\sin(2t-2a)$.</li>
+                    <li>Olvidar el escalón: $\mathcal L^{-1}\{e^{-as}F(s)\}=f(t-a)\,U(t-a)$, no $f(t-a)$. Sin el escalón la función no se anula antes de $t=a$.</li>
+                    <li>Al desarrollar fracciones parciales con un factor $(s+1)^2$, escribir $s^2-2s+1$ por $s^2+2s+1$; el error cambia todos los coeficientes (y es comprobable porque la solución violaría $f(0)=0$).</li>
+                    <li>Plantear mal las constantes: con el forzamiento discontinuo, las condiciones iniciales siguen estando en $t=0$, no en el instante del salto.</li>
+                </ul>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 2 ================= -->
+        <section id="ejercicios">
+            <h2>2. Ejercicios resueltos</h2>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 1. Función por tramos escrita con escalones</div>
+                <div class="exercise-statement">Escribe con funciones escalón y calcula la transformada de
+                    $$f(t)=\begin{cases}5,&0\le t\lt2,\\t^2,&2\le t\lt5,\\4t,&t\ge5.\end{cases}$$
+                </div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Partimos de la primera expresión y sumamos la diferencia en cada punto de cambio:</p>
+                    $$f(t)=5+(t^2-5)\,U(t-2)+(4t-t^2)\,U(t-5).$$
+                    <p>El primer término se transforma de inmediato, $\dfrac5s$. Para el segundo usamos $\mathcal L\{g(t)U(t-a)\}=e^{-as}\mathcal L\{g(t+a)\}$ con $g=t^2-5$ y $a=2$: como $g(t+2)=t^2+4t-1$, resulta $\left(\dfrac2{s^3}+\dfrac4{s^2}-\dfrac1s\right)e^{-2s}$. Para el tercero, con $g=4t-t^2$ y $a=5$, tenemos $g(t+5)=4t+20-t^2-10t-25=-t^2-6t-5$, y su transformada es $\left(-\dfrac2{s^3}-\dfrac6{s^2}-\dfrac5s\right)e^{-5s}$. En conjunto,</p>
+                    $$F(s)=\frac5s+\left(\frac2{s^3}+\frac4{s^2}-\frac1s\right)e^{-2s}-\left(\frac2{s^3}+\frac6{s^2}+\frac5s\right)e^{-5s}.$$
+                    <p>La función de este ejercicio se grafica en la sección 3.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 2. Transformadas con el segundo teorema</div>
+                <div class="exercise-statement">Calcula $\mathcal L\{t^2U(t-1)\}$, $\;\mathcal L\{3\cos2t\,U(t-\pi)\}$ y $\;\mathcal L\{te^{-t}U(t-3)\}$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>En el primero, $g(t)=t^2$ y $a=1$, de modo que debemos transformar $g(t+1)=t^2+2t+1$:</p>
+                    $$\mathcal L\{t^2U(t-1)\}=\left(\frac2{s^3}+\frac2{s^2}+\frac1s\right)e^{-s}.$$
+                    <p>En el segundo, $a=\pi$ y $g(t+\pi)=3\cos(2t+2\pi)=3\cos2t$, porque el coseno tiene periodo $2\pi$. Por tanto</p>
+                    $$\mathcal L\{3\cos2t\,U(t-\pi)\}=\frac{3s}{s^2+4}\,e^{-\pi s}.$$
+                    <p>En el tercero, $a=3$ y $g(t+3)=(t+3)e^{-(t+3)}=e^{-3}(t+3)e^{-t}$. Usando el primer teorema de traslación, $\mathcal L\{(t+3)e^{-t}\}=\left[\dfrac1{s^2}+\dfrac3s\right]_{s\to s+1}$, y entonces</p>
+                    $$\mathcal L\{te^{-t}U(t-3)\}=\left(\frac1{(s+1)^2}+\frac3{s+1}\right)e^{-3s-3}.$$
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 3. Transformadas inversas con retraso</div>
+                <div class="exercise-statement">Encuentra la transformada inversa de
+                    $$R=\frac{e^{-3s}}{s+2},\qquad G=\frac{3s+4}{s^2+4}\,e^{-s},\qquad H=\frac{2s+3}{(s+4)(s-3)}\,e^{-2s}.$$
+                </div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Para cada una calculamos primero la inversa del factor sin exponencial y después sustituimos $t$ por $t-a$ en <em>toda</em> la expresión, multiplicando por $U(t-a)$. En $R$, $\mathcal L^{-1}\left\{\dfrac1{s+2}\right\}=e^{-2t}$ y $a=3$, de modo que</p>
+                    $$r(t)=e^{-2(t-3)}\,U(t-3)=e^{-2t+6}\,U(t-3).$$
+                    <p>En $G$, $\dfrac{3s+4}{s^2+4}=3\dfrac{s}{s^2+4}+2\dfrac{2}{s^2+4}$ proviene de $3\cos2t+2\sin2t$, y con $a=1$,</p>
+                    $$g(t)=\big[3\cos(2t-2)+2\sin(2t-2)\big]\,U(t-1).$$
+                    <p>En $H$ usamos fracciones parciales: $\dfrac{2s+3}{(s+4)(s-3)}=\dfrac{A}{s+4}+\dfrac{B}{s-3}$, y al cubrir cada factor, $A=\dfrac{-8+3}{-4-3}=\dfrac57$ y $B=\dfrac{6+3}{3+4}=\dfrac97$. Así la inversa sin retraso es $\tfrac57e^{-4t}+\tfrac97e^{3t}$ y, con $a=2$,</p>
+                    $$h(t)=\left[\tfrac57e^{-4(t-2)}+\tfrac97e^{3(t-2)}\right]U(t-2).$$
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 4. Ecuación de primer orden con un interruptor</div>
+                <div class="exercise-statement">Resuelve $y'+2y=U(t-1)$ con $y(0)=2$ e interpreta el resultado.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Al transformar, con $\mathcal L\{U(t-1)\}=\dfrac{e^{-s}}{s}$, queda $sY-2+2Y=\dfrac{e^{-s}}{s}$, es decir,</p>
+                    $$Y=\frac{2}{s+2}+\frac{e^{-s}}{s(s+2)}.$$
+                    <p>La fracción $\dfrac1{s(s+2)}=\dfrac{1/2}{s}-\dfrac{1/2}{s+2}$ se invierte a $\tfrac12-\tfrac12e^{-2t}$; al llevar el factor $e^{-s}$ sustituimos $t\to t-1$ en toda la expresión y agregamos el escalón:</p>
+                    $$y(t)=2e^{-2t}+\tfrac12\Big(1-e^{-2(t-1)}\Big)\,U(t-1).$$
+                    <p>Para $t\lt1$ la solución es $2e^{-2t}$, la de la ecuación sin forzamiento (decaimiento puro). En $t=1$ se enciende el forzamiento constante $1$, y $y$, que es continua, deja de decaer hacia cero y se acerca a la solución de equilibrio $y=\tfrac12$ (donde $2y=1$). Esta es la respuesta típica de un sistema de primer orden, con constante de tiempo $\tfrac12$, ante un escalón.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 5. Ecuación de segundo orden con un pulso</div>
+                <div class="exercise-statement">Resuelve $y''-y=e^{-t}\big(1-U(t-2)\big)$ con $y(0)=1$ y $y'(0)=1$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>El forzamiento es $e^{-t}$ durante $0\le t\lt2$ y se apaga después. Escribimos $e^{-t}\big(1-U(t-2)\big)=e^{-t}-e^{-t}U(t-2)$. Para el segundo término, con $g(t)=e^{-t}$ y $a=2$, tenemos $g(t+2)=e^{-2}e^{-t}$ y por tanto $\mathcal L\{e^{-t}U(t-2)\}=\dfrac{e^{-2}}{s+1}e^{-2s}$. La ecuación transformada es</p>
+                    $$s^2Y-s-1-Y=\frac1{s+1}-\frac{e^{-2}}{s+1}\,e^{-2s}\quad\Longrightarrow\quad (s-1)(s+1)\,Y=(s+1)+\frac1{s+1}-\frac{e^{-2}}{s+1}\,e^{-2s},$$
+                    <p>y al despejar,</p>
+                    $$Y=\frac1{s-1}+\frac{1}{(s-1)(s+1)^2}-e^{-2}\,\frac{1}{(s-1)(s+1)^2}\,e^{-2s}.$$
+                    <p>Descomponemos $\dfrac{1}{(s-1)(s+1)^2}=\dfrac{A}{s-1}+\dfrac{B}{s+1}+\dfrac{C}{(s+1)^2}$. Cubriendo, $A=\dfrac1{(1+1)^2}=\dfrac14$ y $C=\dfrac1{-1-1}=-\dfrac12$; los términos en $s^2$ del numerador dan $A+B=0$, es decir $B=-\dfrac14$. Entonces</p>
+                    $$f_2(t)=\mathcal L^{-1}\left\{\frac{1}{(s-1)(s+1)^2}\right\}=\tfrac14e^{t}-\tfrac14e^{-t}-\tfrac12\,te^{-t},$$
+                    <p>y se verifica $f_2(0)=0$, como corresponde a una fracción que decae como $s^{-3}$. La solución es $y(t)=e^t+f_2(t)-e^{-2}f_2(t-2)\,U(t-2)$, es decir, por tramos,</p>
+                    $$y(t)=\begin{cases}\tfrac54e^{t}-\tfrac14e^{-t}-\tfrac12\,te^{-t},&0\le t\lt2,\\[4pt]\tfrac14\big(5-e^{-4}\big)e^{t}-e^{-t},&t\ge2.\end{cases}$$
+                    <p>Para $t\ge2$ la solución es una combinación de las soluciones de la homogénea, $e^{t}$ y $e^{-t}$: el forzamiento ya no actúa, y sus constantes se determinan por continuidad de $y$ y $y'$ en $t=2$. Se comprueba que $y(2^-)=y(2^+)=\tfrac54(e^2-e^{-2})$.</p>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 3 ================= -->
+        <section id="python">
+            <h2>3. Simulación en Python</h2>
+            <p>El primer script grafica la función por tramos del ejercicio 1 y compara las soluciones de los ejercicios 4 y 5 con una integración numérica en la que el forzamiento se evalúa con un escalón real (con un paso máximo pequeño para no «saltarse» la discontinuidad).</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+
+fig, ax = plt.subplots(1, 3, figsize=(16, 4.6))
+
+# Ej. 1: función por tramos y su representación con escalones
+t = np.linspace(0, 7, 1400)
+U = lambda a: np.where(t >= a, 1.0, 0.0)
+f_tramos = np.where(t < 2, 5.0, np.where(t < 5, t**2, 4*t))
+f_escalones = 5 + (t**2 - 5)*U(2) + (4*t - t**2)*U(5)
+print("Ej. 1, diferencia máxima:", np.max(np.abs(f_tramos - f_escalones)))
+ax[0].plot(t, f_tramos, lw=2)
+ax[0].set_title("Ej. 1: f(t) = 5 + (t²-5)U(t-2) + (4t-t²)U(t-5)"); ax[0].set_xlabel("t")
+
+# Ej. 4: y' + 2y = U(t-1), y(0) = 2
+t4 = np.linspace(0, 5, 800)
+exacta = 2*np.exp(-2*t4) + np.where(t4 >= 1, 0.5*(1 - np.exp(-2*(t4 - 1))), 0.0)
+num = solve_ivp(lambda t, y: [-2*y[0] + (1.0 if t >= 1 else 0.0)], (0, 5), [2.0],
+                t_eval=t4, rtol=1e-10, atol=1e-12, max_step=0.002)
+print("Ej. 4, error máximo:", np.max(np.abs(exacta - num.y[0])))
+ax[1].plot(t4, exacta, lw=2.2, label="Laplace"); ax[1].plot(t4, num.y[0], "k:", label="numérica")
+ax[1].axvline(1, color="gray", ls="--"); ax[1].axhline(0.5, color="gray", ls=":")
+ax[1].set_title("Ej. 4: interruptor en t = 1"); ax[1].set_xlabel("t"); ax[1].legend()
+
+# Ej. 5: y'' - y = e^{-t}(1 - U(t-2)), y(0) = 1, y'(0) = 1
+t5 = np.linspace(0, 4, 800)
+exacta = np.where(t5 < 2,
+                  1.25*np.exp(t5) - 0.25*np.exp(-t5) - 0.5*t5*np.exp(-t5),
+                  0.25*(5 - np.exp(-4))*np.exp(t5) - np.exp(-t5))
+num = solve_ivp(lambda t, u: [u[1], u[0] + (np.exp(-t) if t < 2 else 0.0)], (0, 4), [1.0, 1.0],
+                t_eval=t5, rtol=1e-10, atol=1e-12, max_step=0.002)
+print("Ej. 5, error máximo:", np.max(np.abs(exacta - num.y[0])))
+ax[2].semilogy(t5, exacta, lw=2.2, label="Laplace"); ax[2].semilogy(t5, num.y[0], "k:", label="numérica")
+ax[2].axvline(2, color="gray", ls="--")
+ax[2].set_title("Ej. 5: pulso hasta t = 2"); ax[2].set_xlabel("t"); ax[2].legend()
+
+for a in ax: a.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()</code></pre>
+            <figure>
+                <img class="figure" src="img/s19fig1.png" alt="Función por tramos escrita con escalones, y soluciones de los ejercicios 4 y 5 comparadas con integración numérica">
+                <figcaption>Resultado del script.</figcaption>
+            </figure>
+            <p>El segundo script usa SymPy para transformar e invertir expresiones con escalones (verificación de tus cálculos):</p>
+<pre><code>import sympy as sp
+
+t, s = sp.symbols("t s", positive=True)
+
+# Transformadas con escalón
+for f in (t**2*sp.Heaviside(t - 1),
+          3*sp.cos(2*t)*sp.Heaviside(t - sp.pi),
+          t*sp.exp(-t)*sp.Heaviside(t - 3)):
+    print(f, "->", sp.simplify(sp.laplace_transform(f, t, s, noconds=True)))
+
+# Transformadas inversas con retraso
+for F in (sp.exp(-3*s)/(s + 2),
+          (2*s + 3)/((s + 4)*(s - 3))*sp.exp(-2*s)):
+    print(F, "->", sp.simplify(sp.inverse_laplace_transform(F, s, t)))</code></pre>
+        </section>
+
+        <!-- ================= SECCIÓN 4 ================= -->
+        <section id="ia">
+            <h2>4. Práctica de apoyo con Inteligencia Artificial</h2>
+            <p>Copia el siguiente prompt en tu tutor de IA:</p>
+<pre><code>Actúa como un profesor universitario de Ecuaciones Diferenciales.
+Voy a practicar el segundo teorema de traslación y los forzamientos discontinuos.
+Dame, una por una, cuatro funciones definidas por tramos y pídeme que (1) las
+escriba con funciones escalón U(t-a) usando la regla "expresión anterior mas
+la diferencia en cada salto" y (2) calcule su transformada de Laplace.
+Luego dame un PVI de segundo orden con un forzamiento que se enciende en t = a
+y se apaga en t = b, y pídeme la solución completa por tramos.
+Revisa cada etapa y corrígeme, sobre todo si confundo f(t)U(t-a) con
+f(t-a)U(t-a) o si olvido el escalón al antitransformar.
+Al final pregúntame por qué y y y' son continuas en los saltos y qué
+condiciones iniciales tiene la solución justo después del salto.</code></pre>
+            <p><strong>Tarea de análisis.</strong> Verifica con el segundo script de la sección 3 que tus transformadas son correctas, y comprueba a mano la continuidad de $y$ y $y'$ en $t=2$ del ejercicio 5.</p>
+        </section>
+
+        <!-- ================= SECCIÓN 5 ================= -->
+        <section id="quiz" class="quiz-container">
+            <h2>5. Autoevaluación interactiva</h2>
+            <p>Cada examen toma 5 preguntas al azar de un banco de 10, con las opciones en orden aleatorio.</p>
+            <div id="quiz-score" class="quiz-score" role="status"></div>
+            <div id="quiz-questions"></div>
+            <div class="btn-group">
+                <button type="button" id="btn-evaluate" class="btn-action btn-evaluate">Evaluar respuestas</button>
+                <button type="button" id="btn-reload" class="btn-action btn-reload">Generar nuevo examen</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="../assets/js/sessions-data.js"></script>
+    <script src="../assets/js/session-ui.js"></script>
+    <script src="../assets/js/quiz-data/sesion19.js"></script>
+    <script src="../assets/js/quiz-engine.js"></script>
+</body>
+</html>

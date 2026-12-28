@@ -3,430 +3,307 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sesión 7: Coeficientes Indeterminados y el Oscilador Forzado</title>
-    <!-- MathJax Configuration -->
-    <script>
-        MathJax = {
-            tex: {
-                inlineMath: [['\\(', '\\)']],
-                displayMath: [['$$', '$$']]
-            }
-        };
-    </script>
-    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <title>Sesión 7: Aplicaciones de las ecuaciones diferenciales de primer orden</title>
+
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/quiz.css">
+
+    <script src="../assets/js/mathjax-config.js"></script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-    
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 20px;
-            background-color: #f4f6f9;
-        }
-        .content-container {
-            background-color: #ffffff;
-            padding: 40px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-        }
-        h1, h2, h3 {
-            color: #2C3E50;
-        }
-        h4 {
-            color: #8E44AD; /* Púrpura para diferenciar la sesión */
-            margin-top: 30px;
-            border-bottom: 2px solid #ecf0f1;
-            padding-bottom: 5px;
-        }
-        .solucion {
-            color: #2980B9;
-            font-weight: bold;
-        }
-        .teoria-box {
-            background-color: #f5eef8;
-            border-left: 5px solid #9B59B6;
-            padding: 15px;
-            margin: 20px 0;
-            border-radius: 4px;
-        }
-        .image-placeholder {
-            border: 2px dashed #bdc3c7;
-            background: #fdfdfd;
-            text-align: center;
-            padding: 40px;
-            margin: 20px 0;
-            color: #7f8c8d;
-            font-style: italic;
-            border-radius: 4px;
-        }
-        pre {
-            background-color: #2c3e50;
-            color: #ecf0f1;
-            padding: 15px;
-            border-radius: 5px;
-            overflow-x: auto;
-            font-family: 'Courier New', Courier, monospace;
-        }
-        .quiz-container {
-            background-color: #f5f7fa;
-            padding: 25px;
-            border-radius: 8px;
-            margin-top: 20px;
-            border-left: 5px solid #1ABC9C;
-        }
-        .question {
-            margin-bottom: 25px;
-        }
-        .feedback {
-            display: none;
-            padding: 15px;
-            margin-top: 10px;
-            border-radius: 4px;
-        }
-        .feedback.correct {
-            background-color: #d5f5e3;
-            border-left: 5px solid #27ae60;
-            color: #145a32;
-        }
-        .feedback.incorrect {
-            background-color: #fadbd8;
-            border-left: 5px solid #c0392b;
-            color: #78281f;
-        }
-        button.evaluate-btn {
-            background-color: #2C3E50;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            cursor: pointer;
-            border-radius: 4px;
-            font-size: 16px;
-            font-weight: bold;
-            transition: background-color 0.3s;
-        }
-        button.evaluate-btn:hover {
-            background-color: #1a252f;
-        }
-        .alert-warning {
-            background-color: #fcf3cf;
-            border-left: 5px solid #f1c40f;
-            padding: 15px;
-            margin: 20px 0;
-            border-radius: 4px;
-        }
-    </style>
 </head>
-<body>
-    <div class="content-container">
-        
-        <h2>1. ED Lineales No Homogéneas: El Principio de Superposición</h2>
-        <p>En el estudio de sistemas dinámicos reales, las ecuaciones homogéneas describen el comportamiento libre del sistema. Sin embargo, para modelar perturbaciones, entradas de señal o fuerzas externas activas, debemos resolver ecuaciones lineales no homogéneas de segundo orden con coeficientes constantes:</p>
-        $$ ay'' + by' + cy = f(x) $$
-        
-        <div class="teoria-box">
-            <strong>Estructura de la Solución General:</strong>
-            <p>La solución completa del sistema se obtiene superponiendo la respuesta libre y la respuesta forzada:</p>
-            $$ y(x) = y_c(x) + y_p(x) $$
-            <ul>
-                <li><strong>\( y_c(x) \) (Solución Complementaria):</strong> Es la solución de la ED homogénea asociada (\( ay'' + by' + cy = 0 \)). Describe el estado transitorio o la respuesta intrínseca del sistema.</li>
-                <li><strong>\( y_p(x) \) (Solución Particular):</strong> Es una solución específica que satisface la ecuación completa igualada a la excitación externa \(f(x)\). Representa el estado estacionario impulsado por la fuente.</li>
-            </ul>
-            <p><strong>El Método de Coeficientes Indeterminados:</strong> Consiste en proponer una forma analítica para \(y_p\) construida a partir de la familia funcional de \(f(x)\) y sus derivadas sucesivas (polinomios, exponenciales, senos y cosenos), determinando posteriormente los coeficientes numéricos mediante sustitución directa.</p>
-        </div>
+<body data-session="7">
+    <div class="container">
 
-        <div class="alert-warning">
-            <strong>¡La Regla de Oro del Solapamiento (Modificación por Dependencia Lineal)!</strong><br>
-            Si cualquier término de la propuesta inicial para \(y_p\) coincide o es linealmente dependiente de algún término contenido en la solución complementaria \(y_c\), la propuesta estándar colapsará a cero al sustituirla en el lado izquierdo. Para evitar esto, se debe multiplicar toda la familia propuesta por \(x\) (o por \(x^2\) si la raíz homogénea es repetida) las veces que sea necesario hasta eliminar completamente cualquier duplicidad.
-        </div>
+        <header class="session-header">
+            <p class="session-meta">Unidad 1 · Ecuaciones diferenciales de primer orden · Sesión 7</p>
+            <h1>Aplicaciones de las ecuaciones diferenciales de primer orden</h1>
+        </header>
 
-        <hr style="border: 0; border-top: 2px solid #bdc3c7; margin: 40px 0;">
+        <!-- ================= SECCIÓN 1 ================= -->
+        <section id="teoria">
+            <h2>1. Marco teórico: de un fenómeno a una ecuación</h2>
 
-        <h2>2. Ejercicios </h2>
-        
-        <!-- Ejercicio 1 -->
-        <h4>Ejercicio 1: Polinomio estándar (Sin solapamiento)</h4>
-        <p>Resuelve la ecuación diferencial no homogénea: \( y'' - y' - 2y = 4x^2 \)</p>
-        <p><span class="solucion">Solución:</span></p>
-        
-        <p>Para hallar la solución complementaria \(y_c\), planteamos y resolvemos primero la ecuación característica asociada:</p>
-        $$ r^2 - r - 2 = 0 \implies (r - 2)(r + 1) = 0 \implies r_1 = 2, \quad r_2 = -1 $$
-        <p>Al obtener raíces reales distintas, la respuesta libre toma la forma:</p>
-        $$ y_c(x) = C_1 e^{2x} + C_2 e^{-x} $$
+            <p>Después de dominar los métodos de solución (separables, homogéneas, exactas, lineales y de Bernoulli), esta sesión se centra en el paso previo y más difícil: <strong>construir el modelo</strong>. Muchos fenómenos obedecen a un principio de balance, «la razón de cambio es igual a lo que entra menos lo que sale», y una misma estructura matemática resuelve problemas de áreas muy distintas.</p>
 
-        <p>A continuación, construimos la solución particular \(y_p\). Como la función forzadora es un polinomio de segundo grado \(f(x) = 4x^2\), proponemos un polinomio completo del mismo grado. Dado que no existe coincidencia funcional con las exponenciales de \(y_c\), no hay solapamiento:</p>
-        $$ y_p(x) = Ax^2 + Bx + C $$
-        <p>Calculamos ahora las derivadas de primer y segundo orden, obteniendo:</p>
-        $$ y_p' = 2Ax + B $$
-        $$ y_p'' = 2A $$
+            <div class="box box-theory">
+                <h3>Estrategia de modelado</h3>
+                <ul>
+                    <li>Definir la variable de estado y la variable independiente, con sus unidades.</li>
+                    <li>Escribir el principio físico como una ecuación de balance, $\dfrac{d(\text{cantidad})}{dt}=\text{entradas}-\text{salidas}$.</li>
+                    <li>Identificar el tipo de ED (separable, lineal, Bernoulli) y resolverla con las condiciones iniciales.</li>
+                    <li>Verificar la solución: unidades, valores límite y signo de las derivadas.</li>
+                    <li>Interpretar el resultado y reconocer los límites de validez del modelo.</li>
+                </ul>
+            </div>
 
-        <p>Sustituyendo estas expresiones en la ecuación diferencial original, tenemos:</p>
-        $$ (2A) - (2Ax + B) - 2(Ax^2 + Bx + C) = 4x^2 $$
-        <p>Al reagrupar y ordenar los términos según las potencias decrecientes de \(x\):</p>
-        $$ (-2A)x^2 + (-2A - 2B)x + (2A - B - 2C) = 4x^2 + 0x + 0 $$
-
-        <p>Para que la igualdad se cumpla, igualamos los coeficientes correspondientes en ambos miembros del sistema:</p>
-        <ul>
-            <li>Coeficiente de \(x^2\): \( -2A = 4 \implies A = -2 \)</li>
-            <li>Coeficiente de \(x\): \( -2A - 2B = 0 \implies -2(-2) - 2B = 0 \implies 4 - 2B = 0 \implies B = 2 \)</li>
-            <li>Término independiente \(x^0\): \( 2A - B - 2C = 0 \implies 2(-2) - 2 - 2C = 0 \implies -6 - 2C = 0 \implies C = -3 \)</li>
-        </ul>
-        <p>Obtenemos así la solución particular \( y_p(x) = -2x^2 + 2x - 3 \). Finalmente, combinando la respuesta libre y la forzada, la solución general resulta:</p>
-        $$ y(x) = C_1 e^{2x} + C_2 e^{-x} - 2x^2 + 2x - 3 $$
-
-        <!-- Ejercicio 2 -->
-        <h4>Ejercicio 2: Superposición simple (Senos y Exponenciales)</h4>
-        <p>Resuelve la ecuación diferencial: \( y'' + 4y = 5e^x - 4\cos(x) \)</p>
-        <p><span class="solucion">Solución:</span></p>
-
-        <p>Comenzamos calculando la solución complementaria \(y_c\) mediante su ecuación característica:</p>
-        $$ r^2 + 4 = 0 \implies r = \pm 2i $$
-        <p>Puesto que las raíces son complejas conjugadas con \(\alpha = 0\) y \(\beta = 2\), la solución libre se expresa como:</p>
-        $$ y_c(x) = C_1 \cos(2x) + C_2 \sin(2x) $$
-
-        <p>Para la solución particular \(y_p\), analizamos la excitación externa compuesta. Por el principio de superposición, proponemos \(Ae^x\) para el término exponencial y la combinación armónica \(B\cos(x) + C\sin(x)\) para el coseno. Como la frecuencia del forzador (\(\omega = 1\)) difiere de la frecuencia natural (\(\omega_0 = 2\)), no existe solapamiento:</p>
-        $$ y_p(x) = Ae^x + B\cos(x) + C\sin(x) $$
-        <p>Calculamos ahora la segunda derivada de nuestra propuesta:</p>
-        $$ y_p'' = Ae^x - B\cos(x) - C\sin(x) $$
-
-        <p>Sustituyendo \(y_p\) y \(y_p''\) en la ecuación diferencial original, obtenemos:</p>
-        $$ (Ae^x - B\cos(x) - C\sin(x)) + 4(Ae^x + B\cos(x) + C\sin(x)) = 5e^x - 4\cos(x) $$
-        <p>Agrupando por familias de funciones:</p>
-        $$ 5Ae^x + 3B\cos(x) + 3C\sin(x) = 5e^x - 4\cos(x) + 0\sin(x) $$
-
-        <p>Igualamos los coeficientes de cada término:</p>
-        <ul>
-            <li>Familia exponencial \(e^x\): \( 5A = 5 \implies A = 1 \)</li>
-            <li>Familia cosenoidal \(\cos(x)\): \( 3B = -4 \implies B = -\frac{4}{3} \)</li>
-            <li>Familia senoidal \(\sin(x)\): \( 3C = 0 \implies C = 0 \)</li>
-        </ul>
-
-        <p>Por consiguiente, la solución general completa del sistema es:</p>
-        $$ y(x) = C_1 \cos(2x) + C_2 \sin(2x) + e^x - \frac{4}{3}\cos(x) $$
-
-        <!-- Ejercicio 3 -->
-        <h4>Ejercicio 3: Caso de Solapamiento Simple (Regla de la x)</h4>
-        <p>Resuelve la ecuación diferencial: \( y'' - 5y' + 6y = 2e^{3x} \)</p>
-        <p><span class="solucion">Solución:</span></p>
-
-        <p>Iniciamos hallando la solución complementaria mediante la ecuación característica:</p>
-        $$ r^2 - 5r + 6 = 0 \implies (r-2)(r-3) = 0 \implies r_1 = 2, \quad r_2 = 3 $$
-        <p>De aquí obtenemos la solución libre:</p>
-        $$ y_c(x) = C_1 e^{2x} + C_2 e^{3x} $$
-
-        <p>Al analizar la función forzadora \(f(x) = 2e^{3x}\), notamos que la propuesta base \(Ae^{3x}\) ya está contenida en \(y_c\) debido a la raíz \(r = 3\). Para garantizar la independencia lineal, aplicamos la regla de modificación multiplicando por \(x\):</p>
-        $$ y_p(x) = Axe^{3x} $$
-
-        <p>Calculamos ahora las derivadas aplicando la regla del producto:</p>
-        $$ y_p' = Ae^{3x} + 3Axe^{3x} = e^{3x}(A + 3Ax) $$
-        $$ y_p'' = 3Ae^{3x} + 3e^{3x}(A + 3Ax) = e^{3x}(6A + 9Ax) $$
-
-        <p>Sustituyendo estas expresiones en la ecuación diferencial original, tenemos:</p>
-        $$ e^{3x}(6A + 9Ax) - 5e^{3x}(A + 3Ax) + 6(Axe^{3x}) = 2e^{3x} $$
-        <p>Factorizando la exponencial \(e^{3x}\), observamos cómo los términos en \(x\) se cancelan idénticamente a cero (\(9Ax - 15Ax + 6Ax = 0\)):</p>
-        $$ e^{3x} \left[ (9Ax - 15Ax + 6Ax) + (6A - 5A) \right] = 2e^{3x} \implies A e^{3x} = 2 e^{3x} \implies A = 2 $$
-
-        <p>Con esto obtenemos \(y_p(x) = 2xe^{3x}\). Así, la solución general completa resulta:</p>
-        $$ y(x) = C_1 e^{2x} + C_2 e^{3x} + 2xe^{3x} $$
-
-        <!-- Ejercicio 4 -->
-        <h4>Ejercicio 4: Solapamiento Extremo (Multiplicación por \(x^2\))</h4>
-        <p>Resuelve la ecuación diferencial: \( y'' - 4y' + 4y = 6e^{2x} \)</p>
-        <p><span class="solucion">Solución:</span></p>
-
-        <p>Comenzamos planteando la ecuación característica para determinar la solución complementaria:</p>
-        $$ r^2 - 4r + 4 = 0 \implies (r-2)^2 = 0 \implies r_1 = r_2 = 2 $$
-        <p>Al tratarse de una raíz real repetida, la solución libre toma la forma:</p>
-        $$ y_c(x) = C_1 e^{2x} + C_2 x e^{2x} $$
-
-        <p>En este caso, la propuesta inicial \(Ae^{2x}\) colisiona con el primer término de \(y_c\). Si multiplicamos por \(x\), obtenemos \(Axe^{2x}\), la cual también está en \(y_c\). Para romper la dependencia lineal con todo el espacio homogéneo, debemos multiplicar por \(x^2\):</p>
-        $$ y_p(x) = Ax^2e^{2x} $$
-
-        <p>Calculamos ahora sus derivadas correspondientes:</p>
-        $$ y_p' = 2Axe^{2x} + 2Ax^2e^{2x} = 2Ae^{2x}(x + x^2) $$
-        $$ y_p'' = 2Ae^{2x}(1 + 2x) + 4Ae^{2x}(x + x^2) = e^{2x}(2A + 8Ax + 4Ax^2) $$
-
-        <p>Sustituyendo en la ecuación diferencial original, obtenemos:</p>
-        $$ e^{2x}(2A + 8Ax + 4Ax^2) - 4e^{2x}(2Ax + 2Ax^2) + 4(Ax^2e^{2x}) = 6e^{2x} $$
-        <p>Factorizando \(e^{2x}\) y agrupando coeficientes por potencias de \(x\):</p>
-        $$ e^{2x} \left[ x^2(4A - 8A + 4A) + x(8A - 8A) + 2A \right] = 6e^{2x} $$
-        <p>Vemos que las potencias \(x^2\) y \(x\) se anulan por completo, simplificándose a:</p>
-        $$ 2A e^{2x} = 6 e^{2x} \implies 2A = 6 \implies A = 3 $$
-
-        <p>De este modo, la solución particular es \(y_p(x) = 3x^2e^{2x}\) y la solución general completa es:</p>
-        $$ y(x) = C_1 e^{2x} + C_2 x e^{2x} + 3x^2 e^{2x} $$
-
-        <!-- Ejercicio 5 -->
-        <h4>Ejercicio 5: Resonancia en un Problema de Valor Inicial (PVI)</h4>
-        <p>Resuelve el PVI: \( y'' + y = 2\sin(x) \), sujeto a las condiciones iniciales \( y(0)=1 \) y \( y'(0)=0 \).</p>
-        <p><span class="solucion">Solución:</span></p>
-
-        <p>En primer lugar, resolvemos la ecuación característica homogénea \(r^2 + 1 = 0 \implies r = \pm i\), lo que nos da la solución complementaria:</p>
-        $$ y_c(x) = C_1 \cos(x) + C_2 \sin(x) $$
-
-        <p>Dado que la fuerza impulsora \(2\sin(x)\) coincide con la frecuencia natural del oscilador (\(\omega_0 = 1\)), existe solapamiento directo con \(y_c\). Modificamos la propuesta armónica multiplicando por \(x\):</p>
-        $$ y_p(x) = x(A\cos(x) + B\sin(x)) = Ax\cos(x) + Bx\sin(x) $$
-
-        <p>Calculamos sus derivadas aplicando la regla del producto:</p>
-        $$ y_p' = A\cos(x) - Ax\sin(x) + B\sin(x) + Bx\cos(x) $$
-        $$ y_p'' = -2A\sin(x) - Ax\cos(x) + 2B\cos(x) - Bx\sin(x) $$
-
-        <p>Sustituyendo en la ecuación diferencial \(y'' + y = 2\sin(x)\), tenemos:</p>
-        $$ (-2A\sin(x) - Ax\cos(x) + 2B\cos(x) - Bx\sin(x)) + (Ax\cos(x) + Bx\sin(x)) = 2\sin(x) $$
-        <p>Los términos en \(x\cos(x)\) y \(x\sin(x)\) se cancelan mutuamente, simplificándose a:</p>
-        $$ -2A\sin(x) + 2B\cos(x) = 2\sin(x) $$
-
-        <p>Igualando coeficientes obtenemos \( -2A = 2 \implies A = -1 \) y \( 2B = 0 \implies B = 0 \), por lo que la solución particular resulta \(y_p(x) = -x\cos(x)\).</p>
-        
-        <p>La solución general del sistema es entonces:</p>
-        $$ y(x) = C_1 \cos(x) + C_2 \sin(x) - x\cos(x) $$
-
-        <p>Aplicamos la primera condición inicial \(y(0) = 1\) para hallar \(C_1\):</p>
-        $$ y(0) = C_1(1) + C_2(0) - (0)(1) = 1 \implies C_1 = 1 $$
-
-        <p>Derivamos la solución general para aplicar la condición de velocidad inicial \(y'(0) = 0\):</p>
-        $$ y'(x) = -C_1\sin(x) + C_2\cos(x) - \left[\cos(x) - x\sin(x)\right] $$
-        $$ y'(0) = -1(0) + C_2(1) - (1 - 0) = 0 \implies C_2 - 1 = 0 \implies C_2 = 1 $$
-
-        <p>Por lo tanto, la solución única del problema de valor inicial es:</p>
-        $$ y(x) = \cos(x) + \sin(x) - x\cos(x) $$
-
-        <hr style="border: 0; border-top: 2px solid #bdc3c7; margin: 40px 0;">
-
-        <h2>3. Aplicación: El Oscilador Forzado y la Resonancia</h2>
-        <p>Consideremos un sistema mecánico masa-resorte-amortiguador sometido a una fuerza impulsora periódica continua:</p>
-        $$ mx'' + cx' + kx = F_0 \cos(\omega t) $$
-        <p><strong>El Fenómeno Físico de la Resonancia (Interpretación Física del Ejercicio 5):</strong></p>
-        <p>En ausencia de fricción o amortiguamiento (\(c = 0\)), la frecuencia natural del sistema viene dada por \(\omega_0 = \sqrt{k/m}\). Cuando la frecuencia de la excitación externa coincide exactamente con la natural (\(\omega = \omega_0\)), la fuerza aplicada transfiere energía al sistema en perfecta fase con su movimiento. Matemáticamente, esto obliga a multiplicar la solución particular por la variable temporal \(t\), generando un término de la forma \( t \sin(\omega t) \). La amplitud oscilatoria crece lineal e indefinidamente, provocando fallas estructurales por sobreesfuerzo en puentes, tuberías o sistemas mecánicos.</p>
-              <p>En la figura siguiente se muestra la gráfica de un oscilador forzado <//p>
-      <div style="text-align: center;">
-             <img src="img/s7fig1.png" alt="ejemplo" width="450" height="300">
-      </div>
-
-
-        <hr style="border: 0; border-top: 2px solid #bdc3c7; margin: 40px 0;">
-
-        <h2>4. Práctica con Inteligencia Artificial</h2>
-        <p>El paso crítico en el método de Coeficientes Indeterminados es determinar la estructura correcta de \(y_p\). Utiliza el siguiente prompt estructurado en un modelo de lenguaje para poner a prueba tu capacidad de razonamiento:</p>
-        <pre>
-Actúa como un profesor riguroso de Ecuaciones Diferenciales.
-Te voy a proporcionar una ecuación diferencial no homogénea. Tu única tarea es preguntarme cuál debe ser la propuesta analítica de mi "Solución Particular (y_p)".
-Si cometo un error por no aplicar la regla de modificación por solapamiento (multiplicar por x o x^2), corrígeme mostrándome explícitamente las raíces del polinomio característico de la solución complementaria.
-Inicia la sesión planteándome la siguiente ecuación diferencial para resolver: y'' - 6y' + 9y = 5e^(3x)
-        </pre>
-
-        <hr style="border: 0; border-top: 2px solid #bdc3c7; margin: 40px 0;">
-
-        <h2>5. Autoevaluación Interactiva</h2>
-        <p>Demuestra tu dominio sobre el método de coeficientes indeterminados y sus implicaciones físicas completando el siguiente cuestionario.</p>
-
-        <div class="quiz-container">
-            <form id="session7Quiz">
-                <!-- Pregunta 1: Conceptual -->
-                <div class="question">
-                    <strong>1. CONCEPTUAL: ¿Cuál es el propósito del Principio de Superposición en ecuaciones diferenciales lineales no homogéneas?</strong><br>
-                    <input type="radio" name="q1" value="a"> A) Encontrar únicamente la solución de \(f(x)\) e ignorar las condiciones iniciales.<br>
-                    <input type="radio" name="q1" value="b"> B) Establecer que la solución general es la suma de la solución complementaria \(y_c\) y una solución particular \(y_p\).<br>
-                    <input type="radio" name="q1" value="c"> C) Multiplicar las funciones seno y coseno para evitar resonancia.<br>
-                    <div id="feedback-q1" class="feedback"></div>
+            <div class="box box-theory">
+                <h3>Catálogo de modelos de la sesión</h3>
+                <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Fenómeno</th><th>Ecuación</th><th>Tipo y método</th></tr></thead>
+                    <tbody>
+                        <tr><td>Decaimiento radiactivo</td><td>$N'=-\lambda N$</td><td>Separable</td></tr>
+                        <tr><td>Cadena de desintegración</td><td>$y'+\lambda_2y=\lambda_1N_0e^{-\lambda_1t}$</td><td>Lineal</td></tr>
+                        <tr><td>Enfriamiento por radiación</td><td>$T'=-k(T-T_a)^2$</td><td>Separable</td></tr>
+                        <tr><td>Enfriamiento mixto</td><td>$u'+0.1u=-0.01u^2$, con $u=T-T_a$</td><td>Bernoulli, $n=2$</td></tr>
+                        <tr><td>Población con umbral (Allee)</td><td>$P'=0.1P\left(\frac P{20}-1\right)\left(1-\frac P{100}\right)$</td><td>Separable, fracciones parciales</td></tr>
+                        <tr><td>Vaciado de un tanque</td><td>$A(h)\,h'=-a\sqrt{2gh}$</td><td>Separable</td></tr>
+                    </tbody>
+                </table>
                 </div>
+            </div>
 
-                <!-- Pregunta 2: Conceptual/Aplicación -->
-                <div class="question">
-                    <strong>2. APLICACIÓN: Físicamente, ¿qué representa el factor de multiplicación \(x\) (o \(t\)) en \(y_p\) cuando ocurre un solapamiento con \(y_c\) en un oscilador sin fricción?</strong><br>
-                    <input type="radio" name="q2" value="a"> A) Que el sistema se detendrá rápidamente debido a un sobreamortiguamiento severo.<br>
-                    <input type="radio" name="q2" value="b"> B) Es una convención puramente matemática que no altera las propiedades físicas del sistema.<br>
-                    <input type="radio" name="q2" value="c"> C) Representa el fenómeno de resonancia pura, en el que la amplitud oscilatoria crece ilimitadamente con el tiempo.<br>
-                    <div id="feedback-q2" class="feedback"></div>
+            <div class="box box-theory">
+                <h3>Dos leyes de base</h3>
+                <p><strong>Decaimiento radiactivo.</strong> La rapidez de desintegración es proporcional a la cantidad presente, $N'=-\lambda N$, con solución $N=N_0e^{-\lambda t}$. La <em>vida media</em> $t_{1/2}$ es el tiempo en que $N$ se reduce a la mitad, y cumple $\lambda=\dfrac{\ln2}{t_{1/2}}$.</p>
+                <p><strong>Ley de Torricelli.</strong> Un líquido que sale por un orificio de área $a$ a una profundidad $h$ lo hace con rapidez $\sqrt{2gh}$, de modo que el caudal de salida es $a\sqrt{2gh}$. Si el tanque tiene sección transversal $A(h)$ en el nivel $h$, la conservación del volumen da $A(h)\,\dfrac{dh}{dt}=-a\sqrt{2gh}$.</p>
+            </div>
+
+            <div class="box box-danger">
+                <h3>Errores comunes</h3>
+                <ul>
+                    <li><strong>Unidades:</strong> el significado de $k$ depende de la ecuación. En $T'=-k(T-T_a)$ tiene unidades de $\text{tiempo}^{-1}$, pero en $T'=-k(T-T_a)^2$ son $(°\text{C}\cdot\text{tiempo})^{-1}$.</li>
+                    <li>Plantear mal el signo: un decaimiento o enfriamiento lleva $-k$ con $k\gt0$.</li>
+                    <li>Olvidar que la ecuación de Torricelli es una idealización: la salida real tiene un coeficiente de contracción (aprox. $0.6$) que se ignora aquí.</li>
+                    <li>Extrapolar el modelo: la ley de Malthus o el enfriamiento de Newton solo valen en cierto rango.</li>
+                </ul>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 2 ================= -->
+        <section id="ejercicios">
+            <h2>2. Ejercicios resueltos</h2>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 1. Datación arqueológica (decaimiento radiactivo)</div>
+                <div class="exercise-statement">Un fragmento de pergamino conserva el $65\,\%$ del carbono-14 que tendría un organismo vivo. Si la vida media del C-14 es de $5730$ años, determina la antigüedad del pergamino. Modelo: $\dfrac{dN}{dt}=-\lambda N$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La ecuación es separable. Escribimos $\dfrac{dN}{N}=-\lambda\,dt$, integramos y despejamos:</p>
+                    $$\ln|N|=-\lambda t+C_1\quad\Longrightarrow\quad N(t)=N_0e^{-\lambda t},$$
+                    <p>donde $N_0$ es la cantidad inicial. Para hallar $\lambda$ usamos la vida media: $\dfrac{N_0}{2}=N_0e^{-5730\lambda}$ implica</p>
+                    $$\lambda=\frac{\ln2}{5730}\approx1.2097\times10^{-4}\ \text{años}^{-1}.$$
+                    <p>Si $N(t)=0.65N_0$, entonces $0.65=e^{-\lambda t}$ y</p>
+                    $$t=-\frac{\ln0.65}{\lambda}\approx\frac{0.43078}{1.2097\times10^{-4}}\approx3561\ \text{años}.$$
+                    <p>La antigüedad del pergamino es de aproximadamente $3561$ años. La cantidad restante nunca se anula, solo tiende asintóticamente a cero.</p>
+                    <figure>
+                        <img class="figure" src="img/s7fig1.png" alt="Curva de decaimiento exponencial del carbono-14 con una recta marcando el 65 por ciento a los 3561 años">
+                        <figcaption>Decaimiento del C-14; la recta marca el $65\,\%$.</figcaption>
+                    </figure>
                 </div>
+            </div>
 
-                <!-- Pregunta 3: Proceso Algorítmico 1 -->
-                <div class="question">
-                    <strong>3. ALGORITMO: Para la ED \( y'' + 3y' + 2y = 4e^{-x} \), las raíces homogéneas son \(r = -1, -2\). ¿Cuál es la propuesta correcta para \(y_p\)?</strong><br>
-                    <input type="radio" name="q3" value="a"> A) \( y_p = A e^{-x} \)<br>
-                    <input type="radio" name="q3" value="b"> B) \( y_p = Ax e^{-x} \)<br>
-                    <input type="radio" name="q3" value="c"> C) \( y_p = Ax^2 e^{-x} \)<br>
-                    <div id="feedback-q3" class="feedback"></div>
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 2. Cadena de desintegración radiactiva</div>
+                <div class="exercise-statement">En la cadena $A\xrightarrow{\lambda_1}B\xrightarrow{\lambda_2}C$, la masa $y(t)$ del isótopo $B$ cumple $y'+\lambda_2y=\lambda_1N_0e^{-\lambda_1t}$. Con $y(0)=0$, $N_0=100$ g, $\lambda_1=0.4\ \text{h}^{-1}$ y $\lambda_2=0.1\ \text{h}^{-1}$, encuentra $y(t)$ y el instante de máxima acumulación.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Es una ecuación lineal con $P=0.1$ y $Q=\lambda_1N_0e^{-\lambda_1t}=40e^{-0.4t}$. El factor integrante es $\mu=e^{0.1t}$ y</p>
+                    $$I=\int40e^{-0.4t}e^{0.1t}\,dt=40\int e^{-0.3t}\,dt=-\frac{400}{3}e^{-0.3t}.$$
+                    <p>La solución general es $y=\dfrac{I+C}{\mu}=-\dfrac{400}{3}e^{-0.4t}+Ce^{-0.1t}$. La condición $y(0)=0$ da $C=\dfrac{400}{3}$, y entonces</p>
+                    $$y(t)=\frac{400}{3}\left(e^{-0.1t}-e^{-0.4t}\right)\ \text{g}.$$
+                    <p>Para la acumulación máxima derivamos: $y'=0$ equivale a $0.1e^{-0.1t}=0.4e^{-0.4t}$, es decir $e^{0.3t}=4$ y</p>
+                    $$t_{\max}=\frac{\ln(\lambda_1/\lambda_2)}{\lambda_1-\lambda_2}=\frac{\ln4}{0.3}\approx4.62\ \text{h}.$$
+                    <p>En ese instante la producción de $B$ desde $A$ iguala la desintegración de $B$ hacia $C$. Después domina el decaimiento más lento, $e^{-\lambda_2t}$.</p>
+                    <figure>
+                        <img class="figure" src="img/s7fig2.png" alt="Curva de la masa del isótopo B: sube desde cero, alcanza un máximo cerca de 4.6 horas y decae">
+                        <figcaption>Masa del isótopo $B$ en función del tiempo.</figcaption>
+                    </figure>
                 </div>
+            </div>
 
-                <!-- Pregunta 4: Proceso Algorítmico 2 -->
-                <div class="question">
-                    <strong>4. ALGORITMO: Para la ED \( y'' + 9y = \sin(3x) \), la solución complementaria es \( y_c = C_1\cos(3x) + C_2\sin(3x) \). Identifica la forma correcta de \(y_p\):</strong><br>
-                    <input type="radio" name="q4" value="a"> A) \( y_p = A\cos(3x) + B\sin(3x) \)<br>
-                    <input type="radio" name="q4" value="b"> B) \( y_p = Ax\sin(3x) \)<br>
-                    <input type="radio" name="q4" value="c"> C) \( y_p = x(A\cos(3x) + B\sin(3x)) \)<br>
-                    <div id="feedback-q4" class="feedback"></div>
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 3. Enfriamiento cuadrático por radiación</div>
+                <div class="exercise-statement">Una pieza de forja cumple $\dfrac{dT}{dt}=-k(T-T_a)^2$ con $T_a=20\,^\circ\mathrm{C}$. Si $T(0)=1000\,^\circ\mathrm{C}$ y $T(10)=500\,^\circ\mathrm{C}$ (tiempo en minutos), determina $T(t)$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La ecuación es separable. Con $T\neq20$ escribimos $\dfrac{dT}{(T-20)^2}=-k\,dt$ e integramos:</p>
+                    $$-\frac1{T-20}=-kt+C\quad\Longrightarrow\quad \frac1{T-20}=kt+C_1.$$
+                    <p>La condición $T(0)=1000$ da $C_1=\dfrac1{980}$. Con $T(10)=500$ obtenemos $\dfrac1{480}=10k+\dfrac1{980}$, y despejando,</p>
+                    $$10k=\frac1{480}-\frac1{980}=\frac{500}{470\,400}=\frac{5}{4704}\quad\Longrightarrow\quad k=\frac1{9408}\approx1.063\times10^{-4}\ (^\circ\mathrm{C}\cdot\text{min})^{-1}.$$
+                    <p>Sustituyendo $k$ y despejando $T$,</p>
+                    $$T(t)=20+\frac{1}{\dfrac{t}{9408}+\dfrac1{980}}=20+\frac{9408}{t+9.6}\ ^\circ\mathrm{C}.$$
+                    <p>Se verifica $T(0)=20+980$ y $T(10)=20+480$. A diferencia del enfriamiento de Newton, que decae exponencialmente, aquí el acercamiento a $T_a$ es algebraico, de orden $1/t$: la caída inicial es muy rápida y la cola, mucho más lenta.</p>
+                    <figure>
+                        <img class="figure" src="img/s7fig3.png" alt="Curva de enfriamiento con caída inicial abrupta y cola lenta hacia 20 grados">
+                        <figcaption>Enfriamiento cuadrático por radiación.</figcaption>
+                    </figure>
                 </div>
+            </div>
 
-                <!-- Pregunta 5: Operativa -->
-                <div class="question">
-                    <strong>5. OPERATIVA: Encuentra el valor del coeficiente indeterminado \(A\) para la solución particular de \( y'' - 4y = 5e^{3x} \).</strong><br>
-                    <input type="radio" name="q5" value="a"> A) \( A = 5 \)<br>
-                    <input type="radio" name="q5" value="b"> B) \( A = 1 \)<br>
-                    <input type="radio" name="q5" value="c"> C) \( A = -1 \)<br>
-                    <div id="feedback-q5" class="feedback"></div>
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 4. Enfriamiento mixto (convección y radiación)</div>
+                <div class="exercise-statement">Una placa industrial cumple $\dfrac{dT}{dt}+0.1(T-25)=-0.01(T-25)^2$, con $T_a=25\,^\circ\mathrm{C}$ y $T(0)=125\,^\circ\mathrm{C}$. Encuentra $T(t)$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Hacemos $u=T-25$. Como $u'=T'$, la ecuación se convierte en la de Bernoulli con $n=2$,</p>
+                    $$u'+0.1\,u=-0.01\,u^2.$$
+                    <p>Dividimos entre $u^2$ y sustituimos $v=u^{-1}$, con $v'=-u^{-2}u'$. Resulta una ecuación lineal:</p>
+                    $$-v'+0.1\,v=-0.01\quad\Longrightarrow\quad v'-0.1\,v=0.01.$$
+                    <p>Con $\mu=e^{-0.1t}$ la ecuación se escribe $(ve^{-0.1t})'=0.01e^{-0.1t}$, y al integrar $ve^{-0.1t}=-0.1e^{-0.1t}+C$, es decir $v=-0.1+Ce^{0.1t}$. La condición inicial es $u(0)=100$, o sea $v(0)=0.01$, que da $C=0.11$. Entonces $u=1/v$ y</p>
+                    $$T(t)=25+\frac{1}{0.11\,e^{0.1t}-0.1}\ ^\circ\mathrm{C}.$$
+                    <p>El denominador es positivo para $t\ge0$, así que la solución existe siempre, y $T\to25\,^\circ\mathrm{C}$ exponencialmente. Cerca del equilibrio el término cuadrático se vuelve despreciable frente al lineal.</p>
+                    <figure>
+                        <img class="figure" src="img/s7fig4.png" alt="Curva de enfriamiento mixto, de 125 a 25 grados Celsius">
+                        <figcaption>Enfriamiento mixto: convección más radiación.</figcaption>
+                    </figure>
                 </div>
+            </div>
 
-                <button type="button" class="evaluate-btn" onclick="evaluateQuiz()">Evaluar Cuestionario</button>
-            </form>
-        </div>
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 5. Población con efecto Allee</div>
+                <div class="exercise-statement">Una especie en peligro cumple $\dfrac{dP}{dt}=0.1P\left(\dfrac P{20}-1\right)\left(1-\dfrac P{100}\right)$. Plantea la solución implícita y determina $\lim_{t\to\infty}P(t)$ si $P(0)=50$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Los equilibrios son $P=0$ (extinción), $P=20$ (umbral de supervivencia) y $P=100$ (capacidad de carga). Como $\left(\dfrac P{20}-1\right)\left(1-\dfrac P{100}\right)=\dfrac{(P-20)(100-P)}{2000}$, la ecuación equivale a $\dfrac{dP}{dt}=5\times10^{-5}\,P(P-20)(100-P)$. Separamos variables:</p>
+                    $$\frac{dP}{P(P-20)(100-P)}=5\times10^{-5}\,dt.$$
+                    <p>Descomponemos en fracciones parciales, $\dfrac{A_1}{P}+\dfrac{A_2}{P-20}+\dfrac{A_3}{100-P}$, y evaluamos $1=A_1(P-20)(100-P)+A_2P(100-P)+A_3P(P-20)$ en $P=0$, $P=20$ y $P=100$:</p>
+                    $$A_1=-\frac1{2000},\qquad A_2=\frac1{1600},\qquad A_3=\frac1{8000}.$$
+                    <p>Al integrar obtenemos la solución implícita</p>
+                    $$-\frac1{2000}\ln|P|+\frac1{1600}\ln|P-20|-\frac1{8000}\ln|100-P|=5\times10^{-5}\,t+C.$$
+                    <p>Para el comportamiento a largo plazo no hace falta despejar. Como $20\lt P(0)=50\lt100$, el signo de la derivada es</p>
+                    $$\left.\frac{dP}{dt}\right|_{P=50}=0.1(50)(1.5)(0.5)=3.75\gt0,$$
+                    <p>y se mantiene positivo en todo $(20,100)$. La población crece de manera monótona y no puede cruzar el equilibrio $P=100$, así que</p>
+                    $$\lim_{t\to\infty}P(t)=100.$$
+                    <p>El umbral $P=20$ es un equilibrio inestable que separa las poblaciones que se extinguen ($P_0\lt20$) de las que prosperan ($P_0\gt20$).</p>
+                    <figure>
+                        <img class="figure" src="img/s7fig5.png" alt="Curvas de población: las que parten debajo de 20 se extinguen y las que parten arriba convergen a 100">
+                        <figcaption>Soluciones del modelo de Allee para distintas poblaciones iniciales.</figcaption>
+                    </figure>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 6. Vaciado de un tanque cónico (ley de Torricelli)</div>
+                <div class="exercise-statement">Un tanque cónico invertido (radio superior $R=2$ m, altura $H=4$ m) se vacía por un orificio de área $a=0.01\ \text{m}^2$ en el fondo. Si está lleno en $t=0$, calcula el tiempo de vaciado. El modelo es $\pi\left(\tfrac12h\right)^2\dfrac{dh}{dt}=-0.01\sqrt{2(9.8)h}$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Por semejanza de triángulos, el radio de la superficie libre a la altura $h$ es $r=\dfrac RHh=\dfrac h2$, y su área es $A(h)=\dfrac\pi4h^2$. Con $\sqrt{2g}=\sqrt{19.6}\approx4.4272$ la ecuación es</p>
+                    $$\frac\pi4h^2\frac{dh}{dt}=-0.044272\sqrt h.$$
+                    <p>Separamos variables, $h^{3/2}\,dh=-\dfrac{4(0.044272)}{\pi}\,dt\approx-0.05637\,dt$, e integramos:</p>
+                    $$\frac25h^{5/2}=-0.05637\,t+C.$$
+                    <p>La condición $h(0)=4$ da $C=\tfrac25(4)^{5/2}=12.8$. Despejando $h$,</p>
+                    $$h(t)=\big(32-0.140925\,t\big)^{2/5}.$$
+                    <p>El tanque queda vacío cuando $h=0$, es decir $t=\dfrac{32}{0.140925}\approx227$ s ($\approx3.8$ min). Como $h^{5/2}$ es lineal en $t$, la rapidez $|h'|\propto h^{-3/2}$ crece sin cota cuando $h\to0$: el nivel cae cada vez más rápido. En un cilindro, en cambio, $\sqrt h$ es lineal en $t$ y la rapidez disminuye hacia el final.</p>
+                    <figure>
+                        <img class="figure" src="img/s7fig6.png" alt="Altura del agua en el tanque cónico: decrece lentamente al inicio y cae abruptamente cerca de los 227 segundos">
+                        <figcaption>Altura del agua en el tanque cónico.</figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 3 ================= -->
+        <section id="python">
+            <h2>3. Simulación en Python</h2>
+            <p>El script reproduce las seis soluciones. En el ejercicio 3 compara el enfriamiento cuadrático con el de Newton (ambos con el mismo $T(10)=500$), y en el ejercicio 6 contrasta la solución exacta con una integración numérica.</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+
+fig, axs = plt.subplots(2, 3, figsize=(15, 8))
+ax = axs.ravel()
+
+# 1. Carbono-14
+lam = np.log(2)/5730
+t = np.linspace(0, 20000, 400)
+t65 = -np.log(0.65)/lam
+ax[0].plot(t, 100*np.exp(-lam*t))
+ax[0].axhline(65, ls=":", color="gray"); ax[0].axvline(t65, ls=":", color="gray")
+ax[0].set_title(f"Ej. 1: C-14 (65 % a los {t65:.0f} años)")
+ax[0].set_xlabel("t (años)"); ax[0].set_ylabel("% de C-14")
+
+# 2. Cadena de desintegración
+t = np.linspace(0, 40, 400)
+ax[1].plot(t, 400/3*(np.exp(-0.1*t) - np.exp(-0.4*t)))
+ax[1].axvline(np.log(4)/0.3, ls=":", color="gray")
+ax[1].set_title("Ej. 2: isótopo B (máximo en 4.62 h)")
+ax[1].set_xlabel("t (h)"); ax[1].set_ylabel("y (g)")
+
+# 3. Enfriamiento cuadrático vs. Newton (mismo T(10) = 500)
+t = np.linspace(0, 120, 400)
+kN = np.log(980/480)/10
+ax[2].plot(t, 20 + 9408/(t + 9.6), label="Radiación (cuadrático)")
+ax[2].plot(t, 20 + 980*np.exp(-kN*t), label="Newton (lineal)")
+ax[2].set_title("Ej. 3: dos leyes de enfriamiento")
+ax[2].set_xlabel("t (min)"); ax[2].set_ylabel("T (°C)"); ax[2].legend()
+
+# 4. Enfriamiento mixto
+t = np.linspace(0, 40, 400)
+ax[3].plot(t, 25 + 1/(0.11*np.exp(0.1*t) - 0.1))
+ax[3].set_title("Ej. 4: convección + radiación")
+ax[3].set_xlabel("t"); ax[3].set_ylabel("T (°C)")
+
+# 5. Efecto Allee (numérico): umbral en 20, capacidad en 100
+f = lambda t, P: 0.1*P*(P/20 - 1)*(1 - P/100)
+tt = np.linspace(0, 40, 400)
+for P0 in [10, 19, 21, 50, 120]:
+    sol = solve_ivp(f, (0, 40), [P0], t_eval=tt, rtol=1e-9)
+    ax[4].plot(sol.t, sol.y[0], label=f"P0 = {P0}")
+ax[4].axhline(20, ls="--", color="k", lw=1); ax[4].axhline(100, ls=":", color="gray")
+ax[4].set_title("Ej. 5: efecto Allee"); ax[4].set_xlabel("t"); ax[4].set_ylabel("P")
+ax[4].legend(ncol=2, fontsize=8)
+
+# 6. Tanque cónico: exacta vs. numérica (hasta h = 0.02 m)
+c = 0.01*np.sqrt(2*9.8)
+t_vac = 32/0.140925
+t = np.linspace(0, t_vac - 0.5, 400)
+ax[5].plot(t, (32 - 0.140925*t)**0.4, lw=2.2, label="Exacta")
+vacio = lambda t, h: h[0] - 0.02
+vacio.terminal = True
+num = solve_ivp(lambda t, h: -c*np.sqrt(h)/(np.pi/4*h**2), (0, t_vac), [4.0],
+                events=vacio, rtol=1e-9, atol=1e-12, dense_output=True)
+ax[5].plot(num.t, num.y[0], "--", label="Numérica")
+ax[5].set_title(f"Ej. 6: tanque cónico (vacío en {t_vac:.0f} s)")
+ax[5].set_xlabel("t (s)"); ax[5].set_ylabel("h (m)"); ax[5].legend()
+
+for a in ax:
+    a.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()</code></pre>
+            <figure>
+                <img class="figure" src="img/s7fig7.png" alt="Seis paneles con las soluciones de los ejercicios 1 a 6">
+                <figcaption>Resultado del script.</figcaption>
+            </figure>
+        </section>
+
+        <!-- ================= SECCIÓN 4 ================= -->
+        <section id="ia">
+            <h2>4. Práctica de apoyo con Inteligencia Artificial</h2>
+            <p>Copia el siguiente prompt en un modelo de lenguaje para poner a prueba tu capacidad de modelado:</p>
+<pre><code>Actúa como un profesor de física matemática. Plantéame un problema
+práctico, con valores numéricos concretos, sobre la ley de Torricelli
+o el enfriamiento de Newton. No me des la respuesta.
+Pídeme, en este orden: (1) definir la variable de estado con unidades,
+(2) plantear la ecuación diferencial por balance, (3) identificar su
+tipo y resolverla con la condición inicial, (4) verificar unidades y
+valores límite. Después de cada etapa, corrige mis cálculos y mis
+unidades antes de pasar a la siguiente.</code></pre>
+            <p><strong>Tarea de análisis.</strong> Compara el tipo de ED que plantea la IA con los de la tabla de modelos de esta sesión. ¿Qué cambia entre una ley lineal y una cuadrática de enfriamiento?</p>
+        </section>
+
+        <!-- ================= SECCIÓN 5 ================= -->
+        <section id="quiz" class="quiz-container">
+            <h2>5. Autoevaluación interactiva</h2>
+            <p>Cada examen toma 5 preguntas al azar de un banco de 10, con las opciones en orden aleatorio.</p>
+            <div id="quiz-score" class="quiz-score" role="status"></div>
+            <div id="quiz-questions"></div>
+            <div class="btn-group">
+                <button type="button" id="btn-evaluate" class="btn-action btn-evaluate">Evaluar respuestas</button>
+                <button type="button" id="btn-reload" class="btn-action btn-reload">Generar nuevo examen</button>
+            </div>
+        </section>
 
     </div>
 
-    <!-- Script de Evaluación e Interacción -->
-    <script>
-        function evaluateQuiz() {
-            const answers = {
-                q1: { 
-                    correct: 'b', 
-                    explanation: 'El Principio de Superposición para EDs no homogéneas establece que la solución general es la suma \\(y(x) = y_c(x) + y_p(x)\\). La solución complementaria \\(y_c\\) modela el estado transitorio libre (comportamiento intrínseco del sistema) y la solución particular \\(y_p\\) representa la respuesta forzada en estado estacionario provocada por la fuente externa \\(f(x)\\).'
-                },
-                q2: { 
-                    correct: 'c', 
-                    explanation: 'Físicamente, la inclusión del factor lineal \\(t\\) o \\(x\\) en la solución particular genera un término de amplitud modulada que crece ilimitadamente. Ocurre cuando la frecuencia de excitación coincide exactamente con la frecuencia natural del oscilador no amortiguado, originando el fenómeno de Resonancia Pura.'
-                },
-                q3: { 
-                    correct: 'b', 
-                    explanation: 'Como la función forzadora \\(4e^{-x}\\) comparte la raíz \\(r = -1\\) con la solución complementaria \\(y_c = C_1 e^{-x} + C_2 e^{-2x}\\), la propuesta ingenua \\(Ae^{-x}\\) se anularía al ser sustituida. Al multiplicar por \\(x\\), se obtiene \\(y_p = Ax e^{-x}\\), garantizando la independencia lineal requerida.'
-                },
-                q4: { 
-                    correct: 'c', 
-                    explanation: 'La fuerza externa incluye el término \\(\\sin(3x)\\), el cual está presente en \\(y_c = C_1\\cos(3x) + C_2\\sin(3x)\\). Para resolver el solapamiento se debe multiplicar la familia armónica completa por \\(x\\), resultando en \\(y_p = x(A\\cos(3x) + B\\sin(3x))\\).'
-                },
-                q5: { 
-                    correct: 'b', 
-                    explanation: 'Propuesta: \\(y_p = Ae^{3x}\\). Sus derivadas son \\(y_p\' = 3Ae^{3x}\\) y \\(y_p\'\' = 9Ae^{3x}\\). Sustituyendo en la ED: \\(9Ae^{3x} - 4(Ae^{3x}) = 5e^{3x} \\implies 5Ae^{3x} = 5e^{3x} \\implies 5A = 5 \\implies A = 1\\).'
-                }
-            };
-
-            for (let i = 1; i <= 5; i++) {
-                let qName = 'q' + i;
-                let selected = document.querySelector(`input[name="${qName}"]:checked`);
-                let feedbackDiv = document.getElementById(`feedback-${qName}`);
-                
-                feedbackDiv.style.display = 'block';
-                
-                if (selected) {
-                    if (selected.value === answers[qName].correct) {
-                        feedbackDiv.className = 'feedback correct';
-                        feedbackDiv.innerHTML ='<strong>¡Correcto!.</strong> ' +  answers[qName].explanation;
-                    } else {
-                        feedbackDiv.className = 'feedback incorrect';
-                        feedbackDiv.innerHTML = '<strong>¡Incorrecto!. .</strong> ' + answers[qName].explanation;
-                    }
-                } else {
-                    feedbackDiv.className = 'feedback incorrect';
-                    feedbackDiv.innerHTML = 'Por favor, selecciona una respuesta antes de evaluar.';
-                }
-            }
-
-            // Re-renderizado de MathJax para las explicaciones dinámicas
-            MathJax.typesetPromise().then(() => {
-                console.log("MathJax re-renderizado exitosamente.");
-            }).catch((err) => console.log('Error al re-renderizar MathJax: ', err.message));
-        }
-    </script>
+    <script src="../assets/js/sessions-data.js"></script>
+    <script src="../assets/js/session-ui.js"></script>
+    <script src="../assets/js/quiz-data/sesion7.js"></script>
+    <script src="../assets/js/quiz-engine.js"></script>
 </body>
 </html>

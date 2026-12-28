@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión {{N}}: {{TÍTULO}}</title>
+
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/quiz.css">
+
+    <script src="../assets/js/mathjax-config.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body data-session="{{N}}">
+    <div class="container">
+
+        <header class="session-header">
+            <p class="session-meta">Unidad {{U}} · {{NOMBRE DE LA UNIDAD}} · Sesión {{N}}</p>
+            <h1>{{TÍTULO}}</h1>
+        </header>
+
+        <section id="teoria">
+            <h2>1. Marco teórico y fundamentos matemáticos</h2>
+            <!-- .box.box-theory (conceptos), .box.box-danger (errores comunes), <div class="table-wrap"><table> si aplica -->
+        </section>
+
+        <hr>
+
+        <section id="ejercicios">
+            <h2>2. Ejercicios resueltos</h2>
+            <!-- 4–5 × <div class="exercise-card"> con .exercise-title, .exercise-statement, <span class="solution-tag">Solución</span>, .exercise-body -->
+        </section>
+
+        <hr>
+
+        <section id="python">
+            <h2>3. Simulación en Python</h2>
+            <!-- <pre><code> con numpy/matplotlib -->
+        </section>
+
+        <section id="ia">
+            <h2>4. Práctica de apoyo con Inteligencia Artificial</h2>
+            <!-- <pre><code> con el prompt guía -->
+        </section>
+
+        <section id="quiz" class="quiz-container">
+            <h2>5. Autoevaluación interactiva</h2>
+            <p>Cada examen toma 5 preguntas al azar de un banco de 10, con las opciones en orden aleatorio.</p>
+            <div id="quiz-score" class="quiz-score" role="status"></div>
+            <div id="quiz-questions"></div>
+            <div class="btn-group">
+                <button type="button" id="btn-evaluate" class="btn-action btn-evaluate">Evaluar respuestas</button>
+                <button type="button" id="btn-reload" class="btn-action btn-reload">Generar nuevo examen</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="../assets/js/sessions-data.js"></script>
+    <script src="../assets/js/session-ui.js"></script>
+    <script src="../assets/js/quiz-data/sesion{{N}}.js"></script>
+    <script src="../assets/js/quiz-engine.js"></script>
+</body>
+</html>

@@ -3,479 +3,264 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sesión 5: Ecuaciones Diferenciales de Bernoulli</title>
-    <!-- Configuración de MathJax -->
-    <script>
-        window.MathJax = {
-            tex: {
-                inlineMath: [['$', '$'], ['\\(', '\\)']],
-                displayMath: [['$$', '$$']]
-            }
-        };
-    </script>
+    <title>Sesión 5: Ecuaciones diferenciales lineales y problemas de mezclas</title>
+
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/quiz.css">
+
+    <script src="../assets/js/mathjax-config.js"></script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-    
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 20px;
-            background-color: #f9f9f9;
-        }
-        
-        .canvas-module {
-            background-color: #ffffff;
-            padding: 40px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-
-        /* Estilos obligatorios según el estándar del curso */
-        h2 {
-            color: #1A237E;
-            border-bottom: 3px solid #1A237E;
-            padding-bottom: 10px;
-        }
-
-        h3 {
-            color: #1A237E;
-            margin-top: 30px;
-        }
-
-        h4 {
-            color: #00695C; 
-            font-size: 1.2em;
-            margin-bottom: 5px;
-            margin-top: 25px;
-        }
-
-        .solucion {
-            color: #D84315;
-            font-weight: bold;
-        }
-
-        hr.separador {
-            border: 0;
-            border-top: 2px solid #1976D2;
-            margin: 40px 0;
-            opacity: 0.6;
-        }
-
-        .image-placeholder {
-            border: 2px dashed #9e9e9e;
-            background-color: #f5f5f5;
-            color: #757575;
-            text-align: center;
-            padding: 40px;
-            margin: 20px 0;
-            border-radius: 8px;
-            font-style: italic;
-        }
-
-        pre {
-            background-color: #2d2d2d;
-            color: #f8f8f2;
-            padding: 15px;
-            border-radius: 5px;
-            overflow-x: auto;
-            font-family: 'Courier New', Courier, monospace;
-        }
-
-        blockquote.prompt-ia {
-            border-left: 5px solid #0056b3;
-            background-color: #e9f2fb;
-            padding: 15px;
-            font-style: italic;
-            border-radius: 0 8px 8px 0;
-        }
-
-        /* Estilos de Quiz */
-        .quiz-question {
-            background-color: #f5f7fa;
-            border: 1px solid #e1e4e8;
-            padding: 20px;
-            margin-bottom: 20px;
-            border-radius: 8px;
-        }
-
-        .quiz-options {
-            list-style: none;
-            padding: 0;
-        }
-
-        .quiz-options li { margin: 10px 0; }
-        .quiz-options label { cursor: pointer; display: flex; align-items: flex-start; }
-        .quiz-options input[type="radio"] { margin-right: 10px; margin-top: 5px; transform: scale(1.2); }
-
-        .btn-verificar {
-            background-color: #1976D2;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 1em;
-            margin-top: 10px;
-            transition: background-color 0.3s;
-        }
-        .btn-verificar:hover { background-color: #115293; }
-
-        .feedback-box {
-            margin-top: 15px;
-            padding: 15px;
-            border-radius: 5px;
-            display: none;
-        }
-        .feedback-correct { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-        .feedback-incorrect { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-    </style>
 </head>
-<body>
+<body data-session="5">
+    <div class="container">
 
-<div class="canvas-module">
-    <h2>Ecuaciones Diferenciales de Bernoulli</h2>
+        <header class="session-header">
+            <p class="session-meta">Unidad 1 · Ecuaciones diferenciales de primer orden · Sesión 5</p>
+            <h1>Ecuaciones diferenciales lineales y problemas de mezclas</h1>
+        </header>
 
-    <h3>1. Introducción y Objetivos</h3>
-    <p>Una ecuación diferencial ordinaria de primer orden se conoce como <strong>Ecuación de Bernoulli</strong> si puede escribirse en la forma:</p>
-    <p>$$ y' + p(x)y = q(x)y^n $$</p>
-    <p>donde $n \in \mathbb{R}$ es un número real cualquiera.</p>
-    <p>Notemos inmediatamente dos casos triviales:</p>
-    <ul>
-        <li>Si $n = 0$, la ecuación se convierte en $y' + p(x)y = q(x)$, la cual es una <strong>Ecuación Lineal</strong> ordinaria (vistas en la Sesión 4).</li>
-        <li>Si $n = 1$, la ecuación se convierte en $y' + [p(x) - q(x)]y = 0$, la cual es de <strong>Variables Separables</strong> (vista en la Sesión 2).</li>
-    </ul>
-    <p>Para cualquier otro valor $n \neq 0, 1$, la ecuación es <strong>no lineal</strong> debido a la presencia del término $y^n$. La estrategia para resolverla consiste en dividir la ecuación entre $y^n$ y considerar el cambio de variable no lineal $z = y^{1-n}$. Al derivar $z$, se transforma la expresión en una E.D. lineal estándar $z' + P(x)z = Q(x)$, identificando la relación entre $P(x)$ y $p(x)$, así como entre $Q(x)$ y $q(x)$.</p>
-    
-    <p><strong>Objetivos de la sesión:</strong></p>
-    <ul>
-        <li>Reconocer la estructura de una Ecuación Diferencial de Bernoulli e identificar el exponente $n$, $p(x)$ y $q(x)$.</li>
-        <li>Al dividir entre $y^n$ y aplicar la sustitución $z = y^{1-n}$, derivar $z$ para transformar la EDO no lineal en una EDO lineal equivalente de la forma $z' + P(x)z = Q(x)$.</li>
-        <li>Identificar explícitamente $P(x) = (1-n)p(x)$ y $Q(x) = (1-n)q(x)$.</li>
-        <li>Resolver la EDO lineal mediante el cálculo del factor integrante $\mu = \exp\left(\int P(x)dx\right)$, integrar $I = \int \mu \cdot Q(x)dx$, obtener $z = \frac{I+C}{\mu}$ y regresar a la variable original $y$.</li>
-        <li>Modelar e interpretar aplicaciones no lineales en dinámica de poblaciones y circuitos no lineales.</li>
-    </ul>
+        <!-- ================= SECCIÓN 1 ================= -->
+        <section id="teoria">
+            <h2>1. Marco teórico y fundamentos matemáticos</h2>
 
-    <hr class="separador">
+            <div class="box box-theory">
+                <h3>Forma estándar</h3>
+                <p>Una ED de primer orden es <strong>lineal</strong> si puede escribirse como</p>
+                $$\frac{dy}{dx}+P(x)\,y=Q(x),$$
+                <p>donde $P$ y $Q$ dependen solo de $x$. Si la ecuación viene como $a_1(x)y'+a_0(x)y=g(x)$, se divide primero entre $a_1(x)$ para llegar a esta forma. Cuando $Q\equiv0$ la ecuación se llama <em>homogénea</em> (no confundir con la homogeneidad de la sesión 3) y es separable.</p>
+            </div>
 
-    <h3>2. Desarrollo y Ejercicios</h3>
-    <p><strong>Deducción General del Método según la Estrategia:</strong></p>
-    <p>Dada la ecuación diferencial $y' + p(x)y = q(x)y^n$, al dividir entre $y^n$ se tiene:
-    $$ y^{-n}y' + p(x)y^{1-n} = q(x) $$
-    Si consideramos el cambio de variable:
-    $$ z = y^{1-n} $$
-    Al derivar $z$ con respecto a $x$ mediante la regla de la cadena, resulta:
-    $$ z' = (1-n)y^{-n}y' \implies y^{-n}y' = \frac{1}{1-n}z' $$
-    Al sustituir estos términos, transformamos la ecuación diferencial en:
-    $$ \frac{1}{1-n}z' + p(x)z = q(x) \implies z' + (1-n)p(x)z = (1-n)q(x) $$
-    Reescribiendo esta E.D. lineal en su forma estándar $z' + P(x)z = Q(x)$, identificamos la relación entre los coeficientes:
-    $$ P(x) = (1-n)p(x) \quad \text{y} \quad Q(x) = (1-n)q(x) $$
-    Aplicando el método para resolver ED lineales de primer orden, se calcula el factor integrante $\mu$:
-    $$ \mu = \exp\left(\int P(x) dx\right) $$
-    Posteriormente, evaluamos la integral $I$:
-    $$ I = \int \mu \cdot Q(x) dx $$
-    De este modo, obtenemos la solución en términos de $z$:
-    $$ z = \frac{I + C}{\mu} $$
-    Finalmente, al regresar a la variable original $y$, despejamos de $z = y^{1-n}$.</p>
+            <div class="box box-theory">
+                <h3>Factor integrante: por qué funciona</h3>
+                <p>Buscamos una función $\mu(x)$ tal que, al multiplicar la ecuación por ella, el lado izquierdo sea la derivada de un producto:</p>
+                $$\mu y'+\mu P\,y=(\mu y)'=\mu y'+\mu'y.$$
+                <p>Esto ocurre exactamente cuando $\mu'=P\mu$, es decir, cuando $\mu=e^{\int P\,dx}$ (basta una antiderivada cualquiera). La ecuación se vuelve $(\mu y)'=\mu Q$, que se integra directamente. El procedimiento resumido es:</p>
+                $$\mu(x)=e^{\int P(x)\,dx},\qquad I=\int\mu(x)\,Q(x)\,dx,\qquad y=\frac{I+C}{\mu}.$$
+            </div>
 
-    <h4>Ejercicio 1</h4>
-    <p>Resuelve la ecuación diferencial: $$ y' + \frac{1}{x}y = x y^2 $$</p>
-    <p><span class="solucion">Solución:</span></p>
-    <p>Identificamos que es de Bernoulli con 
-         $$n = 2,\quad p(x) = \frac{1}{x}, \quad  q(x) = x.$$
-       Al dividir entre $y^2$, se tiene:
-      $$ y^{-2}y' + \frac{1}{x}y^{-1} = x $$
-     Si usamos el cambio de variable $$z = y^{1-2} = y^{-1}$$ y derivamos respecto a $x$, resulta:
-    $$ z' = -y^{-2}y' \implies y^{-2}y' = -z' $$
-     Al sustituir estos términos, transformamos la ecuación a la forma lineal $z' + P(x)z = Q(x)$:
-     $$ -z' + \frac{1}{x}z = x \implies z' - \frac{1}{x}z = -x $$
-    Observamos la relación entre coeficientes:</p>
-    $$ P(x) = (1-n)p(x) = (1-2)\left(\frac{1}{x}\right) = -\frac{1}{x} $$
-    $$ Q(x) = (1-n)q(x) = (1-2)(x) = -x $$
-    Al calcular el factor integrante $\mu$, resulta:
-    $$ \mu = \exp\left(\int P(x)dx\right) = \exp\left(\int -\frac{1}{x}dx\right) = e^{-\ln|x|} = \frac{1}{x} $$
-    Al evaluar la integral $I = \int \mu \cdot Q(x) dx$, obtenemos:
-    $$ I = \int \frac{1}{x}(-x) dx = \int (-1) dx = -x $$
-    En consecuencia, la solución en la variable $z$ es:
-    $$ z = \frac{I + C}{\mu} = \frac{-x + C}{\frac{1}{x}} = x(C - x) = Cx - x^2 $$
-    Finalmente, al regresar a la variable original $y$, como $$z = y^{-1} = \frac{1}{y},$$resulta:
-    <p>$$ y(x) = \frac{1}{Cx - x^2} $$</p>
+            <div class="box box-theory">
+                <h3>Estructura de la solución y existencia</h3>
+                <p>La solución general se separa en dos partes: $y=\dfrac{C}{\mu}+\dfrac{I}{\mu}$. El primer sumando es la solución de la homogénea ($y_h$) y el segundo es una solución particular ($y_p$). Cuando $\mu\to\infty$ el término $C/\mu$ desaparece y se le llama <strong>respuesta transitoria</strong>; lo que permanece es la <strong>respuesta estacionaria</strong>.</p>
+                <p>A diferencia de las ecuaciones no lineales, si $P$ y $Q$ son continuas en un intervalo abierto $J$, el PVI $y'+Py=Q$, $y(x_0)=y_0$ con $x_0\in J$ tiene una <em>única</em> solución, y está definida en todo $J$. Por ejemplo, en la sesión 1 vimos que $y'=y^2$ explota en tiempo finito; una ecuación lineal nunca lo hace dentro de su intervalo de continuidad.</p>
+            </div>
 
-    <h4>Ejercicio 2</h4>
-    <p>Resuelve el Problema de Valor Inicial (PVI): $$ x y' + y = x^2 y^2 ,\quad\hbox{ con condición inicial }\quad y(1) = 1.$$
-     Grafica la solución particular e identifica sus asíntotas.</p>
-    <p><span class="solucion">Solución:</span></p>
-    <p>Al dividir entre $x$, obtenemos la forma estándar de Bernoulli: $$y' + \frac{1}{x}y = x y^2.$$
-     Identificamos $$n = 2, \quad p(x) = \frac{1}{x}\quad\hbox{ y } \quad q(x) = x$$
-    Al dividir entre $y^2$, se tiene: $$y^{-2}y' + \frac{1}{x}y^{-1} = x$$
-    Si consideramos el cambio $z = y^{-1}$ y derivamos respecto a $x$, resulta 
-    $$ z' = -y^{-2}y'\implies $y^{-2}y' = -z',$$
-    Al sustituir en la ecuación, obtenemos la ecuación diferencial  lineal $$z' - \frac{1}{x}z = -x.$$
-    Las relaciones entre coeficientes son $$P(x) = (1-2)p(x) = -\frac{1}{x}\quad\hbox{ y }\quad Q(x) = (1-2)q(x) = -x.$$
-    Al calcular el factor integrante $\mu$, resulta: $$\mu = \exp\left(\int -\frac{1}{x}dx\right) = \frac{1}{x}.$$
-   Continuamos evaluando $I$, obtenemos: $$I = \int \frac{1}{x}(-x)dx = -x.$$</p>
-    De este modo, la solución para $z$ es: $$z = \frac{I + C}{\mu} = \frac{-x + C}{1/x} = Cx - x^2.$$
-    Regresando a la variable original $y$, se tiene: $$y(x) = \frac{1}{z} = \frac{1}{Cx - x^2}.$$
-    Si aplicamos la condición inicial $y(1) = 1$, resulta:
-    $$ 1 = \frac{1}{C(1) - 1^2} \implies C - 1 = 1 \implies C = 2 $$
-    Por lo tanto, la solución particular es: $$ y(x) = \frac{1}{2x - x^2} = \frac{1}{x(2 - x)} $$
-    Observa que la solución tiene singularidad en $x = 0$ y  en $ x = 2$. Por lo tanto, el dominio del PVI es el intervalo abierto $(0, 2)$.
-           En la figura siguiente se muestra la gráfica de la curva solución</p>
-          <div style="text-align: center;">
-             <img src="img/s5fig2.png" alt="ejemplo" width="450" height="300">
-      </div>
-   
+            <div class="box box-theory">
+                <h3>Modelado de mezclas</h3>
+                <p>Sea $A(t)$ la cantidad de soluto en un tanque en el instante $t$. Por balance de masa,</p>
+                $$\frac{dA}{dt}=R_{\text{entrada}}-R_{\text{salida}},$$
+                <p>con $R_{\text{entrada}}=(\text{concentración que entra})\times(\text{flujo que entra})$ y $R_{\text{salida}}=\dfrac{A(t)}{V(t)}\times(\text{flujo que sale})$, donde la concentración en el tanque es $A/V$ gracias a la agitación. Si entran $r_e$ y salen $r_s$ litros por minuto, el volumen es $V(t)=V_0+(r_e-r_s)t$.</p>
+                <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Caso</th><th>Volumen</th><th>ED resultante</th></tr></thead>
+                    <tbody>
+                        <tr><td>$r_e=r_s$</td><td>Constante, $V_0$</td><td>$A'+\dfrac{r_s}{V_0}A=c_er_e$, coeficientes constantes</td></tr>
+                        <tr><td>$r_e\neq r_s$</td><td>$V_0+(r_e-r_s)t$</td><td>$A'+\dfrac{r_s}{V_0+(r_e-r_s)t}A=c_er_e$, coeficiente variable</td></tr>
+                    </tbody>
+                </table>
+                </div>
+            </div>
 
-    <h4>Ejercicio 3</h4>
-    <p>Encuentra la solución general de la ecuación: $ y' + y\tan(x) = y^3 \sec(x) $</p>
-    <p><span class="solucion">Solución:</span></p>
-    <p>Identificamos $$n = 3, \quad p(x) = \tan(x), \quad  q(x) = \sec(x)$$
-      Al dividir entre $y^3$, se tiene:</p>
-     $$ y^{-3}y' + y^{-2}\tan(x) = \sec(x) $$
-    Si usamos el cambio de variable $z = y^{1-3} = y^{-2}$ y derivamos respecto a $x$, resulta:
-    $$ z' = -2y^{-3}y' \implies y^{-3}y' = -\frac{1}{2}z' $$
-    Al sustituir los términos, transformamos la ecuación a la forma lineal $z' + P(x)z = Q(x)$: Tenemos en este caso:
-    $$ -\frac{1}{2}z' + z\tan(x) = \sec(x) \implies z' - 2\tan(x)z = -2\sec(x) $$
-    Notemos que  las 
-      $$ P(x) = (1-n)p(x) = (1-3)\tan(x) = -2\tan(x), \quad 
-     Q(x) = (1-n)q(x) = (1-3)\sec(x) = -2\sec(x) $$
-     Al calcular el factor integrante $\mu$, se tiene:
-    $$ \mu = \exp\left(\int {P(x)dx} \right) = \exp\left(\int{( -2)\tan(x)dx} \right) = \exp(2\ln|\cos(x)|) = \cos^2(x) $$
-  Evaluamos ahora  $I$, tenemos:
-     $$ I = \int {\mu  Q(x)dx} = \int{ \cos^2(x)  (-2\sec(x)) dx }= \int { -2\cos(x) dx } = -2\sin(x) $$
-    La solución en la variable $z$ es:
-    $$ z = \frac{I + C}{\mu} = \frac{-2\sin(x) + C}{\cos^2(x)} $$
-    Finalmente, regresamos a la variable original $y$, como 
-    $$z = y^{-2} \implies y = z^{-1/2} = \frac{1}{\sqrt{z}},$$ obtenemos:
-    $$ y(x) = \frac{1}{\sqrt{\frac{-2\sin(x) + C}{\cos^2(x)}}} = \frac{\cos(x)}{\sqrt{C - 2\sin(x)}} $$</p>
+            <div class="box box-danger">
+                <h3>Errores comunes</h3>
+                <ul>
+                    <li>Calcular $\mu$ sin dividir antes entre el coeficiente de $y'$. En $xy'-4y=x^6e^x$ el valor correcto es $P=-4/x$, no $-4$.</li>
+                    <li>Olvidar el signo de $P$ al pasar términos de un lado a otro, o escribir $\mu=e^{P}$ en lugar de $e^{\int P\,dx}$.</li>
+                    <li>Dividir por $\mu$ solo el término $I$ y no la constante: la fórmula es $y=(I+C)/\mu$.</li>
+                    <li>En mezclas, usar el volumen inicial $V_0$ en $R_{\text{salida}}$ cuando el volumen cambia con el tiempo.</li>
+                </ul>
+            </div>
+        </section>
 
-    <h4>Ejercicio 4</h4>
-    <p>Resuelve el PVI: 
-     $$ y' - \frac{y}{2x} = \frac{x}{2y}, \quad \hbox{ con }\quad  y(1) = 2.$$ Genera la gráfica de la solución.</p>
-    <p><span class="solucion">Solución:</span></p>
-    <p>Reorganizamos primero la ecuación, se tiene: 
-      $$y' - \frac{1}{2x}y = \frac{x}{2} y^{-1}$$ Es una ecuación diferencial de Bernoulli con
-      $$n = -1, 'quad p = -\frac{1}{2x} \quad\hbox{ y } \quad q= \frac{x}{2}$$
-      Tenemos que $n=-1$, entonces
-      $$z = y^{1 - n} = y^2;\quad  P= (1 - n)p  = 2\left(-\frac{1}{2x}\right) = -\frac{1}{x} \quad 
-Q = (1 - n)q= 2\left(\frac{x}{2}\right) = x $$
-  La ecuación diferencial en $z$ es 
-  $$ z' - \frac{1}{x}z = x $$
+        <hr>
 
-    El factor integrante $\mu$ está dado por:
-    $$ \mu = \exp\left(\int -\frac{1}{x} dx\right) = e^{-\ln|x|} = \frac{1}{x} $$
-    La integral $I$ está dada por:</p>
-    $$ I = \int \mu Q(dx = \int \frac{1}{x}(x) dx = \int 1 dx = x $$
-    Así, la solución en la variable $z$ es:
-    $$ z = \frac{I + C}{\mu} = \frac{x + C}{\frac{1}{x}} = x(x + C) = x^2 + Cx $$
-   Regresando a la variable $y$  sustituyendo $z = y^24, obtenemos:
-   $$y^2 = x^2 + Cx \implies y= \sqrt{x^2 + Cx}$$.</p>
-   Aplicamos ahora la condición inicial $y(1) = 2$, tenemos:
-    $$ 2 = \sqrt{1^2 + C(1)} \implies 4 = 1 + C \implies C = 3 $$
-   finalmente, la solución particular es: $$ y(x) = \sqrt{x^2 + 3x} $$
-          En la figura siguiente se muestra la gráfica de la curva solución</p>
-          <div style="text-align: center;">
-             <img src="img/s5fig1.png" alt="ejemplo" width="450" height="300">
-      </div>
+        <!-- ================= SECCIÓN 2 ================= -->
+        <section id="ejercicios">
+            <h2>2. Ejercicios resueltos</h2>
 
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 1</div>
+                <div class="exercise-statement">Resuelve $\dfrac{dy}{dx}+\dfrac2x\,y=3$, para $x\gt0$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La ecuación ya está en forma estándar, con $P=\dfrac2x$ y $Q=3$. El factor integrante es</p>
+                    $$\mu=e^{\int\frac2x\,dx}=e^{2\ln x}=x^2.$$
+                    <p>Calculamos $I=\int\mu Q\,dx=\int3x^2\,dx=x^3$, y la solución es</p>
+                    $$y=\frac{I+C}{\mu}=\frac{x^3+C}{x^2}=x+\frac{C}{x^2}.$$
+                </div>
+            </div>
 
-    <h4>Ejercicio 5 </h4>
-    <p>Resuelve la ecuación diferencial: $$ y' + y = e^x y^4 $$</p>
-    <p><span class="solucion">Solución:</span></p>
-    <p>Identificamos en este caso 
-    $$n = 4, \quad p= 1, \quad q = e^x </p>
-     Al dividir entre $y^4$, se tiene:
-     $$ y^{-4}y' + y^{-3} = e^x $$
-     Si consideramos el cambio $z = y^{1-4} = y^{-3}$ y derivamos respecto a $x$, resulta:
-    $$ z' = -3y^{-4}y' \implies y^{-4}y' = -\frac{1}{3}z' $$
-    Al sustituir, transformamos la ecuación a la forma lineal
-     $$ -\frac{1}{3}z' + z = e^x \implies z' - 3z = -3e^x $$
-    Ahora observemos que  $P= -3$ y $Q= -3e^x$. Calculando
-      el factor integrante $\mu$, resulta:
-    $$ \mu = \exp\left(\int (-3) dx\right) = e^{-3x} $$
-    Calculamos ahora la integral $I$, obtenemos:
-    $$ I = \int \mu Q(x) dx = \int {e^{-3x} (-3e^x) }dx = \int{( -3)e^{-2x} dx} = \frac{3}{2}e^{-2x} $$
-    De este modo, la solución para $z$ es:
-    $$ z = \frac{I + C}{\mu} = \frac{\frac{3}{2}e^{-2x} + C}{e^{-3x}} = \frac{3}{2}e^x + C e^{3x} $$
-    Finalmente, como $z = y^{-3} $ se tiene $y = z^{-1/3}$, entonces  la solución general es:</p>
-    $$ y(x) = \left( \frac{3}{2}e^x + C e^{3x} \right)^{-1/3} = \frac{1}{\sqrt[3]{\frac{3}{2}e^x + C e^{3x}}} $$</p>
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 2</div>
+                <div class="exercise-statement">Resuelve $x\dfrac{dy}{dx}-4y=x^6e^x$, para $x\gt0$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Dividimos entre $x$ para llegar a la forma estándar: $y'-\dfrac4x\,y=x^5e^x$. Entonces $P=-\dfrac4x$ y el factor integrante es</p>
+                    $$\mu=e^{-4\ln x}=x^{-4}.$$
+                    <p>La integral $I$ es</p>
+                    $$I=\int x^{-4}\,x^5e^x\,dx=\int xe^x\,dx=xe^x-e^x,$$
+                    <p>donde usamos integración por partes. Por tanto</p>
+                    $$y=\frac{xe^x-e^x+C}{x^{-4}}=x^5e^x-x^4e^x+Cx^4.$$
+                </div>
+            </div>
 
-    <hr class="separador">
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 3</div>
+                <div class="exercise-statement">Encuentra la solución general de $\cos x\,\dfrac{dy}{dx}+\sin x\,y=1$ en $\left(-\dfrac\pi2,\dfrac\pi2\right)$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>En el intervalo dado $\cos x\gt0$, así que podemos dividir y obtener $y'+\tan x\,y=\sec x$. El factor integrante es</p>
+                    $$\mu=e^{\int\tan x\,dx}=e^{\ln\sec x}=\sec x.$$
+                    <p>Entonces $I=\int\sec x\,\sec x\,dx=\int\sec^2x\,dx=\tan x$, y</p>
+                    $$y=\frac{\tan x+C}{\sec x}=\sin x+C\cos x.$$
+                </div>
+            </div>
 
-    <h3>3. Aplicaciones Prácticas</h3>
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 4. Problema de valor inicial</div>
+                <div class="exercise-statement">Resuelve $y'+y=\sin x$ con $y(0)=1$ y describe el comportamiento a largo plazo.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Aquí $P=1$ y $\mu=e^x$. Debemos calcular $I=\int e^x\sin x\,dx$, una integral cíclica. Integrando por partes dos veces, $I=e^x\sin x-e^x\cos x-I$, de donde</p>
+                    $$I=\tfrac12e^x(\sin x-\cos x).$$
+                    <p>La solución general es entonces</p>
+                    $$y=\frac{I+C}{e^x}=\tfrac12(\sin x-\cos x)+Ce^{-x}.$$
+                    <p>La condición $y(0)=1$ da $1=-\tfrac12+C$, es decir $C=\tfrac32$, y la solución particular es</p>
+                    $$y=\tfrac12(\sin x-\cos x)+\tfrac32e^{-x}.$$
+                    <p>El término $\tfrac32e^{-x}$ es la respuesta transitoria y se desvanece; para $x$ grande, $y$ oscila como $\tfrac12(\sin x-\cos x)$, la respuesta estacionaria.</p>
+                    <figure>
+                        <img class="figure" src="img/s5fig1.png" alt="Curva solución de y' + y = sen x con y(0)=1: el transitorio exponencial se desvanece y queda una oscilación">
+                        <figcaption>Solución del ejercicio 4: el transitorio se desvanece.</figcaption>
+                    </figure>
+                </div>
+            </div>
 
-    <h4>Aplicación A: La Ecuación Logística Revisitada como Bernoulli</h4>
-    <p>En la Sesión 2 estudiamos el modelo poblacional logístico mediante separación de variables y fracciones parciales. Demostraremos cómo la técnica de Bernoulli resuelve el mismo problema siguiendo la misma estrategia.</p>
-    <p>La EDO logística es: 
-    $$ \frac{dP}{dt} = r P \left(1 - \frac{P}{K}\right) \implies \frac{dP}{dt} - rP = -\frac{r}{K}P^2 $$
-    <p><span class="solucion">Solución mediante Bernoulli:</span></p>
-    <p>Identificamos $n = 2$, $p(t) = -r$, y $q(t) = -\frac{r}{K}$. Al dividir entre $P^2$, se tiene:</p>
-    $$ P^{-2}\frac{dP}{dt} - rP^{-1} = -\frac{r}{K} $$
-    Si consideramos la sustitución de Bernoulli $z = P^{1-2} = P^{-1} = \frac{1}{P}$ y derivamos respecto a $t$, resulta $z' = -P^{-2}\frac{dP}{dt}$, de donde    
-     $P^{-2}\frac{dP}{dt} = -z'$.
-     Al sustituir estos términos, se tiene $$-z' - rz = -\frac{r}{K} \implies z' + rz = \frac{r}{K}.$$
-   Considerando $$ P(t) = (1-2)p(t) = r \quad \text{y} \quad Q(t) = (1-2)q(t) = \frac{r}{K} $$ podemos calcular el factor integrante y la integral pra $I$, tenemos
-     $$\mu = \exp\left(\int r dt\right) = e^{rt}$$ y 
-     $$ I = \int \mu Q dt = \int e^{rt}\left(\frac{r}{K}\right) dt = \frac{1}{K}e^{rt}$$
-     De este modo, la solución en la variable $z$ es 
-     $$z = \frac{I + C}{\mu} = \frac{\frac{1}{K}e^{rt} + C}{e^{rt}} = \frac{1}{K} + Ce^{-rt}.$$
-    Finalmente, al regresar a la variable original $P(t) = \frac{1}{z(t)}$, obtenemos la solución:
-    $$ P(t) = \frac{1}{\frac{1}{K} + Ce^{-rt}} = \frac{K}{1 + C K e^{-rt}} $$</p>
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 5</div>
+                <div class="exercise-statement">Resuelve $(x^2+1)\dfrac{dy}{dx}+3xy=6x$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Dividimos entre $x^2+1$, que nunca se anula: $y'+\dfrac{3x}{x^2+1}\,y=\dfrac{6x}{x^2+1}$. Para el factor integrante usamos la sustitución $u=x^2+1$, $du=2x\,dx$:</p>
+                    $$\mu=\exp\!\left(\int\frac{3x}{x^2+1}\,dx\right)=\exp\!\left(\tfrac32\ln(x^2+1)\right)=(x^2+1)^{3/2}.$$
+                    <p>Entonces</p>
+                    $$I=\int\frac{6x}{x^2+1}\,(x^2+1)^{3/2}\,dx=\int6x\,(x^2+1)^{1/2}\,dx=2(x^2+1)^{3/2},$$
+                    <p>y la solución general es</p>
+                    $$y=\frac{2(x^2+1)^{3/2}+C}{(x^2+1)^{3/2}}=2+C\,(x^2+1)^{-3/2}.$$
+                    <p>Observa que $y=2$ es una solución constante, la respuesta estacionaria hacia la que tienden todas las demás.</p>
+                </div>
+            </div>
 
-    <h4>Aplicación B: Circuito Eléctrico no Lineal</h4>
-    <p>En un circuito RL, la resistencia del elemento varía linealmente con la corriente acumulada, $R(i) = R_0 + k \cdot i$. Según la ley de Kirchhoff de voltajes:
-      $$ L \frac{di}{dt} + (R_0 + k i)i = E_0 \implies \frac{di}{dt} + \frac{R_0}{L}i = \frac{E_0}{L} - \frac{k}{L}i^2 $$
-     Cuando la fuente es nula ($E_0 = 0$), la ecuación se reduce a la EDO de Bernoulli: 
-     $$\frac{di}{dt} + \frac{R_0}{L}i = -\frac{k}{L}i^2$$ con $n = 2$, $p(t) = \frac{R_0}{L}$ y $q(t) = -\frac{k}{L}$.</p>
-    <p><span class="solucion">Solución aplicando el método:</span></p>
-    <p>Al dividir entre $i^2$, se tiene: $$i^{-2}\frac{di}{dt} + \frac{R_0}{L}i^{-1} = -\frac{k}{L}.$$
-     Si consideramos el cambio $z = i^{1-2} = i^{-1}$ y derivamos respecto a $t$, resulta 
-     $$z' = -i^{-2}\frac{di}{dt}$, por lo que $i^{-2}\frac{di}{dt} = -z'$$
-    Al sustituir y reescribir la ecuación en la forma lineal $z' + P(t)z = Q(t)$, obtenemos:
-    $$ -z' + \frac{R_0}{L}z = -\frac{k}{L} \implies z' - \frac{R_0}{L}z = \frac{k}{L} $$
-    donde las relaciones de coeficientes son $$P(t) = (1-2)p(t) = -\frac{R_0}{L}\quad\hbox{ y }\quad Q(t) = (1-2)q(t) = \frac{k}{L}.$$
-    Calculando el factor integrante tenemos 
-     $$\mu = \exp\left(\int {\left( -\frac{R_0}{L} \right) dt} \right) = e^{-\frac{R_0}{L}t}$$
-    Al evaluar la integral $I$, resulta 
-    $$I = \int e^{-\frac{R_0}{L}t}\left(\frac{k}{L}\right)dt = -\frac{k}{R_0}e^{-\frac{R_0}{L}t}$$
-    De este modo, la solución en la variable $z$ es 
-    $$z = \frac{I + C}{\mu} = \frac{-\frac{k}{R_0}e^{-\frac{R_0}{L}t} + C}{e^{-\frac{R_0}{L}t}} = -\frac{k}{R_0} + Ce^{\frac{R_0}{L}t}$$
-    Finalmente, al regresar a la corriente original $i(t) = \frac{1}{z(t)}$, se obtiene:
-    $$ i(t) = \frac{1}{-\frac{k}{R_0} + Ce^{\frac{R_0}{L}t}} $$</p>
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 6. Mezcla con volumen constante</div>
+                <div class="exercise-statement">Un tanque contiene inicialmente $100$ L de agua pura. Se bombea una salmuera con $0.2$ kg de sal por litro a razón de $5$ L/min, y la mezcla, uniforme por agitación, sale a $5$ L/min. Encuentra la cantidad de sal $A(t)$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La sal entra a razón de $(0.2)(5)=1$ kg/min. Como entra y sale el mismo flujo, el volumen permanece en $100$ L y la sal sale a razón de $\dfrac{A}{100}\cdot5=\dfrac{A}{20}$. La ED y su forma estándar son</p>
+                    $$\frac{dA}{dt}=1-\frac{A}{20}\quad\Longrightarrow\quad \frac{dA}{dt}+\frac1{20}A=1.$$
+                    <p>El factor integrante es $\mu=e^{t/20}$ y $I=\int e^{t/20}\,dt=20e^{t/20}$. Por tanto</p>
+                    $$A(t)=\frac{20e^{t/20}+C}{e^{t/20}}=20+Ce^{-t/20}.$$
+                    <p>Con $A(0)=0$ resulta $C=-20$ y</p>
+                    $$A(t)=20\big(1-e^{-t/20}\big)\ \text{kg}.$$
+                    <p>Cuando $t\to\infty$, $A\to20$ kg: es el valor estacionario, que corresponde a la concentración de entrada, $0.2\ \text{kg/L}\times100\ \text{L}$.</p>
+                </div>
+            </div>
 
-    <hr class="separador">
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 7. Mezcla con volumen variable</div>
+                <div class="exercise-statement">Un tanque contiene $200$ L de agua con $10$ kg de sal. Entra salmuera de $1$ kg/L a $3$ L/min y la mezcla sale a $2$ L/min. Encuentra $A(t)$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La entrada de sal es $(1)(3)=3$ kg/min. Como entran $3$ L/min y salen $2$ L/min, el volumen crece como $V(t)=200+t$, y la salida de sal es $\dfrac{A}{200+t}\cdot2$. La ED es</p>
+                    $$\frac{dA}{dt}+\frac{2}{200+t}\,A=3.$$
+                    <p>El factor integrante es $\mu=e^{2\ln(200+t)}=(200+t)^2$, y</p>
+                    $$I=\int3(200+t)^2\,dt=(200+t)^3,\qquad A(t)=\frac{(200+t)^3+C}{(200+t)^2}=(200+t)+\frac{C}{(200+t)^2}.$$
+                    <p>La condición $A(0)=10$ da $10=200+\dfrac{C}{200^2}$, es decir $C=-190\cdot40000=-7\,600\,000$, y por tanto</p>
+                    $$A(t)=(200+t)-\frac{7\,600\,000}{(200+t)^2}\ \text{kg}.$$
+                    <p>La concentración $A/V$ tiende a $1$ kg/L, la de la salmuera que entra, aunque $A$ crece sin límite porque el volumen también lo hace.</p>
+                    <figure>
+                        <img class="figure" src="img/s5fig2.png" alt="Curva de la cantidad de sal en el tanque de volumen variable, creciente casi linealmente">
+                        <figcaption>Cantidad de sal $A(t)$ en el tanque de volumen variable.</figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
 
-    <h3>4. Exploración Interactiva </h3>
-    <p>  Entra a la liga siguiente, allí podrás explorar la solución de la ecuación de Bernoulli
-    mediante un archivo de Python en Google-Colab
-      <a href=" https://colab.research.google.com/drive/1wyQudy0_sMDniy9MCOcKB841Ip2cKk41?usp=sharing" target="_blank">Widget de la Ecuación de Bernoulli</a> 
- 
- 
-    <hr class="separador">
+        <hr>
 
-    <h3>5. Práctica con Inteligencia Artificial</h3>
-    <p>Para profundizar en las sutilezas algebraicas de la transformación de Bernoulli, copia y pega el siguiente prompt en tu tutor de IA (ChatGPT / Gemini):</p>
-    <blockquote class="prompt-ia">
-        "Actúa como un profesor universitario experto en ecuaciones diferenciales. Explícame paso a paso por qué al dividir entre y^n y considerar el cambio de variable z = y^(1-n) en la ecuación de Bernoulli y' + p(x)y = q(x)y^n convertimos la ecuación en una lineal z' + P(x)z = Q(x). Muestra la relación entre P(x) y p(x), así como entre Q(x) y q(x). Muestra detalladamente cómo calcular mu = exp(int P(x)dx), I = int mu*Q(x)dx, obtener la solución z = (I+C)/mu y finalmente regresar a la variable original y. Explica también qué ocurre en los casos n=0 y n=1."
-    </blockquote>
-    <p><strong>Tarea de análisis:</strong> Examina cómo la IA manipula el término $y^{-n}y'$ mediante la regla de la cadena. Verifica que identifique correctamente las relaciones entre los coeficientes y las expresiones para $\mu$, $I$ y $z$.</p>
+        <!-- ================= SECCIÓN 3 ================= -->
+        <section id="python">
+            <h2>3. Simulación en Python</h2>
+            <p>El script compara las soluciones exactas de los dos problemas de mezcla con una integración numérica independiente, y muestra la concentración del tanque de volumen variable.</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
 
-    <hr class="separador">
+t = np.linspace(0, 120, 400)
+fig, axs = plt.subplots(1, 3, figsize=(15, 4.4))
 
-    <h3>6. Autoevaluación Interactiva</h3>
-    <p>Pon a prueba tus conocimientos sobre la lección de hoy seleccionando las respuestas correctas:</p>
+# Problema A: V = 100 L constante, A' = 1 - A/20, A(0) = 0
+A_ex = 20*(1 - np.exp(-t/20))
+num = solve_ivp(lambda t, A: 1 - A/20, (0, 120), [0], t_eval=t, rtol=1e-9)
+axs[0].plot(t, A_ex, lw=2.2, label="Exacta")
+axs[0].plot(num.t, num.y[0], "--", label="Numérica")
+axs[0].axhline(20, color="gray", ls=":", label="Estacionario: 20 kg")
+axs[0].set_title("Problema A: volumen constante")
 
-    <!-- Pregunta 1 -->
-    <div class="quiz-question">
-        <p><strong>1. Para la ecuación diferencial de Bernoulli $ y' - \frac{3}{x}y = x^2 y^{4} $, ¿cuál es el cambio de variable $z(y)$ adecuado para linealizarla?</strong></p>
-        <ul class="quiz-options">
-            <li><label><input type="radio" name="q1" value="A"> A) $ z = y^4 $</label></li>
-            <li><label><input type="radio" name="q1" value="B"> B) $ z = y^{-3} $</label></li>
-            <li><label><input type="radio" name="q1" value="C"> C) $ z = y^3 $</label></li>
-            <li><label><input type="radio" name="q1" value="D"> D) $ z = y^{-4} $</label></li>
-        </ul>
-        <button class="btn-verificar" onclick="checkAnswer('q1', 'B')">Verificar</button>
-        <div class="feedback-box" id="feedback-q1"></div>
+# Problema B: V = 200 + t, A' = 3 - 2A/(200 + t), A(0) = 10
+B_ex = (200 + t) - 7.6e6/(200 + t)**2
+numB = solve_ivp(lambda t, A: 3 - 2*A/(200 + t), (0, 120), [10], t_eval=t, rtol=1e-9)
+axs[1].plot(t, B_ex, lw=2.2, label="Exacta")
+axs[1].plot(numB.t, numB.y[0], "--", label="Numérica")
+axs[1].set_title("Problema B: volumen variable")
+
+# Concentración en el tanque B: A / V
+axs[2].plot(t, B_ex/(200 + t), lw=2.2, color="#ea580c")
+axs[2].axhline(1, color="gray", ls=":", label="Concentración de entrada")
+axs[2].set_title("Problema B: concentración A/V")
+
+for ax in axs:
+    ax.set_xlabel("t (min)"); ax.grid(alpha=0.3); ax.legend()
+axs[0].set_ylabel("A (kg)"); axs[1].set_ylabel("A (kg)"); axs[2].set_ylabel("kg/L")
+plt.tight_layout()
+plt.show()</code></pre>
+            <figure>
+                <img class="figure" src="img/s5fig3.png" alt="Tres paneles: sal en el tanque A tendiendo a 20 kg, sal en el tanque B creciendo, y concentración del tanque B tendiendo a 1 kg/L">
+                <figcaption>Resultado del script.</figcaption>
+            </figure>
+            <p><strong>Actividad formativa.</strong> Explora la solución de problemas de mezcla en <a href="https://colab.research.google.com/drive/1Tf16RnnBu3Wuof5UQa-hI8vt_yQJ_kln?usp=sharing" target="_blank" rel="noopener">este cuaderno de Google Colab</a>. Cambia los flujos y la concentración de entrada y explica qué determina el valor estacionario.</p>
+        </section>
+
+        <!-- ================= SECCIÓN 4 ================= -->
+        <section id="ia">
+            <h2>4. Práctica de apoyo con Inteligencia Artificial</h2>
+            <p>El factor integrante parece un truco la primera vez que se ve. Para entenderlo, copia este prompt en tu IA:</p>
+<pre><code>Actúa como un profesor universitario de Ecuaciones Diferenciales.
+Explícame por qué al multiplicar y' + P(x) y = Q(x) por e^(integral de P)
+el lado izquierdo se convierte en la derivada de un producto.
+Usa la regla del producto y la regla de la cadena, y muestra qué papel
+juega el Teorema Fundamental del Cálculo al derivar la exponencial.
+Después dame un problema de mezclas con volumen variable, no me des la
+solución: pídeme que plantee la ecuación diferencial y corrígeme.</code></pre>
+            <p><strong>Tarea de análisis.</strong> Identifica el paso donde la IA deriva $e^{\int P\,dx}$: es la clave de todo el método.</p>
+        </section>
+
+        <!-- ================= SECCIÓN 5 ================= -->
+        <section id="quiz" class="quiz-container">
+            <h2>5. Autoevaluación interactiva</h2>
+            <p>Cada examen toma 5 preguntas al azar de un banco de 10, con las opciones en orden aleatorio.</p>
+            <div id="quiz-score" class="quiz-score" role="status"></div>
+            <div id="quiz-questions"></div>
+            <div class="btn-group">
+                <button type="button" id="btn-evaluate" class="btn-action btn-evaluate">Evaluar respuestas</button>
+                <button type="button" id="btn-reload" class="btn-action btn-reload">Generar nuevo examen</button>
+            </div>
+        </section>
+
     </div>
 
-    <!-- Pregunta 2 -->
-    <div class="quiz-question">
-        <p><strong>2. ¿Por qué el valor $n = 1$ no requiere la sustitución no lineal $z = y^{1-n}$ en la EDO de Bernoulli?</strong></p>
-        <ul class="quiz-options">
-            <li><label><input type="radio" name="q2" value="A"> A) Porque la ecuación no tiene solución en los números reales.</label></li>
-            <li><label><input type="radio" name="q2" value="B"> B) Porque para $n=1$, $y^{1-1} = y^0 = 1$, destruyendo la variable $y$.</label></li>
-            <li><label><input type="radio" name="q2" value="C"> C) Porque cuando $n=1$, los términos en $y$ se pueden agrupar y la ecuación ya es separable y lineal directa.</label></li>
-            <li><label><input type="radio" name="q2" value="D"> D) Porque se convierte en una ecuación de segundo orden.</label></li>
-        </ul>
-        <button class="btn-verificar" onclick="checkAnswer('q2', 'C')">Verificar</button>
-        <div class="feedback-box" id="feedback-q2"></div>
-    </div>
-
-    <!-- Pregunta 3 -->
-    <div class="quiz-question">
-        <p><strong>3. Tras sustituir $z = y^{1-n}$ en la EDO $ y' + p(x)y = q(x)y^n $, la nueva ecuación lineal en $z$ expresada como $z' + P(x)z = Q(x)$ adquiere el coeficiente $P(x)$ igual a:</strong></p>
-        <ul class="quiz-options">
-            <li><label><input type="radio" name="q3" value="A"> A) $ (1-n) p(x) $</label></li>
-            <li><label><input type="radio" name="q3" value="B"> B) $ n p(x) $</label></li>
-            <li><label><input type="radio" name="q3" value="C"> C) $ \frac{p(x)}{1-n} $</label></li>
-            <li><label><input type="radio" name="q3" value="D"> D) $ -n p(x) $</label></li>
-        </ul>
-        <button class="btn-verificar" onclick="checkAnswer('q3', 'A')">Verificar</button>
-        <div class="feedback-box" id="feedback-q3"></div>
-    </div>
-
-    <!-- Pregunta 4 -->
-    <div class="quiz-question">
-        <p><strong>4. Al resolver la EDO de Bernoulli $ y' + \frac{1}{x}y = x y^2 $ (Ejercicio 1), obtuvimos $ y(x) = \frac{1}{Cx - x^2} $. Si fijamos la condición inicial $y(1) = 1$, la solución presenta una singularidad o asíntota en $x = 2$. Este fenómeno se denomina en EDOs:</strong></p>
-        <ul class="quiz-options">
-            <li><label><input type="radio" name="q4" value="A"> A) Oscilación armónica.</label></li>
-            <li><label><input type="radio" name="q4" value="B"> B) Explosión o escape en tiempo finito (Blow-up).</label></li>
-            <li><label><input type="radio" name="q4" value="C"> C) Decaimiento exponencial estable.</label></li>
-            <li><label><input type="radio" name="q4" value="D"> D) Resonancia lineal.</label></li>
-        </ul>
-        <button class="btn-verificar" onclick="checkAnswer('q4', 'B')">Verificar</button>
-        <div class="feedback-box" id="feedback-q4"></div>
-    </div>
-
-    <!-- Pregunta 5 -->
-    <div class="quiz-question">
-        <p><strong>5. Al resolver el modelo logístico $ P' - rP = -\frac{r}{K}P^2 $ mediante Bernoulli, ¿cuál es el significado físico/biológico de la sustitución $ z = \frac{1}{P} $?</strong></p>
-        <ul class="quiz-options">
-            <li><label><input type="radio" name="q5" value="A"> A) Representa la tasa de mortalidad instantánea.</label></li>
-            <li><label><input type="radio" name="q5" value="B"> B) Representa el espacio o recurso disponible per cápita por individuo en la población.</label></li>
-            <li><label><input type="radio" name="q5" value="C"> C) Es el número total de especies competidoras.</label></li>
-            <li><label><input type="radio" name="q5" value="D"> D) No tiene ningún significado físico, es solo un truco matemático.</label></li>
-        </ul>
-        <button class="btn-verificar" onclick="checkAnswer('q5', 'B')">Verificar</button>
-        <div class="feedback-box" id="feedback-q5"></div>
-    </div>
-
-</div>
-
-<script>
-    const feedbacks = {
-        'q1': "La correcta es B. Aquí $n = 4$. La fórmula establece $z = y^{1-n} = y^{1-4} = y^{-3}$.",
-        'q2': "La correcta es C. Si $n=1$, la ecuación es $y' + p(x)y = q(x)y \\implies y' = [q(x) - p(x)]y$, la cual se separa directamente como $\\frac{dy}{y} = [q(x) - p(x)]dx$ sin requerir cambios de variable no lineales.",
-        'q3': "La correcta es A. Como demostramos en la teoría, al multiplicar por $(1-n)$ para despejar $z'$, la ecuación lineal equivalente es $z' + P(x)z = Q(x)$ con $P(x) = (1-n)p(x)$ y $Q(x) = (1-n)q(x)$.",
-        'q4': "La correcta es B. En ecuaciones no lineales (como las de Bernoulli), las soluciones pueden escapar hacia infinito en un valor finito de la variable independiente $x$. Esto se conoce como 'Blow-up' o explosión en tiempo finito, limitando el intervalo de validez de la solución.",
-        'q5': "La correcta es B. Como $P$ es la densidad de población, su recíproco $z = 1/P$ mide el 'espacio o recurso promedio' reservado para cada individuo. A medida que la población crece hacia la capacidad de carga $K$, el espacio per cápita $z$ disminuye linealmente hasta estabilizarse en $1/K$."
-    };
-
-    function checkAnswer(questionId, correctOption) {
-        const options = document.getElementsByName(questionId);
-        let selectedValue = null;
-        
-        for (const option of options) {
-            if (option.checked) {
-                selectedValue = option.value;
-                break;
-            }
-        }
-
-        const feedbackBox = document.getElementById('feedback-' + questionId);
-
-        if (!selectedValue) {
-            alert("Por favor, selecciona una respuesta.");
-            return;
-        }
-
-        feedbackBox.style.display = "block";
-        feedbackBox.classList.remove('feedback-correct', 'feedback-incorrect');
-
-        if (selectedValue === correctOption) {
-            feedbackBox.classList.add('feedback-correct');
-            feedbackBox.innerHTML = `<strong>¡Correcto!</strong> <br> ${feedbacks[questionId]}`;
-        } else {
-            feedbackBox.classList.add('feedback-incorrect');
-            feedbackBox.innerHTML = `<strong>Incorrecto (Opción ${selectedValue}).</strong> <br> <em>Explicación:</em> ${feedbacks[questionId]}`;
-        }
-        
-        if(window.MathJax) {
-            MathJax.typesetPromise([feedbackBox]).catch(function (err) {
-                console.log('Error MathJax: ' + err.message);
-            });
-        }
-    }
-</script>
+    <script src="../assets/js/sessions-data.js"></script>
+    <script src="../assets/js/session-ui.js"></script>
+    <script src="../assets/js/quiz-data/sesion5.js"></script>
+    <script src="../assets/js/quiz-engine.js"></script>
+</body>
+</html>

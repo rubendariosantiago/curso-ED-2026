@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 22: Aplicaciones físicas de la transformada de Laplace</title>
+
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/quiz.css">
+
+    <script src="../assets/js/mathjax-config.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body data-session="22">
+    <div class="container">
+
+        <header class="session-header">
+            <p class="session-meta">Unidad 4 · Transformada de Laplace · Sesión 22</p>
+            <h1>Aplicaciones físicas de la transformada de Laplace</h1>
+        </header>
+
+        <!-- ================= SECCIÓN 1 ================= -->
+        <section id="teoria">
+            <h2>1. Marco teórico y fundamentos matemáticos</h2>
+
+            <p>Esta sesión cierra el curso reuniendo todas las herramientas: ecuaciones de segundo orden (sesiones 8 a 11), sistemas (12 y 13) y la transformada de Laplace con escalones, impulsos y señales periódicas (17 a 21). Los problemas físicos reales rara vez tienen un forzamiento suave: interruptores, golpes, pulsos de duración limitada. En todos ellos, la estrategia de Laplace funciona igual, y además deja ver propiedades del sistema (frecuencias, estabilidad, sobreimpulso) en la forma de la solución transformada.</p>
+
+            <div class="box box-theory">
+                <h3>Función de transferencia, polos y respuesta</h3>
+                <p>Un sistema lineal $a\,y''+b\,y'+c\,y=f(t)$ con condiciones iniciales nulas se transforma en $Y(s)=H(s)\,F(s)$ con la <strong>función de transferencia</strong></p>
+                $$H(s)=\frac1{as^2+bs+c}.$$
+                <p>Su antitransformada, $h(t)$, es la respuesta al impulso (sesión 20). Las raíces del denominador, los <em>polos</em>, determinan el comportamiento: cada polo real $r$ aporta un modo $e^{rt}$ y cada par $\alpha\pm i\beta$ un modo $e^{\alpha t}\cos(\beta t)$ o $\sin(\beta t)$. El sistema es estable si todos los polos tienen parte real negativa. La analogía eléctrica-mecánica es exacta:</p>
+                <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Mecánico</th><th>Eléctrico (RLC serie)</th><th>Término en el denominador</th></tr></thead>
+                    <tbody>
+                        <tr><td>Desplazamiento $x$</td><td>Carga $q$</td><td>—</td></tr>
+                        <tr><td>Masa $m$</td><td>Inductancia $L$</td><td>$ms^2\ \leftrightarrow\ Ls^2$</td></tr>
+                        <tr><td>Amortiguamiento $c$</td><td>Resistencia $R$</td><td>$cs\ \leftrightarrow\ Rs$</td></tr>
+                        <tr><td>Rigidez $k$</td><td>Inverso de la capacitancia, $1/C$</td><td>$k\ \leftrightarrow\ 1/C$</td></tr>
+                        <tr><td>Fuerza $F(t)$</td><td>Voltaje $E(t)$</td><td>Entrada</td></tr>
+                    </tbody>
+                </table>
+                </div>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Teoremas del valor inicial y del valor final</h3>
+                <p>Sin antitransformar, se puede leer el comienzo y el final de la historia a partir de $F(s)$:</p>
+                $$f(0^+)=\lim_{s\to\infty}sF(s),\qquad \lim_{t\to\infty}f(t)=\lim_{s\to0}sF(s).$$
+                <p>El segundo solo es válido si $sF(s)$ tiene todos sus polos en el semiplano izquierdo ($\operatorname{Re}\lt0$): si hay polos imaginarios (oscilaciones sostenidas) o positivos (crecimiento), el límite no existe y el teorema falla.</p>
+                <p>Para el sistema masa-resorte-amortiguador $m\,x''+c\,x'+k\,x=F_0U(t)$, con $\omega_n=\sqrt{k/m}$ y el <strong>factor de amortiguamiento</strong> $\zeta=\dfrac{c}{2\sqrt{mk}}$, la respuesta al escalón tiene valor final $F_0/k$. Cuando $0\lt\zeta\lt1$ presenta un <em>sobreimpulso</em> máximo de $e^{-\pi\zeta/\sqrt{1-\zeta^2}}$ (en fracción del valor final), que se alcanza en $t_p=\dfrac{\pi}{\omega_d}$, con $\omega_d=\omega_n\sqrt{1-\zeta^2}$.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Vigas: Laplace en la variable espacial</h3>
+                <p>La deflexión $y(x)$ de una viga de rigidez $EI$ bajo una carga distribuida $w(x)$ cumple $EI\,y^{(4)}=w(x)$. Es una ecuación de cuarto orden, y el método de Laplace se aplica con $x$ como variable «temporal». Para una viga empotrada en $x=0$, $y(0)=y'(0)=0$, y los valores desconocidos $y''(0)=c_1$ (relacionado con el momento flector) e $y'''(0)=c_2$ (la fuerza cortante) quedan como constantes por determinar, con las condiciones del extremo libre $x=L$, donde el momento y el cortante son nulos: $y''(L)=y'''(L)=0$. Una carga que actúa solo desde $x=a$ se escribe $w_0U(x-a)$. Los problemas de frontera de este tipo son una situación en la que Laplace deja constantes sin fijar en un primer momento.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Lista de verificación para un problema físico</h3>
+                <ul>
+                    <li>Definir las variables y sus unidades; convertir todo al mismo sistema (por ejemplo, peso a masa).</li>
+                    <li>Escribir la ED con sus condiciones, iniciales o de frontera, y modelar el forzamiento: escalón, ventana $U(t-a)-U(t-b)$, impulso $\delta(t-a)$ o señal periódica.</li>
+                    <li>Transformar, despejar $Y(s)$, antitransformar con el segundo teorema de traslación.</li>
+                    <li>Verificar con casos límite: valor inicial y valor final, continuidad de $y$ (y de $y'$ si hay forzamiento no impulsivo) y unidades.</li>
+                    <li>Interpretar: frecuencia, amortiguamiento, sobreimpulso, estado estacionario, efecto de cada impulso.</li>
+                </ul>
+            </div>
+
+            <div class="box box-danger">
+                <h3>Errores comunes</h3>
+                <ul>
+                    <li><strong>Unidades:</strong> mezclar libras y slugs, o ohmios y henrios con un tiempo en minutos. La transformada no corrige un modelo mal dimensionado.</li>
+                    <li>Confundir la carga $q$ con el voltaje del capacitor, $v_C=q/C$, o con la corriente $i=q'$.</li>
+                    <li>Aplicar el teorema del valor final cuando el sistema no es estable (por ejemplo, un oscilador sin amortiguamiento): el límite no existe.</li>
+                    <li>Un impulso modifica la velocidad ($y'$), no la posición. Un error de signo en el impulso invierte el sentido del movimiento.</li>
+                    <li>En vigas, olvidar que $y''(0)$ e $y'''(0)$ son incógnitas que se calculan al final, con las condiciones del extremo libre.</li>
+                </ul>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 2 ================= -->
+        <section id="ejercicios">
+            <h2>2. Ejercicios resueltos</h2>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 1. Circuito RLC con un pulso de voltaje</div>
+                <div class="exercise-statement">Un circuito RLC en serie tiene $L=1$ H, $R=2\ \Omega$, $C=0.2$ F. Se aplica un voltaje de $5$ V durante $\pi$ segundos, $E(t)=5\big[U(t)-U(t-\pi)\big]$, partiendo con $q(0)=0$ e $i(0)=0$. Encuentra la carga $q(t)$ y la corriente $i(t)$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La ecuación del circuito es $q''+2q'+5q=E(t)$. Al transformar, $(s^2+2s+5)Q=\dfrac5s\big(1-e^{-\pi s}\big)$, y por tanto</p>
+                    $$Q=\frac{5}{s\,(s^2+2s+5)}\big(1-e^{-\pi s}\big).$$
+                    <p>La inversa de $\dfrac5{s(s^2+2s+5)}$ se calculó en la sesión 18 (ejercicio 3), completando el cuadrado: $g(t)=1-e^{-t}\left(\cos2t+\tfrac12\sin2t\right)$. Por el segundo teorema de traslación,</p>
+                    $$q(t)=g(t)-g(t-\pi)\,U(t-\pi).$$
+                    <p>Como $\cos(2t-2\pi)=\cos2t$ y $\sin(2t-2\pi)=\sin2t$, para $t\ge\pi$ los términos constantes se cancelan y queda una expresión simple:</p>
+                    $$q(t)=\begin{cases}1-e^{-t}\left(\cos2t+\tfrac12\sin2t\right),&0\le t\lt\pi,\\[4pt]\big(e^{\pi}-1\big)\,e^{-t}\left(\cos2t+\tfrac12\sin2t\right),&t\ge\pi.\end{cases}$$
+                    <p>Derivando, $i(t)=\tfrac52e^{-t}\sin2t$ para $t\lt\pi$ y $i(t)=-\tfrac52(e^\pi-1)e^{-t}\sin2t$ para $t\gt\pi$. Interpretación: mientras actúa la fuente, el capacitor se carga hacia su valor de equilibrio, $CE=0.2\cdot5=1$ C, con oscilaciones amortiguadas (polos $-1\pm2i$, periodo $\pi$). Al apagarse la fuente en $t=\pi$ la carga es $q(\pi)=1-e^{-\pi}\approx0.957$ C, y la corriente se invierte porque el capacitor se descarga por el circuito. Como el periodo de oscilación, $\pi$, coincide con la duración del pulso, la corriente pasa por cero justo en el instante de apagado.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 2. Golpes sucesivos sobre una masa: control de vibraciones</div>
+                <div class="exercise-statement">Una masa de $2$ kg unida a un resorte de $k=8$ N/m (sin amortiguamiento) está en reposo. Recibe un golpe de impulso $J=6$ N·s en $t=1$ s y otro igual en $t=1+\dfrac\pi2$ s. Determina $x(t)$ y explica el resultado.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La ecuación es $2x''+8x=6\,\delta(t-1)+6\,\delta\!\left(t-1-\tfrac\pi2\right)$, es decir,</p>
+                    $$x''+4x=3\,\delta(t-1)+3\,\delta\!\left(t-1-\tfrac\pi2\right).$$
+                    <p>La frecuencia natural es $\omega_0=2$ rad/s, y el periodo $\pi$ s, de modo que el segundo golpe llega medio periodo después del primero. Con $\mathcal L\{\delta(t-a)\}=e^{-as}$ y condiciones nulas,</p>
+                    $$X=\frac{3\,e^{-s}+3\,e^{-(1+\pi/2)s}}{s^2+4},\qquad \mathcal L^{-1}\left\{\frac{3}{s^2+4}\right\}=\tfrac32\sin2t.$$
+                    <p>Por el segundo teorema de traslación,</p>
+                    $$x(t)=\tfrac32\sin\big(2(t-1)\big)\,U(t-1)+\tfrac32\sin\big(2(t-1)-\pi\big)\,U\!\left(t-1-\tfrac\pi2\right).$$
+                    <p>Como $\sin(\theta-\pi)=-\sin\theta$, para $t\gt1+\tfrac\pi2$ ambos términos se cancelan y $x(t)=0$. Físicamente, el primer golpe da una velocidad de $J/m=3$ m/s; medio periodo después la masa pasa de nuevo por el equilibrio con velocidad $-3$ m/s, y el segundo golpe, en el mismo sentido que el primero, le añade $+3$ m/s y la detiene. Si el segundo golpe llegara un periodo completo después ($t=1+\pi$), en lugar de cancelar, sumaría las amplitudes y la oscilación sería de amplitud $3$ en vez de $\tfrac32$. Este es el principio de la <em>amortiguación por impulsos</em>: aplicar fuerzas en el momento justo para anular vibraciones.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 3. Viga en voladizo con carga distribuida</div>
+                <div class="exercise-statement">Una viga de longitud $L$ y rigidez $EI$, empotrada en $x=0$ y libre en $x=L$, soporta una carga uniforme $w_0$. La deflexión cumple $EI\,y^{(4)}=w_0$, con $y(0)=y'(0)=0$ y, en el extremo libre, $y''(L)=y'''(L)=0$. Determina $y(x)$ y la deflexión en el extremo.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Transformamos respecto de $x$, con $\mathcal L\{y^{(4)}\}=s^4Y-s^3y(0)-s^2y'(0)-s\,y''(0)-y'''(0)$. Sean $c_1=y''(0)$ y $c_2=y'''(0)$ las incógnitas; como $\mathcal L\{w_0\}=\dfrac{w_0}{s}$,</p>
+                    $$EI\big(s^4Y-c_1s-c_2\big)=\frac{w_0}s\quad\Longrightarrow\quad Y=\frac{c_1}{s^3}+\frac{c_2}{s^4}+\frac{w_0}{EI\,s^5}.$$
+                    <p>Antitransformando,</p>
+                    $$y(x)=\frac{c_1}{2}x^2+\frac{c_2}{6}x^3+\frac{w_0}{24\,EI}x^4.$$
+                    <p>Las condiciones del extremo libre fijan las constantes: $y'''(L)=c_2+\dfrac{w_0L}{EI}=0$ da $c_2=-\dfrac{w_0L}{EI}$, y $y''(L)=c_1+c_2L+\dfrac{w_0L^2}{2EI}=0$ da $c_1=\dfrac{w_0L^2}{2EI}$. Sustituyendo,</p>
+                    $$y(x)=\frac{w_0}{24\,EI}\Big(x^4-4Lx^3+6L^2x^2\Big).$$
+                    <p>La deflexión máxima ocurre en el extremo libre, $y(L)=\dfrac{w_0L^4}{8\,EI}$. Por ejemplo, con $w_0=1000$ N/m, $L=2$ m y $EI=2\times10^5$ N·m², $y(L)=\dfrac{1000\cdot16}{8\cdot2\times10^5}=0.01$ m. Si la carga solo actuara desde $x=a$ (carga $w_0U(x-a)$), se agregaría el término $\dfrac{w_0}{24EI}(x-a)^4U(x-a)$ y las condiciones del extremo libre darían $c_2=-\dfrac{w_0(L-a)}{EI}$ y $c_1=\dfrac{w_0(L^2-a^2)}{2EI}$.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 4. Respuesta al escalón de un sistema masa-resorte-amortiguador</div>
+                <div class="exercise-statement">Una masa $m=1$ kg, con $c=2$ N·s/m y $k=5$ N/m, parte del reposo y recibe una fuerza constante $F_0=10$ N desde $t=0$. Encuentra $x(t)$, su valor final por el teorema correspondiente, el sobreimpulso máximo y el instante en que ocurre.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La ecuación es $x''+2x'+5x=10$, con transformada $X=\dfrac{10}{s(s^2+2s+5)}=H(s)\cdot\dfrac{10}{s}$. Los polos son $0$ (del escalón) y $-1\pm2i$ (del sistema). Con la inversa conocida,</p>
+                    $$x(t)=2-2e^{-t}\left(\cos2t+\tfrac12\sin2t\right).$$
+                    <p>Los teoremas dan información sin invertir. Como $sX=\dfrac{10}{s^2+2s+5}$ tiene polos $-1\pm2i$ en el semiplano izquierdo, $x(\infty)=\lim_{s\to0}sX=\dfrac{10}{5}=2$ m, que es la deformación estática $F_0/k$. Además, $x(0^+)=\lim_{s\to\infty}sX=0$ y $x'(0^+)=\lim_{s\to\infty}s\,(sX)=0$, coherentes con las condiciones iniciales.</p>
+                    <p>Para el sobreimpulso derivamos: $x'(t)=5e^{-t}\sin2t$, que se anula por primera vez en $t_p=\dfrac\pi2$. Entonces</p>
+                    $$x(t_p)=2-2e^{-\pi/2}\left(\cos\pi+\tfrac12\sin\pi\right)=2\big(1+e^{-\pi/2}\big)\approx2.416\ \text{m},$$
+                    <p>es decir, un sobreimpulso del $e^{-\pi/2}\approx20.8\,\%$ del valor final. Se confirma con la fórmula general, con $\zeta=\dfrac{2}{2\sqrt5}\approx0.447$ y $\sqrt{1-\zeta^2}\approx0.894$, que da $e^{-\pi\zeta/\sqrt{1-\zeta^2}}=e^{-\pi/2}$ y $t_p=\pi/\omega_d=\pi/2$ con $\omega_d=2$.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 5. Osciladores acoplados con una fuerza escalón</div>
+                <div class="exercise-statement">Dos masas iguales ($m=1$) unidas entre sí y a dos paredes por resortes de $k=1$ satisfacen $x_1''=-2x_1+x_2+F(t)$, $\;x_2''=x_1-2x_2$. Si desde $t=0$ se aplica a la masa 1 una fuerza constante, $F=1$, estando ambas en reposo en el equilibrio, determina $x_1(t)$ y $x_2(t)$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Con condiciones iniciales nulas, la transformada del sistema es</p>
+                    \begin{align*}
+                    (s^2+2)X_1-X_2&=\frac1s,\\
+                    -X_1+(s^2+2)X_2&=0.
+                    \end{align*}
+                    <p>De la segunda, $X_2=\dfrac{X_1}{s^2+2}$. Sustituyendo en la primera, $\left[(s^2+2)-\dfrac1{s^2+2}\right]X_1=\dfrac1s$, y como $(s^2+2)^2-1=(s^2+1)(s^2+3)$,</p>
+                    $$X_1=\frac{s^2+2}{s\,(s^2+1)(s^2+3)},\qquad X_2=\frac{1}{s\,(s^2+1)(s^2+3)}.$$
+                    <p>Descomponemos en la forma $\dfrac{a}{s}+\dfrac{bs}{s^2+1}+\dfrac{cs}{s^2+3}$. Evaluando en $s=0$ y en $s^2=-1$ y $s^2=-3$ se obtiene, para $X_1$, $a=\tfrac23$, $b=-\tfrac12$, $c=-\tfrac16$, y para $X_2$, $a=\tfrac13$, $b=-\tfrac12$, $c=\tfrac16$. Entonces</p>
+                    \begin{align*}
+                    x_1(t)&=\tfrac23-\tfrac12\cos t-\tfrac16\cos\sqrt3\,t,\\
+                    x_2(t)&=\tfrac13-\tfrac12\cos t+\tfrac16\cos\sqrt3\,t.
+                    \end{align*}
+                    <p>Los términos constantes, $(\tfrac23,\tfrac13)$, son la posición de equilibrio estático que resuelve $\mathbf K\mathbf x=\mathbf F$ (con $\mathbf K=\begin{pmatrix}2&-1\\-1&2\end{pmatrix}$). Alrededor de ella oscilan los dos modos normales de la sesión 13: el modo en fase, $(1,1)$, con frecuencia $1$, y el modo en oposición, $(1,-1)$, con frecuencia $\sqrt3$. Se verifica $x_1(0)=x_2(0)=0$ y $x_1'(0)=x_2'(0)=0$.</p>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 3 ================= -->
+        <section id="python">
+            <h2>3. Simulación en Python</h2>
+            <p>El script verifica con integración numérica los ejercicios 1, 2, 4 y 5, grafica la viga del ejercicio 3 (con carga total y con carga solo en la mitad libre) comprobando las condiciones del extremo libre, y calcula el sobreimpulso de la respuesta al escalón para tres valores de amortiguamiento.</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+
+fig, ax = plt.subplots(2, 3, figsize=(16, 8.5))
+ax = ax.ravel()
+ev = dict(rtol=1e-10, atol=1e-12, max_step=0.002)
+
+# Ej. 1: RLC con pulso de 5 V durante pi segundos
+t = np.linspace(0, 8, 1200)
+g = lambda t: 1 - np.exp(-t)*(np.cos(2*t) + 0.5*np.sin(2*t))
+q = g(t) - np.where(t >= np.pi, g(t - np.pi), 0.0)
+num = solve_ivp(lambda t, u: [u[1], (5.0 if t < np.pi else 0.0) - 2*u[1] - 5*u[0]],
+                (0, 8), [0, 0], t_eval=t, **ev)
+print("Ej. 1, error máximo:", np.max(np.abs(q - num.y[0])))
+ax[0].plot(t, q, lw=2.2, label="q(t)"); ax[0].plot(t, num.y[1], lw=1.5, label="i(t)")
+ax[0].plot(t, num.y[0], "k:", lw=1); ax[0].axvline(np.pi, color="gray", ls="--")
+ax[0].set_title("Ej. 1: RLC con pulso de voltaje"); ax[0].set_xlabel("t (s)"); ax[0].legend()
+
+# Ej. 2: dos golpes de J = 6 N s sobre m = 2 kg, k = 8 (x'' + 4x = 3 d(t-1) + 3 d(t-1-pi/2))
+t = np.linspace(0, 9, 1800)
+def x_golpes(t, t2):
+    return 1.5*np.sin(2*(t - 1))*(t >= 1) + 1.5*np.sin(2*(t - t2))*(t >= t2)
+ax[1].plot(t, x_golpes(t, 1 + np.pi/2), lw=2.2, label="2.º golpe a medio periodo: se anula")
+ax[1].plot(t, x_golpes(t, 1 + np.pi), lw=1.5, label="2.º golpe a un periodo: amplitud 3")
+ax[1].set_title("Ej. 2: golpes sucesivos"); ax[1].set_xlabel("t (s)"); ax[1].legend(fontsize=8)
+
+# Ej. 3: viga en voladizo (carga w0 desde x = a hasta L)
+E_I, w0, L = 2e5, 1000.0, 2.0
+x = np.linspace(0, L, 400)
+for a in (0.0, 0.5*L):
+    c2 = -w0*(L - a)/E_I
+    c1 = w0*(L**2 - a**2)/(2*E_I)
+    y = c1*x**2/2 + c2*x**3/6 + w0*np.where(x >= a, (x - a)**4, 0.0)/(24*E_I)
+    ypp = np.gradient(np.gradient(y, x), x)
+    print(f"Viga a = {a}: y(L) = {y[-1]:.5f} m, y''(L) = {ypp[-3]:.2e}")
+    ax[2].plot(x, -1000*y, lw=2.2, label=f"carga desde x = {a}")
+print("w0 L^4 / (8 EI) =", w0*L**4/(8*E_I))
+ax[2].set_title("Ej. 3: deflexión de la viga (mm hacia abajo)"); ax[2].set_xlabel("x (m)"); ax[2].legend()
+
+# Ej. 4: respuesta al escalón, x'' + 2x' + 5x = 10
+t = np.linspace(0, 8, 800)
+x4 = 2 - 2*np.exp(-t)*(np.cos(2*t) + 0.5*np.sin(2*t))
+num = solve_ivp(lambda t, u: [u[1], 10 - 2*u[1] - 5*u[0]], (0, 8), [0, 0], t_eval=t, **ev)
+print("Ej. 4, error máximo:", np.max(np.abs(x4 - num.y[0])), "| máximo:", x4.max(),
+      "| teórico:", 2*(1 + np.exp(-np.pi/2)))
+ax[3].plot(t, x4, lw=2.2); ax[3].plot(t, num.y[0], "k:")
+ax[3].axhline(2, color="gray", ls=":"); ax[3].plot(np.pi/2, 2*(1 + np.exp(-np.pi/2)), "ro")
+ax[3].set_title("Ej. 4: escalón y sobreimpulso del 20.8 %"); ax[3].set_xlabel("t (s)")
+
+# Ej. 5: osciladores acoplados con fuerza escalón en la masa 1
+t = np.linspace(0, 25, 1500)
+x1 = 2/3 - 0.5*np.cos(t) - np.cos(np.sqrt(3)*t)/6
+x2 = 1/3 - 0.5*np.cos(t) + np.cos(np.sqrt(3)*t)/6
+num = solve_ivp(lambda t, u: [u[2], u[3], -2*u[0] + u[1] + 1.0, u[0] - 2*u[1]],
+                (0, 25), [0, 0, 0, 0], t_eval=t, **ev)
+print("Ej. 5, error máximo:", max(np.max(np.abs(x1 - num.y[0])), np.max(np.abs(x2 - num.y[1]))))
+ax[4].plot(t, x1, label="x1"); ax[4].plot(t, x2, label="x2")
+ax[4].axhline(2/3, color="gray", ls=":"); ax[4].axhline(1/3, color="gray", ls=":")
+ax[4].set_title("Ej. 5: osciladores acoplados con escalón"); ax[4].set_xlabel("t"); ax[4].legend()
+
+# Sobreimpulso en función del amortiguamiento (m = 1, k = 5, F0 = 10)
+t = np.linspace(0, 12, 1200)
+for c in (1.0, 2.0, 3.5):
+    zeta = c/(2*np.sqrt(5))
+    s = solve_ivp(lambda t, u, c=c: [u[1], 10 - c*u[1] - 5*u[0]], (0, 12), [0, 0], t_eval=t, **ev)
+    teor = np.exp(-np.pi*zeta/np.sqrt(1 - zeta**2))
+    print(f"c = {c}: ζ = {zeta:.3f}, sobreimpulso medido = {(s.y[0].max()/2 - 1):.4f}, fórmula = {teor:.4f}")
+    ax[5].plot(t, s.y[0], label=f"ζ = {zeta:.2f}")
+ax[5].axhline(2, color="gray", ls=":")
+ax[5].set_title("Respuesta al escalón según el amortiguamiento"); ax[5].set_xlabel("t"); ax[5].legend()
+
+for a in ax: a.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()</code></pre>
+            <figure>
+                <img class="figure" src="img/s22fig1.png" alt="Seis paneles: circuito RLC con pulso, golpes sucesivos sobre una masa, deflexión de una viga, respuesta al escalón con sobreimpulso, osciladores acoplados y respuesta al escalón para tres amortiguamientos">
+                <figcaption>Resultado del script.</figcaption>
+            </figure>
+        </section>
+
+        <!-- ================= SECCIÓN 4 ================= -->
+        <section id="ia">
+            <h2>4. Práctica de apoyo con Inteligencia Artificial</h2>
+            <p>Copia el siguiente prompt en tu tutor de IA:</p>
+<pre><code>Actúa como un profesor universitario de Física y Ecuaciones Diferenciales.
+Voy a practicar la transformada de Laplace en problemas físicos. Dame un
+problema de circuito RLC en serie (valores numericos en SI) alimentado por un
+pulso de voltaje de duracion finita, y pídeme, una etapa a la vez: (1) la
+ED con condiciones iniciales, (2) Y(s) o Q(s), (3) la solucion con escalones,
+(4) el sobreimpulso y el instante en que ocurre y (5) el valor final usando
+el teorema del valor final (verificando antes que se puede aplicar).
+Luego dame un problema mecanico con un impulso (un golpe) y pídeme que
+calcule cuanto cambia la velocidad y en que instante habria que dar un
+segundo golpe para anular la oscilacion.
+Revisa mis unidades y mis signos. Al final pregúntame por qué el teorema del
+valor final falla para un oscilador sin amortiguamiento.</code></pre>
+            <p><strong>Tarea de análisis.</strong> Con el script de la sección 3, cambia $c$ en el ejercicio 4 y comprueba cómo varían el sobreimpulso y el instante del pico; relaciona el resultado con la posición de los polos en el plano $s$.</p>
+        </section>
+
+        <!-- ================= SECCIÓN 5 ================= -->
+        <section id="quiz" class="quiz-container">
+            <h2>5. Autoevaluación interactiva</h2>
+            <p>Cada examen toma 5 preguntas al azar de un banco de 10, con las opciones en orden aleatorio.</p>
+            <div id="quiz-score" class="quiz-score" role="status"></div>
+            <div id="quiz-questions"></div>
+            <div class="btn-group">
+                <button type="button" id="btn-evaluate" class="btn-action btn-evaluate">Evaluar respuestas</button>
+                <button type="button" id="btn-reload" class="btn-action btn-reload">Generar nuevo examen</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="../assets/js/sessions-data.js"></script>
+    <script src="../assets/js/session-ui.js"></script>
+    <script src="../assets/js/quiz-data/sesion22.js"></script>
+    <script src="../assets/js/quiz-engine.js"></script>
+</body>
+</html>

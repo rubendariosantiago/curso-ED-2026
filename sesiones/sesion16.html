@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 16: Dinámica de Lagrange y ecuaciones de Hamilton</title>
+
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/quiz.css">
+
+    <script src="../assets/js/mathjax-config.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body data-session="16">
+    <div class="container">
+
+        <header class="session-header">
+            <p class="session-meta">Unidad 3 · Sistemas de ecuaciones diferenciales · Sesión 16</p>
+            <h1>Aplicaciones en física: dinámica de Lagrange y ecuaciones de Hamilton</h1>
+        </header>
+
+        <!-- ================= SECCIÓN 1 ================= -->
+        <section id="teoria">
+            <h2>1. Marco teórico y fundamentos matemáticos</h2>
+
+            <p>Plantear las ecuaciones de movimiento con la segunda ley de Newton exige identificar todas las fuerzas, incluidas las de ligadura (la tensión de la varilla de un péndulo, la reacción normal de un aro), y descomponerlas en vectores. La mecánica de Lagrange y la de Hamilton evitan ese trabajo: parten de <em>funciones escalares de energía</em> y producen directamente las ecuaciones diferenciales. El resultado de la sesión es una receta que convierte un sistema mecánico en un sistema de ED de primer orden, que luego se resuelve con lo visto en las sesiones 12 a 15: valores propios para pequeñas oscilaciones y RK4 para el movimiento completo.</p>
+
+            <div class="box box-theory">
+                <h3>Coordenadas generalizadas y grados de libertad</h3>
+                <p>Un sistema tiene $n$ <strong>grados de libertad</strong> cuando su configuración queda determinada por $n$ números independientes $q_1,\dots,q_n$, llamados <em>coordenadas generalizadas</em>; pueden ser ángulos, longitudes o cualquier cantidad conveniente. Un péndulo tiene un solo grado de libertad ($q=\theta$), aunque su masa viva en el plano, porque la varilla impone la ligadura $x^2+y^2=l^2$. Las $\dot q_i$ son las velocidades generalizadas.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Lagrangiano y ecuaciones de Euler-Lagrange</h3>
+                <p>Se define el <strong>Lagrangiano</strong> como la energía cinética menos la potencial, expresadas en las coordenadas generalizadas:</p>
+                $$L(q_i,\dot q_i,t)=T-V.$$
+                <p>El <em>principio de mínima acción</em> establece que el movimiento real hace estacionaria la acción $S=\int_{t_1}^{t_2}L\,dt$ entre dos configuraciones fijas. Una variación $\delta q$ con $\delta q(t_1)=\delta q(t_2)=0$ da $\delta S=\int\left(\dfrac{\partial L}{\partial q}\delta q+\dfrac{\partial L}{\partial\dot q}\delta\dot q\right)dt$, y al integrar por partes el segundo término (los extremos se anulan) resulta $\delta S=\int\left(\dfrac{\partial L}{\partial q}-\dfrac{d}{dt}\dfrac{\partial L}{\partial\dot q}\right)\delta q\,dt$. Como $\delta q$ es arbitraria, se obtienen las <strong>ecuaciones de Euler-Lagrange</strong>:</p>
+                $$\frac{d}{dt}\!\left(\frac{\partial L}{\partial\dot q_i}\right)-\frac{\partial L}{\partial q_i}=Q_i,\qquad i=1,\dots,n,$$
+                <p>donde $Q_i$ son las fuerzas generalizadas no conservativas (rozamiento, fuerzas externas); es cero si todas las fuerzas derivan de $V$. Son $n$ ecuaciones diferenciales de <em>segundo orden</em>, acopladas en general. Como comprobación, para una partícula con $L=\tfrac12m\dot x^2-V(x)$ se obtiene $m\ddot x=-V'(x)$, es decir, la ley de Newton.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Momentos conjugados, hamiltoniano y ecuaciones de Hamilton</h3>
+                <p>El <strong>momento conjugado</strong> de $q_i$ es $p_i=\dfrac{\partial L}{\partial\dot q_i}$. En coordenadas generalizadas no siempre es «masa por velocidad»: para un ángulo es un momento angular. La <strong>transformada de Legendre</strong> cambia la dependencia de $\dot q_i$ a $p_i$ y define el hamiltoniano:</p>
+                $$H(q_i,p_i,t)=\sum_i p_i\dot q_i-L,\qquad\text{con }\dot q_i\text{ expresado en términos de }p_i.$$
+                <p>Las <strong>ecuaciones de Hamilton</strong> son un sistema de $2n$ ecuaciones de <em>primer orden</em> en el espacio de fase $(q_i,p_i)$:</p>
+                $$\dot q_i=\frac{\partial H}{\partial p_i},\qquad \dot p_i=-\frac{\partial H}{\partial q_i}.$$
+                <p>Si la energía cinética es cuadrática en las velocidades y las ligaduras no dependen del tiempo, $H=T+V$ es la energía total. Si $H$ no depende explícitamente de $t$, $\dfrac{dH}{dt}=\dfrac{\partial H}{\partial t}=0$ y $H$ se conserva. Además, si $L$ no contiene a una coordenada $q_k$ (coordenada <em>cíclica</em> o ignorable), entonces $\dot p_k=0$: su momento conjugado se conserva.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Pequeñas oscilaciones y modos normales</h3>
+                <p>Cerca de un equilibrio estable, $T\approx\tfrac12\dot{\mathbf q}^T\mathbf M\dot{\mathbf q}$ y $V\approx\tfrac12\mathbf q^T\mathbf K\mathbf q$, con $\mathbf M$ y $\mathbf K$ matrices simétricas. Las ecuaciones de Euler-Lagrange son lineales:</p>
+                $$\mathbf M\ddot{\mathbf q}+\mathbf K\mathbf q=\mathbf 0.$$
+                <p>Con $\mathbf q=\mathbf v\,e^{i\omega t}$ resulta el problema de valores propios generalizado $(\mathbf K-\omega^2\mathbf M)\mathbf v=\mathbf 0$ (sesión 13): las frecuencias $\omega$ son los <em>modos normales</em>. En forma de Hamilton, con $\mathbf p=\mathbf M\dot{\mathbf q}$, $H=\tfrac12\mathbf p^T\mathbf M^{-1}\mathbf p+\tfrac12\mathbf q^T\mathbf K\mathbf q$ y el sistema lineal es $\dot{\mathbf y}=\mathbf A\mathbf y$ con $\mathbf y=(\mathbf q,\mathbf p)^T$ y</p>
+                $$\mathbf A=\begin{pmatrix}\mathbf 0&\mathbf M^{-1}\\-\mathbf K&\mathbf 0\end{pmatrix},$$
+                <p>cuyos valores propios son $\pm i\omega$. Para un equilibrio inestable, algún valor propio es real y positivo: la clasificación por traza y determinante de la sesión 13 se aplica sin cambios.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Tres formulaciones frente a frente</h3>
+                <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Formulación</th><th>Variables</th><th>Ecuaciones</th><th>Ventaja</th></tr></thead>
+                    <tbody>
+                        <tr><td>Newton</td><td>Vectores $\mathbf r$, fuerzas</td><td>Segundo orden, con ligaduras explícitas</td><td>Intuitiva en coordenadas cartesianas.</td></tr>
+                        <tr><td>Lagrange</td><td>$q_i,\dot q_i$ (escalares)</td><td>$n$ ecuaciones de segundo orden</td><td>No requiere fuerzas de ligadura.</td></tr>
+                        <tr><td>Hamilton</td><td>$q_i,p_i$ (espacio de fase)</td><td>$2n$ ecuaciones de primer orden</td><td>Se integra con RK4 o se analiza con valores propios; los invariantes son evidentes.</td></tr>
+                    </tbody>
+                </table>
+                </div>
+            </div>
+
+            <div class="box box-danger">
+                <h3>Errores comunes</h3>
+                <ul>
+                    <li><strong>Energía cinética mal expresada.</strong> En coordenadas polares $T=\tfrac12m(\dot r^2+r^2\dot\theta^2)$; omitir el factor $r^2$ cambia todo. Debe escribirse $T$ con las <em>velocidades</em> de cada masa, no con sus coordenadas.</li>
+                    <li>Calcular $H=p\dot q-L$ <em>sin</em> expresar antes $\dot q$ en función de $p$: el hamiltoniano debe depender de $(q,p)$ y no de $\dot q$.</li>
+                    <li>Suponer que $H=T+V$ siempre. Si las ligaduras dependen del tiempo (un aro que gira), $H$ puede conservarse sin ser la energía total, como se verá en el ejercicio 2.</li>
+                    <li>Olvidar que, para una partícula cargada, el momento conjugado es $\mathbf p=m\mathbf v+q\mathbf A$ (con $\mathbf A$ el potencial vectorial), distinto de $m\mathbf v$.</li>
+                    <li>Confiar en que un integrador conserva la energía: RK4 la conserva con gran precisión a corto plazo, pero no estructuralmente (ver ejercicio 5).</li>
+                </ul>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 2 ================= -->
+        <section id="ejercicios">
+            <h2>2. Ejercicios resueltos</h2>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 1. El péndulo simple: del Lagrangiano al espacio de fase</div>
+                <div class="exercise-statement">Una masa $m$ cuelga de una varilla sin masa de longitud $l$. Obtén el Lagrangiano, la ecuación de Euler-Lagrange, el hamiltoniano y las ecuaciones de Hamilton. Linealiza cerca de $\theta=0$ y de $\theta=\pi$ y determina la energía de la separatriz.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>El único grado de libertad es el ángulo $\theta$ medido desde la vertical descendente. La velocidad de la masa es $l\dot\theta$, de modo que $T=\tfrac12ml^2\dot\theta^2$. Si tomamos el pivote como nivel cero, la altura es $-l\cos\theta$ y $V=-mgl\cos\theta$. Entonces</p>
+                    $$L=\tfrac12ml^2\dot\theta^2+mgl\cos\theta.$$
+                    <p>Calculamos los dos términos de Euler-Lagrange: $\dfrac{\partial L}{\partial\dot\theta}=ml^2\dot\theta$, cuya derivada temporal es $ml^2\ddot\theta$, y $\dfrac{\partial L}{\partial\theta}=-mgl\sin\theta$. La ecuación de movimiento es</p>
+                    $$ml^2\ddot\theta+mgl\sin\theta=0\quad\Longrightarrow\quad\ddot\theta=-\frac gl\sin\theta.$$
+                    <p>El momento conjugado es $p=ml^2\dot\theta$, que es el momento angular, y por tanto $\dot\theta=\dfrac{p}{ml^2}$. El hamiltoniano es</p>
+                    $$H=p\dot\theta-L=\frac{p^2}{ml^2}-\frac{p^2}{2ml^2}-mgl\cos\theta=\frac{p^2}{2ml^2}-mgl\cos\theta,$$
+                    <p>que coincide con $T+V$. Las ecuaciones de Hamilton son</p>
+                    $$\dot\theta=\frac{p}{ml^2},\qquad \dot p=-mgl\sin\theta.$$
+                    <p>Los equilibrios son $\theta=0$ y $\theta=\pi$ con $p=0$. Linealizamos con $\sin\theta\approx\theta$ cerca de $0$: la matriz del sistema es $\mathbf A=\begin{pmatrix}0&1/ml^2\\-mgl&0\end{pmatrix}$, con $T=0$ y $D=g/l\gt0$, es decir, valores propios $\pm i\sqrt{g/l}$: un <strong>centro</strong>, con frecuencia $\omega_0=\sqrt{g/l}$. Cerca de $\theta=\pi$ escribimos $\theta=\pi+\varepsilon$, con $\sin\theta\approx-\varepsilon$, y $\dot p\approx+mgl\,\varepsilon$: ahora $D=-g/l\lt0$ y los valores propios son $\pm\sqrt{g/l}$, un <strong>punto silla</strong>. La separatriz que une las dos configuraciones de equilibrio inestable es la curva de energía $H=H(\pi,0)=mgl$, es decir, $p=\pm2ml\sqrt{gl}\,\cos\frac\theta2$. Si $H\lt mgl$ el péndulo oscila; si $H\gt mgl$ da vueltas completas.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 2. Cuenta en un aro que gira: ligadura dependiente del tiempo</div>
+                <div class="exercise-statement">
+                    Una cuenta de masa $m$ se desliza sin fricción por un aro de radio $R$ que gira con velocidad angular constante $\Omega$ alrededor de su diámetro vertical. Sea $\theta$ el ángulo medido desde el punto más bajo. Obtén las ecuaciones de Lagrange y de Hamilton, los equilibrios y su estabilidad. Para $g/R=20\ \text{s}^{-2}$ y $\Omega^2=40\ \text{s}^{-2}$ calcula la frecuencia de las pequeñas oscilaciones alrededor del equilibrio no trivial.
+                </div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La cuenta tiene un solo grado de libertad, $\theta$, aunque se mueve en el espacio. En coordenadas cilíndricas, su distancia al eje es $R\sin\theta$, su altura es $-R\cos\theta$, y su velocidad tiene una componente polar $R\dot\theta$ y otra azimutal $\Omega R\sin\theta$. Entonces</p>
+                    $$T=\tfrac12mR^2\dot\theta^2+\tfrac12mR^2\Omega^2\sin^2\theta,\qquad V=-mgR\cos\theta,$$
+                    $$L=\tfrac12mR^2\dot\theta^2+\tfrac12mR^2\Omega^2\sin^2\theta+mgR\cos\theta.$$
+                    <p>La ecuación de Euler-Lagrange, con $\dfrac{\partial L}{\partial\dot\theta}=mR^2\dot\theta$ y $\dfrac{\partial L}{\partial\theta}=mR^2\Omega^2\sin\theta\cos\theta-mgR\sin\theta$, es</p>
+                    $$\ddot\theta=\sin\theta\left(\Omega^2\cos\theta-\frac gR\right).$$
+                    <p>El momento conjugado es $p=mR^2\dot\theta$. Como $L$ no depende explícitamente de $t$ (la ligadura gira, pero de modo uniforme), el hamiltoniano se conserva, pero <strong>no es la energía total</strong>:</p>
+                    $$H=p\dot\theta-L=\frac{p^2}{2mR^2}-\tfrac12mR^2\Omega^2\sin^2\theta-mgR\cos\theta\ \neq\ T+V.$$
+                    <p>La diferencia surge porque $T$ contiene un término que no es cuadrático en $\dot\theta$. Las ecuaciones de Hamilton son $\dot\theta=\dfrac{p}{mR^2}$ y $\dot p=mR^2\Omega^2\sin\theta\cos\theta-mgR\sin\theta$. Los equilibrios satisfacen $\sin\theta\,(\Omega^2\cos\theta-g/R)=0$: son $\theta=0$, $\theta=\pi$ y, si $\Omega^2\gt g/R$, además $\cos\theta^*=\dfrac{g}{R\Omega^2}$. Para estudiar la estabilidad derivamos el lado derecho, $f(\theta)=\sin\theta(\Omega^2\cos\theta-g/R)$, y obtenemos</p>
+                    $$f'(0)=\Omega^2-\frac gR,\qquad f'(\pi)=\Omega^2+\frac gR\gt0,\qquad f'(\theta^*)=-\Omega^2\sin^2\theta^*.$$
+                    <p>El punto inferior $\theta=0$ es estable (centro) si $\Omega^2\lt g/R$, con $\omega^2=g/R-\Omega^2$, y pierde la estabilidad cuando $\Omega^2$ supera $g/R$: en ese momento nacen los dos equilibrios $\pm\theta^*$ (una <em>bifurcación de horquilla</em>), que son estables, porque $f'(\theta^*)\lt0$. El punto superior $\theta=\pi$ es siempre inestable. Con $g/R=20$ y $\Omega^2=40$, tenemos $\cos\theta^*=\tfrac{20}{40}=\tfrac12$, es decir, $\theta^*=60^\circ$, y</p>
+                    $$f'(\theta^*)=-40\sin^2 60^\circ=-30\quad\Longrightarrow\quad\omega=\sqrt{30}\approx5.48\ \text{rad/s},\qquad T\approx1.147\ \text{s}.$$
+                    <p>La cuenta se estabiliza a $60^\circ$ del fondo y oscila alrededor con ese periodo; la simulación de la sección 3 lo confirma.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 3. Fuerza central en coordenadas polares: coordenada cíclica</div>
+                <div class="exercise-statement">Una partícula de masa $m$ se mueve en el plano bajo un potencial central $V(r)$. Obtén el hamiltoniano en coordenadas polares, identifica la cantidad conservada y reduce el problema a una dimensión. Para $V=-k/r$, calcula el radio de la órbita circular y la frecuencia de las pequeñas oscilaciones radiales.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>En polares, $T=\tfrac12m(\dot r^2+r^2\dot\theta^2)$, de modo que $L=\tfrac12m(\dot r^2+r^2\dot\theta^2)-V(r)$. Los momentos conjugados son $p_r=m\dot r$ y $p_\theta=mr^2\dot\theta$. Como $L$ no contiene a $\theta$, es una coordenada cíclica y</p>
+                    $$\dot p_\theta=-\frac{\partial H}{\partial\theta}=0\quad\Longrightarrow\quad p_\theta=\ell=\text{constante},$$
+                    <p>que es la conservación del momento angular. El hamiltoniano es</p>
+                    $$H=\frac{p_r^2}{2m}+\frac{p_\theta^2}{2mr^2}+V(r),$$
+                    <p>y las ecuaciones de Hamilton son $\dot r=\dfrac{p_r}{m}$, $\ \dot p_r=\dfrac{\ell^2}{mr^3}-V'(r)$ y $\ \dot\theta=\dfrac{\ell}{mr^2}$. Como $\ell$ es constante, el problema radial es un sistema de una dimensión con <em>potencial efectivo</em> $V_{\text{ef}}(r)=\dfrac{\ell^2}{2mr^2}+V(r)$. Para $V=-k/r$, el equilibrio de $V_{\text{ef}}'=0$ es</p>
+                    $$-\frac{\ell^2}{mr^3}+\frac{k}{r^2}=0\quad\Longrightarrow\quad r_0=\frac{\ell^2}{mk},$$
+                    <p>la órbita circular. La frecuencia de las pequeñas oscilaciones radiales es $\omega_r^2=\dfrac{V_{\text{ef}}''(r_0)}{m}$, con $V_{\text{ef}}''=\dfrac{3\ell^2}{mr^4}-\dfrac{2k}{r^3}$. Usando $\ell^2=mkr_0$,</p>
+                    $$V_{\text{ef}}''(r_0)=\frac{3k-2k}{r_0^3}=\frac{k}{r_0^3}\quad\Longrightarrow\quad\omega_r^2=\frac{k}{mr_0^3}=\left(\frac{\ell}{mr_0^2}\right)^2=\omega_\theta^2.$$
+                    <p>La frecuencia radial coincide con la angular: la perturbación de la órbita circular regresa a su valor después de exactamente una vuelta, y las órbitas cercanas se cierran, una propiedad exclusiva de $V\propto1/r$ (y del oscilador armónico). Con $m=k=\ell=1$ se tiene $r_0=1$ y $\omega_r=\omega_\theta=1$.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 4. Péndulo doble: pequeñas oscilaciones y modos normales</div>
+                <div class="exercise-statement">Dos péndulos iguales (masa $m$, longitud $l$) están colgados uno del otro. Obtén el Lagrangiano, linealízalo cerca de $\theta_1=\theta_2=0$ y encuentra las frecuencias y los modos normales. Plantea el sistema de Hamilton lineal.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Los grados de libertad son los ángulos $\theta_1$ y $\theta_2$ de cada varilla respecto a la vertical. La primera masa está en $(l\sin\theta_1,\,-l\cos\theta_1)$ y la segunda en $(l\sin\theta_1+l\sin\theta_2,\,-l\cos\theta_1-l\cos\theta_2)$. Al derivar, la velocidad de la segunda masa cumple $v_2^2=l^2\dot\theta_1^2+l^2\dot\theta_2^2+2l^2\cos(\theta_1-\theta_2)\dot\theta_1\dot\theta_2$, y</p>
+                    \begin{align*}
+                    T&=\tfrac12ml^2\dot\theta_1^2+\tfrac12ml^2\big[\dot\theta_1^2+\dot\theta_2^2+2\cos(\theta_1-\theta_2)\dot\theta_1\dot\theta_2\big],\\
+                    V&=-2mgl\cos\theta_1-mgl\cos\theta_2.
+                    \end{align*}
+                    <p>Para pequeñas oscilaciones aproximamos $\cos(\theta_1-\theta_2)\approx1$ y $\cos\theta\approx1-\tfrac12\theta^2$. Salvo una constante,</p>
+                    $$L\approx\tfrac12ml^2\big(2\dot\theta_1^2+2\dot\theta_1\dot\theta_2+\dot\theta_2^2\big)-\tfrac12mgl\big(2\theta_1^2+\theta_2^2\big),$$
+                    <p>es decir, $\mathbf M=ml^2\begin{pmatrix}2&1\\1&1\end{pmatrix}$ y $\mathbf K=mgl\begin{pmatrix}2&0\\0&1\end{pmatrix}$. Con $\lambda=\omega^2/\omega_0^2$ y $\omega_0^2=g/l$, la condición $\det(\mathbf K-\omega^2\mathbf M)=0$ es</p>
+                    $$\det\begin{pmatrix}2-2\lambda&-\lambda\\-\lambda&1-\lambda\end{pmatrix}=2(1-\lambda)^2-\lambda^2=\lambda^2-4\lambda+2=0\quad\Longrightarrow\quad\lambda=2\mp\sqrt2.$$
+                    <p>Las frecuencias son $\omega_1=\sqrt{2-\sqrt2}\;\omega_0\approx0.765\,\omega_0$ y $\omega_2=\sqrt{2+\sqrt2}\;\omega_0\approx1.848\,\omega_0$. De la primera fila, $(2-2\lambda)v_1=\lambda v_2$, los modos son $\mathbf v_1=(1,\sqrt2)^T$ (ambos péndulos en fase, la masa inferior se mueve más) y $\mathbf v_2=(1,-\sqrt2)^T$ (en oposición de fase). En forma de Hamilton, con $\mathbf p=\mathbf M\dot{\mathbf q}$,</p>
+                    $$H=\tfrac12\mathbf p^T\mathbf M^{-1}\mathbf p+\tfrac12\mathbf q^T\mathbf K\mathbf q,\qquad\dot{\mathbf q}=\mathbf M^{-1}\mathbf p,\quad\dot{\mathbf p}=-\mathbf K\mathbf q,$$
+                    <p>un sistema lineal $4\times4$ cuyos valores propios son $\pm i\omega_1$ y $\pm i\omega_2$. Para amplitudes grandes el sistema completo es caótico y solo puede estudiarse numéricamente, con RK4 sobre las ecuaciones de Hamilton completas.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 5. Integrar las ecuaciones de Hamilton: conservación de la energía</div>
+                <div class="exercise-statement">Para el oscilador armónico con $m=k=1$, $H=\tfrac12(p^2+q^2)$, analiza qué le ocurre a $H$ cuando se integra con tres métodos y paso $h$: Euler explícito, Euler simpléctico ($p_{n+1}=p_n-hq_n$, $\;q_{n+1}=q_n+hp_{n+1}$) y RK4.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Las ecuaciones de Hamilton son $\dot q=p$, $\dot p=-q$, y la solución exacta mantiene $H$ constante: son circunferencias en el plano $(q,p)$. En Euler explícito, $q_{n+1}=q_n+hp_n$ y $p_{n+1}=p_n-hq_n$, de modo que</p>
+                    $$H_{n+1}=\tfrac12\big[(q_n+hp_n)^2+(p_n-hq_n)^2\big]=(1+h^2)\,H_n.$$
+                    <p>La energía crece geométricamente: con $h=0.1$ y $1000$ pasos, $H$ se multiplica por $1.01^{1000}\approx2.1\times10^4$. En el método simpléctico la actualización es $q_{n+1}=(1-h^2)q_n+hp_n$, $p_{n+1}=-hq_n+p_n$, con determinante $(1-h^2)+h^2=1$ (conserva el área en el espacio de fase). Se comprueba por sustitución directa que la forma cuadrática</p>
+                    $$\tilde H=\tfrac12\big(p^2+q^2-h\,qp\big)$$
+                    <p>se conserva <em>exactamente</em> en cada paso. Como $H=\tilde H+\tfrac h2qp$, la energía real no deriva: oscila alrededor del valor inicial con una variación relativa de orden $h$ (con $h=0.1$ queda entre $0.476$ y $0.526$ en lugar de $0.5$, sin importar cuánto dure la simulación). Para RK4, $|R(ih)|^2=1-\dfrac{h^6}{72}+\dfrac{h^8}{576}$ es el factor de amplificación de la energía por paso: es menor que $1$, de modo que RK4 disipa energía muy lentamente (con $h=0.1$, tras $1000$ pasos $H$ sigue en $0.99999$ de su valor inicial).</p>
+                    <p>La conclusión es práctica: para pocas oscilaciones, RK4 es mucho más preciso. Para tiempos muy largos (órbitas planetarias, dinámica molecular), conviene un integrador simpléctico, porque el error de energía permanece acotado en vez de acumularse. En ningún caso, el método de Euler explícito es aceptable para un problema hamiltoniano.</p>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 3 ================= -->
+        <section id="python">
+            <h2>3. Simulación en Python</h2>
+            <p>El script integra con RK4 las ecuaciones de Hamilton de tres sistemas. A la izquierda, el retrato de fase del péndulo con su separatriz (ejercicio 1). En el centro, la cuenta en el aro con $\Omega^2=40$, que oscila alrededor de $60^\circ$ con la frecuencia $\sqrt{30}$ predicha (ejercicio 2). A la derecha, el error de energía de los tres integradores del ejercicio 5. El script imprime además las frecuencias del péndulo doble calculadas con NumPy (ejercicio 4).</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+
+def rk4(f, t, u, h):
+    k1 = f(t, u)
+    k2 = f(t + h/2, u + h/2*k1)
+    k3 = f(t + h/2, u + h/2*k2)
+    k4 = f(t + h, u + h*k3)
+    return u + h/6*(k1 + 2*k2 + 2*k3 + k4)
+
+def integrar(f, u0, T, h):
+    n = int(round(T/h))
+    t = h*np.arange(n + 1)
+    U = np.zeros((n + 1, len(u0))); U[0] = u0
+    for i in range(n):
+        U[i + 1] = rk4(f, t[i], U[i], h)
+    return t, U
+
+fig, ax = plt.subplots(1, 3, figsize=(17, 5))
+
+# 1) Péndulo simple: H = p²/(2 m l²) - m g l cos(θ)
+m, l, g = 1.0, 1.0, 9.8
+pend = lambda t, u: np.array([u[1]/(m*l**2), -m*g*l*np.sin(u[0])])
+for th0 in (0.5, 1.5, 2.5, 3.0):
+    t, U = integrar(pend, [th0, 0.0], 6, 0.01)
+    ax[0].plot(U[:, 0], U[:, 1], lw=1.2)
+    ax[0].plot(-U[:, 0], U[:, 1], lw=1.2, color=ax[0].lines[-1].get_color())
+th = np.linspace(-np.pi, np.pi, 300)
+sep = 2*m*l*np.sqrt(g*l)*np.cos(th/2)
+ax[0].plot(th, sep, "k--", lw=1.5, label="separatriz H = m g l")
+ax[0].plot(th, -sep, "k--", lw=1.5)
+ax[0].set_title("Péndulo: espacio de fase"); ax[0].set_xlabel("θ"); ax[0].set_ylabel("p"); ax[0].legend()
+
+# 2) Cuenta en un aro que gira: g/R = 20, Ω² = 40
+R, Om2 = g/20, 40.0
+aro = lambda t, u: np.array([u[1]/(m*R**2),
+                             m*R**2*Om2*np.sin(u[0])*np.cos(u[0]) - m*g*R*np.sin(u[0])])
+th_eq = np.arccos(g/(R*Om2))
+t, U = integrar(aro, [th_eq + 0.1, 0.0], 3, 0.005)
+ax[1].plot(t, np.degrees(U[:, 0]), lw=2, label="numérico (RK4)")
+ax[1].plot(t, np.degrees(th_eq + 0.1*np.cos(np.sqrt(30)*t)), "r--", lw=1,
+           label="linealizado: ω = √30")
+ax[1].axhline(np.degrees(th_eq), color="gray", ls=":")
+ax[1].set_title("Cuenta en el aro: oscilación alrededor de 60°")
+ax[1].set_xlabel("t (s)"); ax[1].set_ylabel("θ (grados)"); ax[1].legend()
+
+# 3) Energía del oscilador H = (p² + q²)/2 con h = 0.1
+h, n = 0.1, 1000
+tt = h*np.arange(n + 1)
+qe = np.zeros(n + 1); pe = np.zeros(n + 1); qe[0] = 1
+qs = np.zeros(n + 1); ps = np.zeros(n + 1); qs[0] = 1
+for i in range(n):
+    qe[i + 1], pe[i + 1] = qe[i] + h*pe[i], pe[i] - h*qe[i]          # Euler explícito
+    ps[i + 1] = ps[i] - h*qs[i]; qs[i + 1] = qs[i] + h*ps[i + 1]    # Euler simpléctico
+osc = lambda t, u: np.array([u[1], -u[0]])
+_, Ur = integrar(osc, [1.0, 0.0], n*h, h)
+E = lambda q, p: 0.5*(q**2 + p**2)
+ax[2].semilogy(tt, E(qe, pe)/0.5, label="Euler explícito")
+ax[2].semilogy(tt, E(qs, ps)/0.5, label="Euler simpléctico")
+ax[2].semilogy(tt, E(Ur[:, 0], Ur[:, 1])/0.5, label="RK4")
+ax[2].set_title("H(t)/H(0) con h = 0.1"); ax[2].set_xlabel("t"); ax[2].legend()
+print("H final/H inicial: Euler =", E(qe[-1], pe[-1])/0.5,
+      "| simpléctico =", E(qs[-1], ps[-1])/0.5, "| RK4 =", E(*Ur[-1])/0.5)
+
+# Péndulo doble linealizado: frecuencias normales / sqrt(g/l)
+M = np.array([[2.0, 1.0], [1.0, 1.0]]); K = np.array([[2.0, 0.0], [0.0, 1.0]])
+w2, V = np.linalg.eig(np.linalg.solve(M, K))
+print("ω/ω0 =", np.round(np.sqrt(np.sort(w2.real)), 4))
+
+for a in ax: a.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()</code></pre>
+            <figure>
+                <img class="figure" src="img/s16fig1.png" alt="Tres paneles: retrato de fase del péndulo con separatriz, oscilación de una cuenta en un aro que gira y evolución de la energía con tres integradores">
+                <figcaption>Resultado del script.</figcaption>
+            </figure>
+        </section>
+
+        <!-- ================= SECCIÓN 4 ================= -->
+        <section id="ia">
+            <h2>4. Práctica de apoyo con Inteligencia Artificial</h2>
+            <p>Copia el siguiente prompt en tu tutor de IA:</p>
+<pre><code>Actúa como un profesor universitario de Mecánica Analítica y Ecuaciones Diferenciales.
+Voy a practicar el procedimiento Lagrange -> Hamilton. Dame un sistema mecánico
+con un solo grado de libertad (por ejemplo, una cuenta en una parábola que gira)
+y pídeme, una etapa a la vez: (1) elegir la coordenada generalizada,
+(2) escribir T y V, (3) obtener la ecuación de Euler-Lagrange,
+(4) calcular el momento conjugado y el hamiltoniano, y (5) escribir
+las ecuaciones de Hamilton como sistema de primer orden.
+Revisa cada etapa y corrígeme si, por ejemplo, olvido un término en T o no
+sustituyo q' por p en H. Después pregúntame si H es igual a T + V en ese
+sistema y por qué.
+Por último, pídeme que linealice alrededor de un equilibrio y que decida,
+con la traza y el determinante, si es un centro o un punto silla.</code></pre>
+            <p><strong>Tarea de análisis.</strong> Programa el sistema con las funciones del script y comprueba que $H$ se conserva con RK4 (sin fricción) y que la frecuencia de las pequeñas oscilaciones coincide con la de la linealización.</p>
+        </section>
+
+        <!-- ================= SECCIÓN 5 ================= -->
+        <section id="quiz" class="quiz-container">
+            <h2>5. Autoevaluación interactiva</h2>
+            <p>Cada examen toma 5 preguntas al azar de un banco de 10, con las opciones en orden aleatorio.</p>
+            <div id="quiz-score" class="quiz-score" role="status"></div>
+            <div id="quiz-questions"></div>
+            <div class="btn-group">
+                <button type="button" id="btn-evaluate" class="btn-action btn-evaluate">Evaluar respuestas</button>
+                <button type="button" id="btn-reload" class="btn-action btn-reload">Generar nuevo examen</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="../assets/js/sessions-data.js"></script>
+    <script src="../assets/js/session-ui.js"></script>
+    <script src="../assets/js/quiz-data/sesion16.js"></script>
+    <script src="../assets/js/quiz-engine.js"></script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 15: Métodos numéricos (Euler, Heun y RK4) para sistemas de ED</title>
+
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/quiz.css">
+
+    <script src="../assets/js/mathjax-config.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body data-session="15">
+    <div class="container">
+
+        <header class="session-header">
+            <p class="session-meta">Unidad 3 · Sistemas de ecuaciones diferenciales · Sesión 15</p>
+            <h1>Métodos numéricos para sistemas de ED: Euler, Heun y RK4</h1>
+        </header>
+
+        <!-- ================= SECCIÓN 1 ================= -->
+        <section id="teoria">
+            <h2>1. Marco teórico y fundamentos matemáticos</h2>
+
+            <p>Los sistemas no lineales (depredador-presa, péndulo, reacciones químicas, circuitos con elementos no lineales) casi nunca tienen solución explícita, y los sistemas lineales de dimensión grande son poco prácticos de resolver a mano. Por eso los métodos numéricos de la sesión 14 se extienden a sistemas, sin cambiar su estructura: cada método se aplica a un <em>vector</em> de incógnitas.</p>
+
+            <div class="box box-theory">
+                <h3>Forma vectorial del problema</h3>
+                <p>Un sistema de $m$ ecuaciones de primer orden con valores iniciales se escribe</p>
+                $$\mathbf{u}'=\mathbf{f}(t,\mathbf{u}),\qquad \mathbf{u}(t_0)=\mathbf{u}_0,\qquad \mathbf{u}=\begin{pmatrix}u_1\\\vdots\\u_m\end{pmatrix}.$$
+                <p>Las fórmulas de Euler, Heun y RK4 de la sesión 14 se aplican <em>tal cual</em>, reemplazando $y_n$ por el vector $\mathbf{u}_n$ y cada pendiente $k_i$ por el vector $\mathbf{k}_i$. Por ejemplo, RK4 es</p>
+                \begin{align*}
+                \mathbf{k}_1&=\mathbf{f}(t_n,\mathbf{u}_n), & \mathbf{k}_2&=\mathbf{f}\!\left(t_n+\tfrac h2,\ \mathbf{u}_n+\tfrac h2\mathbf{k}_1\right),\\
+                \mathbf{k}_3&=\mathbf{f}\!\left(t_n+\tfrac h2,\ \mathbf{u}_n+\tfrac h2\mathbf{k}_2\right), & \mathbf{k}_4&=\mathbf{f}(t_n+h,\ \mathbf{u}_n+h\,\mathbf{k}_3),
+                \end{align*}
+                $$\mathbf{u}_{n+1}=\mathbf{u}_n+\frac h6\,(\mathbf{k}_1+2\mathbf{k}_2+2\mathbf{k}_3+\mathbf{k}_4).$$
+                <p>Un punto importante: en cada etapa $\mathbf{k}_i$ se actualizan <em>todas</em> las componentes antes de evaluar la etapa siguiente. No se avanza primero $x$ y luego $y$. Los órdenes de convergencia, $1$, $2$ y $4$, se conservan.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Reducción de una ecuación de orden superior a un sistema</h3>
+                <p>Una ecuación de orden $n$, $y^{(n)}=F(t,y,y',\dots,y^{(n-1)})$, se convierte en un sistema de primer orden con $u_1=y$, $u_2=y'$, $\dots$, $u_n=y^{(n-1)}$:</p>
+                $$u_1'=u_2,\quad u_2'=u_3,\ \dots,\ u_{n-1}'=u_n,\quad u_n'=F(t,u_1,\dots,u_n).$$
+                <p>Por ejemplo, el péndulo no lineal $\theta''=-\dfrac gL\sin\theta$ equivale a $\theta'=\omega$, $\omega'=-\dfrac gL\sin\theta$, con $\mathbf{u}=(\theta,\omega)^T$ y condiciones iniciales $\theta(0)$ y $\omega(0)=\theta'(0)$. Así cualquier ecuación de orden superior puede integrarse con los mismos programas.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Estabilidad en sistemas y rigidez</h3>
+                <p>Para el sistema lineal $\mathbf{u}'=\mathbf{A}\mathbf{u}$, la estabilidad numérica exige que $z=h\lambda_i$ esté en la región de estabilidad del método para <em>todos</em> los valores propios $\lambda_i$ de $\mathbf{A}$ (en un sistema no lineal, los de la matriz jacobiana). Dos fenómenos aparecen:</p>
+                <ul>
+                    <li><strong>Valores propios imaginarios</strong> ($\lambda=\pm i\omega$, oscilación sin amortiguamiento). Con Euler, $|1+i\omega h|=\sqrt{1+\omega^2h^2}\gt1$ siempre, y la amplitud crece en cada paso, por pequeño que sea $h$: la órbita se «desenrolla». Heun crece mucho más lentamente (por un factor $\sqrt{1+z^4/4}$) y RK4 casi la conserva.</li>
+                    <li><strong>Rigidez.</strong> Si $\mathbf{A}$ tiene valores propios con magnitudes muy distintas (por ejemplo, $-1$ y $-100$), el modo rápido desaparece enseguida pero sigue exigiendo $h\lt2/100$ en Euler. El paso se rige por la componente más veloz, aunque ya no se vea en la solución.</li>
+                </ul>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Cantidades conservadas como prueba de calidad</h3>
+                <p>Muchos sistemas físicos tienen una cantidad conservada (energía, momento, un invariante). En el modelo de Lotka-Volterra, $x'=x(1-y)$, $y'=y(x-1)$, la función $H(x,y)=x-\ln x+y-\ln y$ es constante en cada órbita. Si un método numérico hace que $H$ crezca o decaiga, la órbita calculada se aleja de la verdadera: es un buen diagnóstico que no requiere solución exacta.</p>
+            </div>
+
+            <div class="box box-danger">
+                <h3>Errores comunes</h3>
+                <ul>
+                    <li><strong>Actualizar componentes de forma secuencial:</strong> calcular $x_{n+1}$ y luego usarlo en la ecuación de $y$ (esto no es Euler; es otro método, de Gauss-Seidel, con otras propiedades).</li>
+                    <li>Al reducir el orden, olvidar la condición inicial de la velocidad $y'(t_0)$.</li>
+                    <li>Escoger $h$ mirando solo la componente lenta, sin considerar el valor propio más grande en magnitud.</li>
+                    <li>Aceptar una órbita que se abre en espiral en un sistema conservativo: es error numérico, no física.</li>
+                    <li>Confundir dimensiones al programar: una pendiente escalar, donde se necesita un vector.</li>
+                </ul>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 2 ================= -->
+        <section id="ejercicios">
+            <h2>2. Ejercicios resueltos</h2>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 1. Euler en un sistema: el oscilador</div>
+                <div class="exercise-statement">El sistema $x'=-y$, $y'=x$ con $x(0)=1$, $y(0)=0$ tiene la solución exacta $x=\cos t$, $y=\sin t$ (una circunferencia). Aplica dos pasos del método de Euler con $h=0.1$ y compara con la solución exacta.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Aquí $\mathbf{f}(t,\mathbf{u})=(-y,\ x)^T$. En el primer paso, la pendiente en $(1,0)$ es $(0,1)^T$, y por tanto</p>
+                    $$\mathbf{u}_1=\begin{pmatrix}1\\0\end{pmatrix}+0.1\begin{pmatrix}0\\1\end{pmatrix}=\begin{pmatrix}1\\0.1\end{pmatrix}.$$
+                    <p>En el segundo, la pendiente en $(1,\,0.1)$ es $(-0.1,\ 1)^T$ y</p>
+                    $$\mathbf{u}_2=\begin{pmatrix}1\\0.1\end{pmatrix}+0.1\begin{pmatrix}-0.1\\1\end{pmatrix}=\begin{pmatrix}0.99\\0.2\end{pmatrix}.$$
+                    <p>La solución exacta en $t=0.2$ es $(0.98007,\ 0.19867)$. Lo más revelador es la distancia al origen: $\sqrt{0.99^2+0.2^2}=\sqrt{1.0201}\approx1.01$, en lugar de $1$. En general, cada paso multiplica el radio por $\sqrt{1+h^2}$, de modo que tras $n$ pasos el radio es $(1+h^2)^{n/2}$. Con $h=0.1$ y $t=20$ ($n=200$) el radio sería $1.01^{100}\approx2.70$: la circunferencia se convierte en una espiral que se abre.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 2. Heun en el mismo sistema</div>
+                <div class="exercise-statement">Calcula un paso del método de Heun con $h=0.1$ para el sistema del ejercicio 1.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La primera pendiente es $\mathbf{k}_1=\mathbf{f}(1,0)=(0,1)^T$. La predicción de Euler es $\mathbf{u}_0+h\mathbf{k}_1=(1,\,0.1)^T$, y la segunda pendiente es $\mathbf{k}_2=\mathbf{f}(1,\,0.1)=(-0.1,\,1)^T$. Entonces</p>
+                    $$\mathbf{u}_1=\begin{pmatrix}1\\0\end{pmatrix}+\frac{0.1}{2}\left[\begin{pmatrix}0\\1\end{pmatrix}+\begin{pmatrix}-0.1\\1\end{pmatrix}\right]=\begin{pmatrix}0.995\\0.1\end{pmatrix}.$$
+                    <p>El valor exacto es $(0.995004,\ 0.099833)$: los errores son $4\times10^{-6}$ y $1.7\times10^{-4}$. En norma, $\sqrt{0.995^2+0.1^2}=1.0000125$: el radio crece en cada paso por un factor $\approx1+\tfrac{h^4}{8}$, unas $400$ veces menos que el $1+\tfrac{h^2}{2}$ de Euler (con $h=0.1$ y $t=20$ el radio de Heun es $1.0025$, frente a $2.70$ en Euler).</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 3. RK4 en un sistema</div>
+                <div class="exercise-statement">Aplica un paso de RK4 con $h=0.1$ al sistema del ejercicio 1.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Calculamos las cuatro pendientes vectoriales, usando $\mathbf{f}(x,y)=(-y,x)^T$. La primera es $\mathbf{k}_1=(0,\,1)^T$. Para la segunda, avanzamos medio paso con $\mathbf{k}_1$, de modo que el estado es $(1,\,0.05)$ y $\mathbf{k}_2=(-0.05,\,1)^T$. Para la tercera, avanzamos medio paso con $\mathbf{k}_2$: el estado es $(0.9975,\,0.05)$ y $\mathbf{k}_3=(-0.05,\,0.9975)^T$. Para la cuarta, avanzamos un paso completo con $\mathbf{k}_3$: el estado es $(0.995,\,0.09975)$ y $\mathbf{k}_4=(-0.09975,\,0.995)^T$. Se combinan componente a componente:</p>
+                    \begin{align*}
+                    x_1&=1+\frac{0.1}{6}\big(0-0.1-0.1-0.09975\big)=0.9950042,\\
+                    y_1&=0+\frac{0.1}{6}\big(1+2+1.995+0.995\big)=0.0998333.
+                    \end{align*}
+                    <p>Los valores exactos son $0.9950042$ y $0.0998334$: el error es del orden de $10^{-7}$. Un paso de RK4 reproduce el desarrollo de Taylor de $\cos h$ y $\sin h$ hasta el término de cuarto orden.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 4. Rigidez y estabilidad</div>
+                <div class="exercise-statement">Considera $x'=-x$, $\;y'=99x-100y$ con $x(0)=1$, $y(0)=1.01$. La solución exacta es $x=e^{-t}$, $y=e^{-t}+0.01\,e^{-100t}$. Explica por qué Euler con $h=0.03$ falla, aunque la solución sea suave, y determina el paso máximo de Euler y de RK4.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La matriz del sistema es triangular, con valores propios $\lambda_1=-1$ y $\lambda_2=-100$. El segundo modo, $0.01e^{-100t}$, desaparece en $t\approx0.05$ y ya no se nota en la gráfica. Pero la diferencia $d=y-x$ cumple $d'=-100\,d$, y Euler la propaga como $d_{n+1}=(1-100h)\,d_n$. Con $h=0.03$ el factor es $-2$, de modo que</p>
+                    $$d_n=0.01\,(-2)^n:\quad d_{10}\approx10,\qquad d_{20}\approx10^{4},$$
+                    <p>y la aproximación estalla mientras la solución exacta está cerca de $e^{-t}\approx0.5$. La condición de estabilidad es $|1-100h|\lt1$, es decir, $h\lt0.02$. Para RK4, $|R(-100h)|\lt1$ exige $100h\lt2.78$, es decir, $h\lt0.0278$ (con $h=0.03$, $R(-3)=1.375\gt1$, que sigue siendo inestable). Esto es rigidez: el paso lo fija el modo rápido, que no aporta información, y hay que integrar hasta $t\sim1$ o más con $h\le0.02$, lo que cuesta $50$ pasos o más cuando la solución lenta se aproximaría bien con pasos mucho mayores. Para estos problemas existen métodos implícitos, no tratados en el curso.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 5. Aplicación: depredador-presa y conservación del invariante</div>
+                <div class="exercise-statement">El modelo de Lotka-Volterra $x'=x(1-y)$, $y'=y(x-1)$ tiene la cantidad conservada $H(x,y)=x-\ln x+y-\ln y$. Con $(x_0,y_0)=(2,1)$, aplica dos pasos de Euler con $h=0.1$ y evalúa $H$. Después describe lo que ocurre a largo plazo.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>El valor inicial es $H(2,1)=2-\ln2+1-0=2.306853$. En el primer paso, $\mathbf{f}(2,1)=(2\cdot0,\ 1\cdot1)=(0,1)$, de modo que $\mathbf{u}_1=(2,\,1.1)$. En el segundo, $\mathbf{f}(2,1.1)=(2\cdot(-0.1),\ 1.1\cdot1)=(-0.2,\,1.1)$, de modo que $\mathbf{u}_2=(1.98,\,1.21)$. Entonces</p>
+                    $$H(1.98,\,1.21)=1.98-0.683097+1.21-0.190620=2.316283.$$
+                    <p>$H$ aumentó en $0.0094$ en solo dos pasos, aunque en la solución exacta es constante. Esta deriva sistemática hace que la órbita calculada se abra en espiral. En la sección 3 se simulan $40$ unidades de tiempo con $h=0.05$: con Euler $H$ llega a $4.05$ (deriva de $1.74$), mientras que con RK4 se mantiene constante, con una variación de $8\times10^{-8}$. Físicamente, Euler predice que las poblaciones oscilan con amplitud creciente, un comportamiento que no existe en el modelo.</p>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 3 ================= -->
+        <section id="python">
+            <h2>3. Simulación en Python</h2>
+            <p>El script integra sistemas con los tres métodos (todos ya funcionan con vectores de NumPy) en tres experimentos: el radio del oscilador con $h=0.1$ (ejercicio 1), las órbitas de Lotka-Volterra y la deriva de $H$ (ejercicio 5), y el péndulo no lineal reducido a sistema, comparado con la solución linealizada.</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+
+def euler(f, t, u, h):
+    return u + h*f(t, u)
+
+def heun(f, t, u, h):
+    k1 = f(t, u)
+    k2 = f(t + h, u + h*k1)
+    return u + h/2*(k1 + k2)
+
+def rk4(f, t, u, h):
+    k1 = f(t, u)
+    k2 = f(t + h/2, u + h/2*k1)
+    k3 = f(t + h/2, u + h/2*k2)
+    k4 = f(t + h, u + h*k3)
+    return u + h/6*(k1 + 2*k2 + 2*k3 + k4)
+
+def integrar(metodo, f, t0, u0, T, h):
+    n = int(round((T - t0)/h))
+    t = t0 + h*np.arange(n + 1)
+    u = np.zeros((n + 1, len(u0))); u[0] = u0
+    for i in range(n):
+        u[i + 1] = metodo(f, t[i], u[i], h)
+    return t, u
+
+metodos = {"Euler": euler, "Heun": heun, "RK4": rk4}
+fig, ax = plt.subplots(1, 3, figsize=(17, 5))
+
+# 1) Oscilador x' = -y, y' = x: radio vs. tiempo con h = 0.1
+osc = lambda t, u: np.array([-u[1], u[0]])
+for nombre, m in metodos.items():
+    t, u = integrar(m, osc, 0, [1.0, 0.0], 20, 0.1)
+    ax[0].plot(t, np.hypot(u[:, 0], u[:, 1]), label=nombre)
+    print(f"{nombre}: radio final = {np.hypot(*u[-1]):.4f}")
+ax[0].axhline(1, color="k", ls=":")
+ax[0].set_title("Oscilador: radio (exacto = 1)"); ax[0].set_xlabel("t"); ax[0].legend()
+
+# 2) Lotka-Volterra: órbitas con h = 0.05 hasta t = 40
+lv = lambda t, u: np.array([u[0]*(1 - u[1]), u[1]*(u[0] - 1)])
+H = lambda u: u[0] - np.log(u[0]) + u[1] - np.log(u[1])
+for nombre in ("Euler", "RK4"):
+    t, u = integrar(metodos[nombre], lv, 0, [2.0, 1.0], 40, 0.05)
+    ax[1].plot(u[:, 0], u[:, 1], lw=0.8, label=nombre)
+    print(f"{nombre}: H inicial = {H(u[0]):.4f}, H final = {H(u[-1]):.4f}")
+ax[1].plot(1, 1, "ko")
+ax[1].set_title("Lotka-Volterra: plano fase"); ax[1].set_xlabel("presas x")
+ax[1].set_ylabel("depredadores y"); ax[1].legend()
+
+# 3) Péndulo no lineal: theta'' = -sin(theta), theta(0) = 1, theta'(0) = 0
+pend = lambda t, u: np.array([u[1], -np.sin(u[0])])
+t, u = integrar(rk4, pend, 0, [1.0, 0.0], 20, 0.02)
+ax[2].plot(t, u[:, 0], lw=2, label="no lineal (RK4)")
+ax[2].plot(t, np.cos(t), "--", label="linealizado: cos t")
+ax[2].set_title("Péndulo: θ(t), amplitud 1 rad"); ax[2].set_xlabel("t"); ax[2].legend()
+
+for a in ax: a.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()</code></pre>
+            <figure>
+                <img class="figure" src="img/s15fig1.png" alt="Radio del oscilador con tres métodos, órbitas de Lotka-Volterra con Euler en espiral y RK4 cerrada, y péndulo no lineal frente al linealizado">
+                <figcaption>Resultado del script.</figcaption>
+            </figure>
+            <p>En el péndulo con amplitud $1$ rad, el periodo no lineal es de unos $6.70$ s, frente a los $2\pi\approx6.28$ s del modelo linealizado: la aproximación $\sin\theta\approx\theta$ subestima el periodo en $6\,\%$ y la diferencia de fase se acumula con el tiempo.</p>
+        </section>
+
+        <!-- ================= SECCIÓN 4 ================= -->
+        <section id="ia">
+            <h2>4. Práctica de apoyo con Inteligencia Artificial</h2>
+            <p>Copia el siguiente prompt en tu tutor de IA:</p>
+<pre><code>Actúa como un profesor universitario de Métodos Numéricos.
+Considera el sistema no lineal del péndulo amortiguado:
+theta'' + 0.2 theta' + sin(theta) = 0, con theta(0) = 1.5, theta'(0) = 0.
+Pídeme, una etapa a la vez: (1) reducirlo a un sistema de primer orden
+(definiendo el vector u), (2) aplicar un paso de Euler con h = 0.1,
+(3) aplicar un paso de RK4 con h = 0.1, indicando los cuatro vectores k_i.
+Corrige mis cálculos y mis dimensiones (escalar vs. vector).
+Después pregúntame: (a) qué debería pasar con la energía del sistema
+y cómo lo verifico numéricamente, y (b) cómo sabré si h es demasiado grande.</code></pre>
+            <p><strong>Tarea de análisis.</strong> Programa el sistema con las funciones del script y comprueba que la energía $E=\tfrac12\omega^2-\cos\theta$ decrece de forma monótona con RK4, pero puede crecer con Euler.</p>
+        </section>
+
+        <!-- ================= SECCIÓN 5 ================= -->
+        <section id="quiz" class="quiz-container">
+            <h2>5. Autoevaluación interactiva</h2>
+            <p>Cada examen toma 5 preguntas al azar de un banco de 10, con las opciones en orden aleatorio.</p>
+            <div id="quiz-score" class="quiz-score" role="status"></div>
+            <div id="quiz-questions"></div>
+            <div class="btn-group">
+                <button type="button" id="btn-evaluate" class="btn-action btn-evaluate">Evaluar respuestas</button>
+                <button type="button" id="btn-reload" class="btn-action btn-reload">Generar nuevo examen</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="../assets/js/sessions-data.js"></script>
+    <script src="../assets/js/session-ui.js"></script>
+    <script src="../assets/js/quiz-data/sesion15.js"></script>
+    <script src="../assets/js/quiz-engine.js"></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+/* ==========================================================
+   base.css — variables, reset, tipografía y layout general
+   Conserva la paleta original del curso.
+   ========================================================== */
+:root {
+  --primary: #1e1b4b;
+  --primary-accent: #3730a3;
+  --secondary: #4338ca;
+  --bg-main: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-body: #334155;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+
+  --success-bg: #f0fdf4;
+  --success-border: #16a34a;
+  --success-text: #14532d;
+  --danger-bg: #fef2f2;
+  --danger-border: #dc2626;
+  --danger-text: #7f1d1d;
+  --accent-box-bg: #eff6ff;
+  --accent-box-border: #2563eb;
+  --quiz-bg: #fdf8f6;
+  --quiz-border: #ea580c;
+  --solution-color: #d97706;
+
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-code: 'Fira Code', Consolas, Monaco, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  line-height: 1.7;
+  color: var(--text-main);
+  background-color: var(--bg-main);
+  padding: 30px 15px;
+}
+
+.container {
+  max-width: 1050px;
+  margin: 0 auto;
+  background: var(--card-bg);
+  padding: 45px;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--border-color);
+}
+
+header.session-header {
+  border-bottom: 3px solid var(--secondary);
+  padding-bottom: 20px;
+  margin-bottom: 35px;
+}
+.session-meta { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 6px; }
+
+h1 { color: var(--primary); font-size: 2.25rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; }
+h2 { color: var(--primary); font-size: 1.5rem; margin-top: 40px; margin-bottom: 18px; }
+h3 { color: var(--primary-accent); font-size: 1.25rem; margin-top: 25px; margin-bottom: 12px; }
+p, li { margin-bottom: 16px; color: var(--text-body); }
+ul, ol { margin-left: 24px; margin-bottom: 20px; }
+a { color: var(--secondary); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--accent-box-border); outline-offset: 2px; }
+
+table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 0.95rem; }
+th, td { padding: 12px 15px; border: 1px solid var(--border-color); text-align: left; }
+th { background-color: #f1f5f9; color: var(--primary); font-weight: 700; }
+tr:nth-child(even) { background-color: #f8fafc; }
+.table-wrap { overflow-x: auto; }
+
+hr { border: none; border-top: 1px solid var(--border-color); margin: 40px 0; }
+
+img.figure { display: block; max-width: 100%; height: auto; margin: 24px auto 8px; border-radius: 8px; border: 1px solid var(--border-color); }
+figcaption { text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; }
+
+/* Ecuaciones largas: desplazamiento horizontal en pantallas angostas */
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 4px 0; }
+
+@media (max-width: 640px) {
+  body { padding: 12px 8px; }
+  .container { padding: 22px 16px; }
+  h1 { font-size: 1.7rem; }
+}
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .container { box-shadow: none; border: none; padding: 0; }
+  .session-nav, .quiz-container .btn-group, .btn-copy { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}

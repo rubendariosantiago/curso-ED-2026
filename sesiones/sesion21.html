@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 21: Funciones periódicas y sistemas de ecuaciones diferenciales con Laplace</title>
+
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/quiz.css">
+
+    <script src="../assets/js/mathjax-config.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body data-session="21">
+    <div class="container">
+
+        <header class="session-header">
+            <p class="session-meta">Unidad 4 · Transformada de Laplace · Sesión 21</p>
+            <h1>Funciones periódicas y sistemas de ecuaciones diferenciales</h1>
+        </header>
+
+        <!-- ================= SECCIÓN 1 ================= -->
+        <section id="teoria">
+            <h2>1. Marco teórico y fundamentos matemáticos</h2>
+
+            <p>Esta sesión amplía el alcance del método de Laplace en dos direcciones. La primera es temporal: señales que se repiten indefinidamente (ondas cuadradas, dientes de sierra, señales rectificadas), que aparecen en electrónica y en control. La segunda es dimensional: <em>sistemas</em> de ecuaciones diferenciales, que la transformada convierte en sistemas algebraicos.</p>
+
+            <div class="box box-theory">
+                <h3>Transformada de una función periódica</h3>
+                <p>Una función $f$ es <strong>periódica</strong> de periodo $P$ si $f(t+P)=f(t)$. Entonces</p>
+                $$\mathcal L\{f(t)\}=\frac{\displaystyle\int_0^Pf(t)\,e^{-st}\,dt}{1-e^{-sP}},\qquad s\gt0.$$
+                <p>Para deducirlo, partimos la integral en periodos: $F(s)=\sum_{n=0}^\infty\int_{nP}^{(n+1)P}f(t)e^{-st}dt$. Con el cambio $t=x+nP$, y como $f(x+nP)=f(x)$, cada integral es $e^{-snP}\int_0^Pf(x)e^{-sx}dx$. Entonces</p>
+                $$F(s)=\left(\int_0^Pf(t)e^{-st}dt\right)\sum_{n=0}^\infty e^{-nsP}=\frac{\int_0^Pf(t)e^{-st}dt}{1-e^{-sP}},$$
+                <p>donde se usó la serie geométrica $\sum x^n=\dfrac1{1-x}$ con $x=e^{-sP}$ (de modo que $|x|\lt1$ si $s\gt0$). El denominador es $1-e^{-sP}$ (con exponente <em>negativo</em>).</p>
+                <p>La forma de serie, $F(s)=F_P(s)\sum_ne^{-nsP}$, con $F_P(s)=\int_0^Pf\,e^{-st}dt$ la transformada de «un periodo», es la que se emplea para resolver ecuaciones diferenciales: cada término $e^{-nsP}$ es un retraso de $nP$ y se invierte con el segundo teorema de traslación.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Estrategia para ED con forzamiento periódico</h3>
+                <p>Para $a\,y''+b\,y'+c\,y=f(t)$, con $f$ periódica de periodo $P$ y condiciones nulas, la transformada es $Y=\dfrac{F_P(s)}{P(s)}\sum_{n=0}^\infty e^{-nsP}$, con $P(s)=as^2+bs+c$ (polinomio característico, no confundir con el periodo). Se calcula $g(t)=\mathcal L^{-1}\left\{\dfrac{F_P(s)}{P(s)}\right\}$ y, por el segundo teorema de traslación,</p>
+                $$y(t)=\sum_{n=0}^\infty g(t-nP)\,U(t-nP).$$
+                <p>La serie es infinita, pero en cada instante solo contribuyen los términos con $nP\le t$: para $t\in[NP,(N+1)P)$ aparecen $N+1$ sumandos (de $n=0$ a $n=N$). Es una fórmula explícita y finita en cada intervalo.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Sistemas de ecuaciones diferenciales</h3>
+                <p>Para el sistema lineal con coeficientes constantes $\mathbf X'=\mathbf A\mathbf X+\mathbf F(t)$, al transformar cada ecuación con $\mathcal L\{\mathbf X'\}=s\mathbf X(s)-\mathbf X(0)$ se obtiene un sistema <em>algebraico</em> en $s$:</p>
+                $$(s\mathbf I-\mathbf A)\,\mathbf X(s)=\mathbf X(0)+\mathbf F(s)\quad\Longrightarrow\quad\mathbf X(s)=(s\mathbf I-\mathbf A)^{-1}\big[\mathbf X(0)+\mathbf F(s)\big].$$
+                <p>Para un sistema $2\times2$, $x'=ax+by+f_1$, $y'=cx+dy+f_2$, la regla de Cramer da</p>
+                $$X=\frac{(x_0+F_1)(s-d)+b\,(y_0+F_2)}{\Delta(s)},\quad Y=\frac{(s-a)(y_0+F_2)+c\,(x_0+F_1)}{\Delta(s)},\quad\Delta(s)=(s-a)(s-d)-bc.$$
+                <p>El denominador $\Delta(s)=\det(s\mathbf I-\mathbf A)=s^2-Ts+D$ es el <em>polinomio característico</em> de $\mathbf A$: sus raíces, los valores propios de la sesión 13, son los polos de $X$ e $Y$. Además, la matriz $(s\mathbf I-\mathbf A)^{-1}$ es la transformada de la exponencial matricial: $e^{\mathbf At}=\mathcal L^{-1}\{(s\mathbf I-\mathbf A)^{-1}\}$.</p>
+                <p>El método une todo lo anterior. Las condiciones iniciales entran sin ajustes (a diferencia de la eliminación de la sesión 12 y de los valores propios de la 13), y también sirve con forzamientos discontinuos, impulsivos y periódicos.</p>
+            </div>
+
+            <div class="box box-danger">
+                <h3>Errores comunes</h3>
+                <ul>
+                    <li><strong>Signo del exponente:</strong> en la fórmula periódica el denominador es $1-e^{-sP}$. Con $1-e^{sP}$ la serie geométrica no converge.</li>
+                    <li><strong>Perder el primer término de la serie.</strong> La suma comienza en $n=0$ (el primer periodo), no en $n=1$. Omitirlo es un error que no se detecta a menos que se verifique el comportamiento en $0\lt t\lt P$.</li>
+                    <li>Reindexar mal las sumas alternadas: $\sum_{n\ge0}e^{-2sn}-\sum_{n\ge0}e^{-s(2n+1)}=\sum_{k\ge0}(-1)^ke^{-ks}$, desde $k=0$.</li>
+                    <li>En sistemas, escribir mal la matriz $s\mathbf I-\mathbf A$ (restar $\mathbf A$ de $s$ sin multiplicar por $\mathbf I$, o errar los signos de los elementos fuera de la diagonal).</li>
+                    <li>Olvidar las condiciones iniciales de <em>todas</em> las variables al transformar cada ecuación.</li>
+                </ul>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 2 ================= -->
+        <section id="ejercicios">
+            <h2>2. Ejercicios resueltos</h2>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 1. Diente de sierra</div>
+                <div class="exercise-statement">Calcula la transformada de la función $f(t)=t$ para $0\le t\lt1$, extendida con periodo $P=1$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Primero calculamos la integral sobre un periodo, por partes:</p>
+                    $$\int_0^1te^{-st}dt=\Big[-e^{-st}\Big(\frac ts+\frac1{s^2}\Big)\Big]_0^1=\frac1{s^2}-e^{-s}\Big(\frac1s+\frac1{s^2}\Big).$$
+                    <p>Dividimos entre $1-e^{-s}$ y simplificamos, separando el término $\dfrac1{s^2}$:</p>
+                    $$F(s)=\frac{1-e^{-s}(1+s)}{s^2\,(1-e^{-s})}=\frac1{s^2}-\frac{e^{-s}}{s\,(1-e^{-s})}=\frac1{s^2}-\frac{1}{s\,(e^{s}-1)}.$$
+                    <p>Se verifica con el comportamiento en $s\to\infty$: $F\approx\frac1{s^2}$, como corresponde a una función que arranca como $t$ cerca de $0$. La sección 3 compara esta expresión con la integral numérica.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 2. Onda cuadrada como entrada de un sistema de primer orden</div>
+                <div class="exercise-statement">Resuelve $y'+y=f(t)$ con $y(0)=0$, donde $f$ vale $2$ en $[0,1)$, $0$ en $[1,2)$ y se repite con periodo $P=2$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La integral sobre un periodo es $\displaystyle\int_0^12e^{-st}dt=\frac2s\big(1-e^{-s}\big)$. Como $1-e^{-2s}=(1-e^{-s})(1+e^{-s})$, la transformada se simplifica:</p>
+                    $$F(s)=\frac{\frac2s(1-e^{-s})}{1-e^{-2s}}=\frac2s\cdot\frac1{1+e^{-s}}=\frac2s\sum_{n=0}^\infty(-1)^ne^{-ns},$$
+                    <p>donde usamos la serie geométrica con $x=-e^{-s}$. Al transformar la ecuación, $(s+1)Y=F$, y por tanto</p>
+                    $$Y=\sum_{n=0}^\infty(-1)^n\,\frac{2}{s(s+1)}\,e^{-ns}.$$
+                    <p>Con $\dfrac2{s(s+1)}=\dfrac2s-\dfrac2{s+1}$, la inversa sin retraso es $g(t)=2-2e^{-t}$, y por el segundo teorema de traslación,</p>
+                    $$y(t)=\sum_{n=0}^\infty(-1)^n\Big(2-2e^{-(t-n)}\Big)\,U(t-n).$$
+                    <p>La suma incluye el término $n=0$: sin él, la solución sería nula en $0\lt t\lt1$, lo cual contradice la ecuación (con $f=2$ la solución debe crecer). Explícitamente, $y=2-2e^{-t}$ para $0\le t\lt1$ y $y=2(e-1)e^{-t}$ para $1\le t\lt2$ (el segundo sumando, con $n=1$, apaga el forzamiento). Tras varios periodos, la respuesta se estabiliza en una oscilación periódica que va de $\dfrac{2}{e+1}\approx0.54$ a $\dfrac{2e}{e+1}\approx1.46$, centrada en el valor medio $1$ de la entrada.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 3. Señal rectificada y oscilador</div>
+                <div class="exercise-statement">Resuelve $y''+y=|\sin t|$ con $y(0)=0$ y $y'(0)=0$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La función $|\sin t|$ tiene periodo $P=\pi$, y en $[0,\pi]$ coincide con $\sin t$. La integral sobre un periodo es</p>
+                    $$\int_0^\pi\sin t\,e^{-st}dt=\frac{1+e^{-\pi s}}{s^2+1},$$
+                    <p>de modo que $F(s)=\dfrac{1+e^{-\pi s}}{(s^2+1)(1-e^{-\pi s})}$. Para usar la forma de serie, escribimos $\dfrac{1+e^{-\pi s}}{1-e^{-\pi s}}=\big(1+e^{-\pi s}\big)\sum_{n\ge0}e^{-n\pi s}=1+2\sum_{n\ge1}e^{-n\pi s}$. Como $(s^2+1)Y=F$,</p>
+                    $$Y=\frac1{(s^2+1)^2}\left(1+2\sum_{n=1}^\infty e^{-n\pi s}\right).$$
+                    <p>La inversa de $\dfrac1{(s^2+1)^2}$ es $g(t)=\sin t*\sin t=\tfrac12(\sin t-t\cos t)$ (ejercicio 2 de la sesión 20). Entonces, por el segundo teorema de traslación,</p>
+                    $$y(t)=g(t)+2\sum_{n=1}^\infty g(t-n\pi)\,U(t-n\pi),\qquad g(t)=\tfrac12\big(\sin t-t\cos t\big).$$
+                    <p>El término $-\tfrac12t\cos t$ de $g$ crece linealmente, y esto sugiere resonancia, pues la frecuencia natural es $1$. Sin embargo, los términos desplazados se cancelan con él: la suma resultante permanece <em>acotada</em>. La razón se ve en el espectro de la señal. $|\sin t|$ contiene la frecuencia $0$ y las frecuencias $2,4,6,\dots$ (de periodo $\pi$), y ninguna coincide con la natural, $1$. Dentro de cada arco la fuerza se parece a $\sin t$ y empuja con resonancia, pero el arco dura solo $\pi$ y el siguiente corrige el efecto. La sección 3 verifica la solución con una integración numérica y muestra la cota.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 4. Sistema homogéneo $2\times2$</div>
+                <div class="exercise-statement">Resuelve $x'=x+2y$, $\;y'=2x+y$ con $x(0)=1$ y $y(0)=3$ usando Laplace (compara con la sesión 12).</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Transformamos ambas ecuaciones, con $\mathcal L\{x'\}=sX-1$ y $\mathcal L\{y'\}=sY-3$, y pasamos las incógnitas al lado izquierdo:</p>
+                    \begin{align*}
+                    (s-1)X-2Y&=1,\\
+                    -2X+(s-1)Y&=3.
+                    \end{align*}
+                    <p>El determinante del sistema es $\Delta(s)=(s-1)^2-4=(s-3)(s+1)$, que es el polinomio característico de la matriz (con raíces $3$ y $-1$, los valores propios). Por Cramer,</p>
+                    $$X=\frac{1\cdot(s-1)+2\cdot3}{\Delta}=\frac{s+5}{(s-3)(s+1)},\qquad Y=\frac{3(s-1)+2\cdot1}{\Delta}=\frac{3s-1}{(s-3)(s+1)}.$$
+                    <p>Con fracciones parciales, cubriendo cada factor, $X=\dfrac{2}{s-3}-\dfrac1{s+1}$ e $Y=\dfrac2{s-3}+\dfrac1{s+1}$. Por tanto</p>
+                    $$x(t)=2e^{3t}-e^{-t},\qquad y(t)=2e^{3t}+e^{-t},$$
+                    <p>el mismo resultado de la sesión 12, pero sin eliminar variables ni ajustar constantes al final.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 5. Aplicación: dos tanques con alimentación temporal</div>
+                <div class="exercise-statement">En el sistema de dos tanques de la sesión 12 ($x'=-3x+2y+f(t)$, $\;y'=x-2y$, con $x(0)=y(0)=0$), la alimentación es $f(t)=20$ kg/h solo durante las dos primeras horas, es decir, $f(t)=20\big[U(t)-U(t-2)\big]$. Encuentra $x(t)$ e $y(t)$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Con $\mathcal L\{f\}=\dfrac{20}{s}\big(1-e^{-2s}\big)$ las ecuaciones transformadas son $(s+3)X-2Y=\dfrac{20}s(1-e^{-2s})$ y $-X+(s+2)Y=0$. De la segunda, $X=(s+2)Y$. Al sustituir en la primera,</p>
+                    $$\big[(s+3)(s+2)-2\big]Y=\frac{20}{s}\big(1-e^{-2s}\big)\quad\Longrightarrow\quad Y=\frac{20}{s(s+1)(s+4)}\big(1-e^{-2s}\big).$$
+                    <p>Descomponemos $\dfrac{20}{s(s+1)(s+4)}=\dfrac5s-\dfrac{20/3}{s+1}+\dfrac{5/3}{s+4}$, que se invierte a $y_0(t)=5-\tfrac{20}{3}e^{-t}+\tfrac53e^{-4t}$ (la solución con alimentación permanente). Con el segundo teorema de traslación,</p>
+                    $$y(t)=y_0(t)-y_0(t-2)\,U(t-2),\qquad x(t)=x_0(t)-x_0(t-2)\,U(t-2),$$
+                    <p>con $x_0(t)=10-\tfrac{20}{3}e^{-t}-\tfrac{10}{3}e^{-4t}$ (obtenida de $X=(s+2)Y$). Durante las dos primeras horas el sistema se llena como en la sesión 12 y, al cortar la alimentación, la sal sale de los tanques exponencialmente: $x,y\to0$ cuando $t\to\infty$. La salida es una función continua, y la ecuación solo cambia de régimen en $t=2$.</p>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 3 ================= -->
+        <section id="python">
+            <h2>3. Simulación en Python</h2>
+            <p>El script verifica numéricamente la transformada del diente de sierra (ejercicio 1) integrando periodo a periodo, y compara con una integración numérica las soluciones de los ejercicios 2, 3 y 5. En el ejercicio 3 muestra también que la respuesta permanece acotada.</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp, quad
+
+fig, ax = plt.subplots(2, 2, figsize=(12, 8))
+ax = ax.ravel()
+
+# Ej. 1: transformada del diente de sierra f(t) = t mod 1, en s = 1.5
+s0 = 1.5
+numerica = sum(quad(lambda t, n=n: (t - n)*np.exp(-s0*t), n, n + 1)[0] for n in range(200))
+formula = 1/s0**2 - 1/(s0*(np.exp(s0) - 1))
+print(f"Ej. 1: numérica = {numerica:.8f}, fórmula = {formula:.8f}")
+t = np.linspace(0, 4, 800)
+ax[0].plot(t, t % 1, lw=2)
+ax[0].set_title("Ej. 1: diente de sierra (periodo 1)"); ax[0].set_xlabel("t")
+
+# Ej. 2: y' + y = f(t), f = 2 en [0,1), 0 en [1,2), periodo 2
+def y_cuadrada(t):
+    n = int(np.floor(t))
+    return sum((-1)**k*(2 - 2*np.exp(-(t - k))) for k in range(n + 1))   # incluye n = 0
+t2 = np.linspace(0, 10, 1000)
+exacta = np.array([y_cuadrada(v) for v in t2])
+num = solve_ivp(lambda t, y: [(2.0 if (t % 2) < 1 else 0.0) - y[0]], (0, 10), [0.0],
+                t_eval=t2, rtol=1e-10, atol=1e-12, max_step=0.002)
+print("Ej. 2, error máximo:", np.max(np.abs(exacta - num.y[0])))
+ax[1].plot(t2, 1.0*(t2 % 2 < 1)*2, "g", lw=1, alpha=0.5, label="f(t)")
+ax[1].plot(t2, exacta, lw=2.2, label="Laplace"); ax[1].plot(t2, num.y[0], "k:", label="numérica")
+ax[1].axhline(2/(np.e + 1), color="gray", ls=":"); ax[1].axhline(2*np.e/(np.e + 1), color="gray", ls=":")
+ax[1].set_title("Ej. 2: onda cuadrada"); ax[1].set_xlabel("t"); ax[1].legend(fontsize=8)
+
+# Ej. 3: y'' + y = |sin t|
+g = lambda t: 0.5*(np.sin(t) - t*np.cos(t))
+def y_rect(t):
+    n = int(np.floor(t/np.pi))
+    return g(t) + 2*sum(g(t - k*np.pi) for k in range(1, n + 1))
+t3 = np.linspace(0, 40, 2000)
+exacta = np.array([y_rect(v) for v in t3])
+num = solve_ivp(lambda t, u: [u[1], abs(np.sin(t)) - u[0]], (0, 40), [0.0, 0.0],
+                t_eval=t3, rtol=1e-10, atol=1e-12, max_step=0.005)
+print("Ej. 3, error máximo:", np.max(np.abs(exacta - num.y[0])),
+      "| máximo de |y| hasta t = 40:", np.max(np.abs(exacta)))
+ax[2].plot(t3, exacta, lw=1.8, label="Laplace"); ax[2].plot(t3, num.y[0], "k:", lw=1, label="numérica")
+ax[2].set_title("Ej. 3: oscilador con entrada rectificada (acotada)"); ax[2].set_xlabel("t"); ax[2].legend(fontsize=8)
+
+# Ej. 5: dos tanques con alimentación durante 2 h
+y0 = lambda t: 5 - 20/3*np.exp(-t) + 5/3*np.exp(-4*t)
+x0 = lambda t: 10 - 20/3*np.exp(-t) - 10/3*np.exp(-4*t)
+t5 = np.linspace(0, 8, 800)
+xs = x0(t5) - np.where(t5 >= 2, x0(t5 - 2), 0.0)
+ys = y0(t5) - np.where(t5 >= 2, y0(t5 - 2), 0.0)
+num = solve_ivp(lambda t, u: [-3*u[0] + 2*u[1] + (20.0 if t < 2 else 0.0), u[0] - 2*u[1]],
+                (0, 8), [0.0, 0.0], t_eval=t5, rtol=1e-10, atol=1e-12, max_step=0.002)
+print("Ej. 5, error máximo:", max(np.max(np.abs(xs - num.y[0])), np.max(np.abs(ys - num.y[1]))))
+ax[3].plot(t5, xs, lw=2.2, label="x(t): tanque A"); ax[3].plot(t5, ys, lw=2.2, label="y(t): tanque B")
+ax[3].plot(t5, num.y[0], "k:", lw=1); ax[3].plot(t5, num.y[1], "k:", lw=1)
+ax[3].axvline(2, color="gray", ls="--")
+ax[3].set_title("Ej. 5: alimentación hasta t = 2 h"); ax[3].set_xlabel("t (h)"); ax[3].legend(fontsize=8)
+
+for a in ax: a.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()</code></pre>
+            <figure>
+                <img class="figure" src="img/s21fig1.png" alt="Diente de sierra, respuesta a la onda cuadrada, oscilador con entrada rectificada y sal en dos tanques con alimentación temporal">
+                <figcaption>Resultado del script.</figcaption>
+            </figure>
+            <p>El segundo script resuelve el sistema del ejercicio 4 con SymPy, siguiendo exactamente el procedimiento del texto (sistema algebraico en $s$, regla de Cramer y transformada inversa):</p>
+<pre><code>import sympy as sp
+
+t, s = sp.symbols("t s", positive=True)
+X, Y = sp.symbols("X Y")
+
+# (s - 1) X - 2 Y = 1,   -2 X + (s - 1) Y = 3
+sol = sp.solve([(s - 1)*X - 2*Y - 1, -2*X + (s - 1)*Y - 3], [X, Y])
+for nombre in (X, Y):
+    F = sp.simplify(sol[nombre])
+    print(nombre, "=", F, "  ->  ", sp.simplify(sp.inverse_laplace_transform(F, s, t)))</code></pre>
+        </section>
+
+        <!-- ================= SECCIÓN 4 ================= -->
+        <section id="ia">
+            <h2>4. Práctica de apoyo con Inteligencia Artificial</h2>
+            <p>Copia el siguiente prompt en tu tutor de IA:</p>
+<pre><code>Actúa como un profesor universitario de Ecuaciones Diferenciales.
+Primero, deduce la transformada de Laplace de una función periódica de periodo P
+y explícame cada paso (cambio de variable, serie geométrica). Después dame, una
+por una, dos funciones periódicas (una onda cuadrada y un diente de sierra) y
+pídeme (1) la integral sobre un periodo, (2) F(s) y (3) la solución de
+y' + y = f(t) como suma de términos con escalones.
+Corrígeme, sobre todo si pierdo el término n = 0 de la serie o si escribo
+1 - e^(sP) en lugar de 1 - e^(-sP).
+Luego dame un sistema x' = Ax + f(t) de 2x2 y pídeme que lo resuelva con
+Laplace (Cramer) y que identifique el polinomio característico en el denominador.
+Pregúntame qué relación hay entre los polos de X(s) y los valores propios de A.</code></pre>
+            <p><strong>Tarea de análisis.</strong> Programa la suma parcial con $N$ términos de la solución de la onda cuadrada y comprueba que, para $t\lt N$, no cambia al añadir más términos.</p>
+        </section>
+
+        <!-- ================= SECCIÓN 5 ================= -->
+        <section id="quiz" class="quiz-container">
+            <h2>5. Autoevaluación interactiva</h2>
+            <p>Cada examen toma 5 preguntas al azar de un banco de 10, con las opciones en orden aleatorio.</p>
+            <div id="quiz-score" class="quiz-score" role="status"></div>
+            <div id="quiz-questions"></div>
+            <div class="btn-group">
+                <button type="button" id="btn-evaluate" class="btn-action btn-evaluate">Evaluar respuestas</button>
+                <button type="button" id="btn-reload" class="btn-action btn-reload">Generar nuevo examen</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="../assets/js/sessions-data.js"></script>
+    <script src="../assets/js/session-ui.js"></script>
+    <script src="../assets/js/quiz-data/sesion21.js"></script>
+    <script src="../assets/js/quiz-engine.js"></script>
+</body>
+</html>

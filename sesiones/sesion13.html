@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 13: Sistemas lineales n×n y el método de valores y vectores propios</title>
+
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/quiz.css">
+
+    <script src="../assets/js/mathjax-config.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body data-session="13">
+    <div class="container">
+
+        <header class="session-header">
+            <p class="session-meta">Unidad 3 · Sistemas de ecuaciones diferenciales · Sesión 13</p>
+            <h1>Sistemas lineales de $n\times n$ y el método de valores y vectores propios</h1>
+        </header>
+
+        <!-- ================= SECCIÓN 1 ================= -->
+        <section id="teoria">
+            <h2>1. Marco teórico y fundamentos matemáticos</h2>
+
+            <p>La eliminación de la sesión 12 es práctica para sistemas $2\times2$, pero se vuelve tediosa en dimensión mayor. El método matricial, basado en el álgebra lineal, resuelve el sistema de cualquier tamaño y revela su comportamiento cualitativo: la estabilidad del sistema está escrita en los valores propios de su matriz.</p>
+
+            <div class="box box-theory">
+                <h3>Forma matricial y estructura de las soluciones</h3>
+                <p>Un sistema lineal de $n$ ecuaciones se escribe</p>
+                $$\mathbf{X}'=\mathbf{A}(t)\,\mathbf{X}+\mathbf{F}(t),\qquad \mathbf{X}=\begin{pmatrix}x_1\\\vdots\\x_n\end{pmatrix}.$$
+                <p>Si $\mathbf{A}$ y $\mathbf{F}$ son continuas en un intervalo $I$, el PVI $\mathbf{X}(t_0)=\mathbf{X}_0$ tiene solución única en todo $I$. Para el sistema <strong>homogéneo</strong> $\mathbf{X}'=\mathbf{A}\mathbf{X}$, las soluciones forman un espacio vectorial de dimensión $n$: si $\mathbf{X}_1,\dots,\mathbf{X}_n$ son soluciones cuyo wronskiano $W=\det[\mathbf{X}_1\ \cdots\ \mathbf{X}_n]$ no se anula, la solución general es</p>
+                $$\mathbf{X}(t)=c_1\mathbf{X}_1+c_2\mathbf{X}_2+\cdots+c_n\mathbf{X}_n.$$
+                <p>La matriz $\mathbf{\Phi}=[\mathbf{X}_1\ \cdots\ \mathbf{X}_n]$ se llama <em>matriz fundamental</em>. Para el sistema no homogéneo, $\mathbf{X}=\mathbf{X}_c+\mathbf{X}_p$, con $\mathbf{X}_p$ obtenida por coeficientes indeterminados o por variación de parámetros, $\mathbf{X}_p=\mathbf{\Phi}\int\mathbf{\Phi}^{-1}\mathbf{F}\,dt$.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Idea del método: soluciones de la forma $\mathbf{v}e^{\lambda t}$</h3>
+                <p>Para $\mathbf{A}$ constante, proponemos $\mathbf{X}=\mathbf{v}\,e^{\lambda t}$ con $\mathbf{v}\neq\mathbf{0}$ constante. Entonces $\mathbf{X}'=\lambda\mathbf{v}e^{\lambda t}$, y la ecuación $\mathbf{X}'=\mathbf{A}\mathbf{X}$ se convierte en un problema algebraico:</p>
+                $$\mathbf{A}\mathbf{v}=\lambda\mathbf{v}\quad\Longleftrightarrow\quad(\mathbf{A}-\lambda\mathbf{I})\mathbf{v}=\mathbf{0}.$$
+                <p>Hay solución no trivial solo si $\det(\mathbf{A}-\lambda\mathbf{I})=0$ (ecuación característica). Los $\lambda$ son los <strong>valores propios</strong> y los $\mathbf{v}$ los <strong>vectores propios</strong>. Vectores propios de valores propios distintos son linealmente independientes.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Los tres casos</h3>
+                <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Valores propios</th><th>Soluciones</th></tr></thead>
+                    <tbody>
+                        <tr><td>Reales y distintos $\lambda_i$, con vectores propios $\mathbf{v}_i$</td><td>$\mathbf{X}=\displaystyle\sum_i c_i\,\mathbf{v}_i\,e^{\lambda_it}$</td></tr>
+                        <tr><td>Complejos $\lambda=\alpha\pm i\beta$, con $\mathbf{v}=\mathbf{a}+i\mathbf{b}$</td><td>Dos soluciones reales independientes:<br>$\mathbf{X}_1=e^{\alpha t}(\mathbf{a}\cos\beta t-\mathbf{b}\sin\beta t)$, $\ \mathbf{X}_2=e^{\alpha t}(\mathbf{b}\cos\beta t+\mathbf{a}\sin\beta t)$</td></tr>
+                        <tr><td>Repetido, con solo un vector propio $\mathbf{v}$ (defectuoso)</td><td>$\mathbf{X}_1=\mathbf{v}e^{\lambda t}$ y $\mathbf{X}_2=(\mathbf{v}\,t+\mathbf{w})\,e^{\lambda t}$, donde $(\mathbf{A}-\lambda\mathbf{I})\mathbf{w}=\mathbf{v}$</td></tr>
+                    </tbody>
+                </table>
+                </div>
+                <p>En el caso complejo, la parte real e imaginaria de $\mathbf{v}e^{\lambda t}=(\mathbf{a}+i\mathbf{b})\,e^{\alpha t}(\cos\beta t+i\sin\beta t)$ son soluciones reales por separado, de modo que no se usa el conjugado. Si un valor propio repetido tiene tantos vectores propios independientes como su multiplicidad, no hay término con $t$.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Estabilidad y plano fase $2\times2$</h3>
+                <p>La solución $\mathbf{X}=\mathbf{0}$ es asintóticamente estable si y solo si todos los valores propios tienen parte real negativa; es inestable si alguno tiene parte real positiva. Para $n=2$, con traza $T$, determinante $D$ y discriminante $T^2-4D$:</p>
+                <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Condición</th><th>Valores propios</th><th>Origen</th></tr></thead>
+                    <tbody>
+                        <tr><td>$D\lt0$</td><td>Reales de signos opuestos</td><td>Punto silla (inestable)</td></tr>
+                        <tr><td>$D\gt0$, $T^2-4D\gt0$</td><td>Reales del mismo signo</td><td>Nodo: estable si $T\lt0$, inestable si $T\gt0$</td></tr>
+                        <tr><td>$D\gt0$, $T^2-4D\lt0$, $T\neq0$</td><td>Complejos con $\alpha\neq0$</td><td>Espiral (foco): estable si $T\lt0$, inestable si $T\gt0$</td></tr>
+                        <tr><td>$D\gt0$, $T=0$</td><td>Imaginarios puros</td><td>Centro (estable, no asintóticamente)</td></tr>
+                        <tr><td>$D\gt0$, $T^2=4D$</td><td>Real doble</td><td>Nodo degenerado o estrella</td></tr>
+                    </tbody>
+                </table>
+                </div>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Sistemas de segunda orden: modos normales</h3>
+                <p>Un sistema mecánico de $n$ masas acopladas, $\mathbf{X}''=\mathbf{B}\mathbf{X}$, se resuelve con $\mathbf{X}=\mathbf{v}\,e^{rt}$: resulta $r^2\mathbf{v}=\mathbf{B}\mathbf{v}$, es decir, $r^2=\mu$ es un valor propio de $\mathbf{B}$. Para $\mu=-\omega^2\lt0$ se tiene $r=\pm i\omega$ y la solución es $\mathbf{v}\,(a\cos\omega t+b\sin\omega t)$: un <strong>modo normal</strong> en el que todas las masas oscilan con la misma frecuencia $\omega$ y en la forma dada por $\mathbf{v}$.</p>
+            </div>
+
+            <div class="box box-danger">
+                <h3>Errores comunes</h3>
+                <ul>
+                    <li>Escribir el vector propio solo con un valor numérico: es un <em>vector</em>, y cualquier múltiplo no nulo sirve. Debe verificarse $(\mathbf{A}-\lambda\mathbf{I})\mathbf{v}=\mathbf{0}$.</li>
+                    <li>En el caso complejo, usar $\mathbf{v}e^{\lambda t}$ y su conjugado como dos soluciones reales; hay que separar parte real e imaginaria.</li>
+                    <li>En el caso repetido, escribir $\mathbf{X}_2=\mathbf{v}\,t\,e^{\lambda t}$ sin el vector $\mathbf{w}$: $\mathbf{X}_2$ no es solución si falta $\mathbf{w}$.</li>
+                    <li>Confundir $\mathbf{A}-\lambda\mathbf{I}$ con $\mathbf{A}-\lambda$ (restar un escalar a una matriz).</li>
+                    <li>En sistemas de segundo orden, aplicar el método directamente a la matriz de rigidez $\mathbf{K}$ ignorando las masas: la matriz relevante es $\mathbf{B}=-\mathbf{M}^{-1}\mathbf{K}$.</li>
+                </ul>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 2 ================= -->
+        <section id="ejercicios">
+            <h2>2. Ejercicios resueltos</h2>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 1. Valores propios reales distintos</div>
+                <div class="exercise-statement">Resuelve $\mathbf{X}'=\begin{pmatrix}2&2\\1&3\end{pmatrix}\mathbf{X}$ con $\mathbf{X}(0)=\begin{pmatrix}0\\3\end{pmatrix}$ y clasifica el origen.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La ecuación característica es $\det\begin{pmatrix}2-\lambda&2\\1&3-\lambda\end{pmatrix}=\lambda^2-5\lambda+4=(\lambda-1)(\lambda-4)=0$, con $\lambda_1=1$ y $\lambda_2=4$. Para $\lambda_1=1$, $(\mathbf{A}-\mathbf{I})\mathbf{v}=\mathbf{0}$ equivale a $v_1+2v_2=0$, y un vector propio es $\mathbf{v}_1=(-2,1)^T$. Para $\lambda_2=4$, la ecuación $-2v_1+2v_2=0$ da $\mathbf{v}_2=(1,1)^T$. La solución general es</p>
+                    $$\mathbf{X}=c_1\begin{pmatrix}-2\\1\end{pmatrix}e^{t}+c_2\begin{pmatrix}1\\1\end{pmatrix}e^{4t}.$$
+                    <p>La condición inicial conduce a $-2c_1+c_2=0$ y $c_1+c_2=3$, de donde $c_1=1$ y $c_2=2$. Entonces</p>
+                    $$x_1(t)=-2e^{t}+2e^{4t},\qquad x_2(t)=e^{t}+2e^{4t}.$$
+                    <p>Los dos valores propios son positivos ($T=5$, $D=4$): el origen es un <strong>nodo inestable</strong>. Las trayectorias salen del origen tangentes al vector propio del valor propio más pequeño ($\mathbf{v}_1$) y se alinean con $\mathbf{v}_2$ al alejarse.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 2. Valores propios complejos</div>
+                <div class="exercise-statement">Resuelve $\mathbf{X}'=\begin{pmatrix}-1&2\\-2&-1\end{pmatrix}\mathbf{X}$ con $\mathbf{X}(0)=\begin{pmatrix}2\\-1\end{pmatrix}$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Con $T=-2$ y $D=5$, la ecuación característica es $\lambda^2+2\lambda+5=0$, de donde $\lambda=-1\pm2i$. Para $\lambda=-1+2i$, la primera fila de $(\mathbf{A}-\lambda\mathbf{I})\mathbf{v}=\mathbf{0}$ es $-2i\,v_1+2v_2=0$, es decir $v_2=i\,v_1$, y un vector propio es</p>
+                    $$\mathbf{v}=\begin{pmatrix}1\\i\end{pmatrix}=\underbrace{\begin{pmatrix}1\\0\end{pmatrix}}_{\mathbf{a}}+i\underbrace{\begin{pmatrix}0\\1\end{pmatrix}}_{\mathbf{b}}.$$
+                    <p>Con $\alpha=-1$ y $\beta=2$ las dos soluciones reales son</p>
+                    \begin{align*}
+                    \mathbf{X}_1&=e^{-t}\big(\mathbf{a}\cos2t-\mathbf{b}\sin2t\big)=e^{-t}\begin{pmatrix}\cos2t\\-\sin2t\end{pmatrix},\\
+                    \mathbf{X}_2&=e^{-t}\big(\mathbf{b}\cos2t+\mathbf{a}\sin2t\big)=e^{-t}\begin{pmatrix}\sin2t\\\cos2t\end{pmatrix}.
+                    \end{align*}
+                    <p>Como $\mathbf{X}(0)=c_1\mathbf{a}+c_2\mathbf{b}=(2,-1)^T$, resulta $c_1=2$, $c_2=-1$, y</p>
+                    $$\mathbf{X}(t)=e^{-t}\begin{pmatrix}2\cos2t-\sin2t\\-2\sin2t-\cos2t\end{pmatrix}.$$
+                    <p>Como $\alpha=-1\lt0$, las trayectorias son espirales que convergen al origen: un <strong>foco estable</strong>, con el giro determinado por el signo de $\beta$ y los elementos fuera de la diagonal.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 3. Valor propio repetido (caso defectuoso)</div>
+                <div class="exercise-statement">Resuelve $\mathbf{X}'=\begin{pmatrix}3&-4\\1&-1\end{pmatrix}\mathbf{X}$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Aquí $T=2$ y $D=-3+4=1$, y la ecuación $\lambda^2-2\lambda+1=(\lambda-1)^2=0$ tiene la raíz doble $\lambda=1$. La ecuación $(\mathbf{A}-\mathbf{I})\mathbf{v}=\mathbf{0}$ es $2v_1-4v_2=0$, cuyas soluciones son múltiplos de $\mathbf{v}=(2,1)^T$: hay un solo vector propio independiente, por lo que el valor propio es defectuoso. Buscamos un vector propio generalizado $\mathbf{w}$ con $(\mathbf{A}-\mathbf{I})\mathbf{w}=\mathbf{v}$:</p>
+                    $$\begin{pmatrix}2&-4\\1&-2\end{pmatrix}\begin{pmatrix}w_1\\w_2\end{pmatrix}=\begin{pmatrix}2\\1\end{pmatrix}\quad\Longrightarrow\quad w_1-2w_2=1,$$
+                    <p>y una elección es $\mathbf{w}=(1,0)^T$. La solución general es</p>
+                    $$\mathbf{X}=c_1\begin{pmatrix}2\\1\end{pmatrix}e^{t}+c_2\left[\begin{pmatrix}2\\1\end{pmatrix}t+\begin{pmatrix}1\\0\end{pmatrix}\right]e^{t}.$$
+                    <p>Se verifica $\mathbf{X}_2'=e^t(2t+3,\;t+1)^T=\mathbf{A}\mathbf{X}_2$. Es un <strong>nodo degenerado</strong> inestable: todas las trayectorias salen del origen tangentes a $\mathbf{v}$.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 4. Sistema $3\times3$: cascada de tres compartimentos</div>
+                <div class="exercise-statement">
+                    Tres recipientes en serie intercambian una sustancia: $x_1'=-2x_1$, $\;x_2'=2x_1-3x_2$, $\;x_3'=3x_2-4x_3$. Resuelve con $\mathbf{X}(0)=(1,0,0)^T$.
+                </div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La matriz $\mathbf{A}=\begin{pmatrix}-2&0&0\\2&-3&0\\0&3&-4\end{pmatrix}$ es triangular inferior, así que sus valores propios son los elementos de la diagonal: $\lambda=-2,-3,-4$, todos distintos. Hallamos los vectores propios resolviendo $(\mathbf{A}-\lambda\mathbf{I})\mathbf{v}=\mathbf{0}$ en cada caso:</p>
+                    \begin{align*}
+                    \lambda=-2:&\quad 2v_1-v_2=0,\ 3v_2-2v_3=0\ \Rightarrow\ \mathbf{v}_1=(1,2,3)^T,\\
+                    \lambda=-3:&\quad v_1=0,\ 3v_2-v_3=0\ \Rightarrow\ \mathbf{v}_2=(0,1,3)^T,\\
+                    \lambda=-4:&\quad v_1=0,\ v_2=0\ \Rightarrow\ \mathbf{v}_3=(0,0,1)^T.
+                    \end{align*}
+                    <p>La solución general es $\mathbf{X}=c_1\mathbf{v}_1e^{-2t}+c_2\mathbf{v}_2e^{-3t}+c_3\mathbf{v}_3e^{-4t}$. De $\mathbf{X}(0)=(1,0,0)^T$ se obtiene, comparando componentes, $c_1=1$, $2+c_2=0$ y $3+3c_2+c_3=0$, es decir $c_1=1$, $c_2=-2$ y $c_3=3$. Por tanto</p>
+                    \begin{align*}
+                    x_1&=e^{-2t},\\
+                    x_2&=2e^{-2t}-2e^{-3t},\\
+                    x_3&=3e^{-2t}-6e^{-3t}+3e^{-4t}.
+                    \end{align*}
+                    <p>Todos los valores propios son negativos, así que el sistema es asintóticamente estable: la sustancia va pasando del primer recipiente al tercero y se agota. El tercer compartimento sube primero y luego baja, como una cadena de desintegración.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 5. Osciladores acoplados y modos normales</div>
+                <div class="exercise-statement">
+                    Dos masas iguales $m$ están unidas entre sí y a dos paredes fijas por tres resortes iguales de constante $k$. Con $\omega_0^2=k/m$, el movimiento cumple $\mathbf{X}''=\omega_0^2\begin{pmatrix}-2&1\\1&-2\end{pmatrix}\mathbf{X}$. Encuentra las frecuencias y los modos normales y la solución si $\mathbf{X}(0)=(1,0)^T$ y $\mathbf{X}'(0)=\mathbf{0}$.
+                </div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Escribimos las ecuaciones de Newton: la masa 1 recibe $-kx_1$ del resorte izquierdo y $k(x_2-x_1)$ del central, y la masa 2 recibe $-k(x_2-x_1)$ y $-kx_2$, lo que da la matriz del enunciado. Buscamos los valores propios $\mu$ de $\mathbf{B}=\omega_0^2\begin{pmatrix}-2&1\\1&-2\end{pmatrix}$. La ecuación $(-2\omega_0^2-\mu)^2-\omega_0^4=0$ da $\mu=-\omega_0^2$ y $\mu=-3\omega_0^2$, y las frecuencias son $\omega=\sqrt{-\mu}$:</p>
+                    \begin{align*}
+                    \mu=-\omega_0^2:&\quad\omega_1=\omega_0,\quad\mathbf{v}_1=(1,1)^T\ \text{(en fase)},\\
+                    \mu=-3\omega_0^2:&\quad\omega_2=\sqrt3\,\omega_0,\quad\mathbf{v}_2=(1,-1)^T\ \text{(en oposición de fase)}.
+                    \end{align*}
+                    <p>En el primer modo las masas se mueven juntas y el resorte central no se deforma; en el segundo se mueven en sentido contrario y el resorte central trabaja más, por eso su frecuencia es mayor. La solución general es</p>
+                    $$\mathbf{X}=\begin{pmatrix}1\\1\end{pmatrix}\big(a_1\cos\omega_0t+b_1\sin\omega_0t\big)+\begin{pmatrix}1\\-1\end{pmatrix}\big(a_2\cos\sqrt3\omega_0t+b_2\sin\sqrt3\omega_0t\big).$$
+                    <p>Con $\mathbf{X}'(0)=\mathbf{0}$ se tiene $b_1=b_2=0$, y $\mathbf{X}(0)=(1,0)^T$ da $a_1+a_2=1$ y $a_1-a_2=0$, es decir $a_1=a_2=\tfrac12$. Entonces</p>
+                    $$x_1=\tfrac12\big(\cos\omega_0t+\cos\sqrt3\omega_0t\big),\qquad x_2=\tfrac12\big(\cos\omega_0t-\cos\sqrt3\omega_0t\big).$$
+                    <p>Aunque solo se desplaza la masa 1, la energía se transfiere a la masa 2 y vuelve: el movimiento es una superposición de los dos modos.</p>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 3 ================= -->
+        <section id="python">
+            <h2>3. Simulación en Python</h2>
+            <p>El script calcula valores y vectores propios con NumPy, dibuja los planos fase de los ejercicios 1 a 3 (con las rectas de los vectores propios en el nodo) y las oscilaciones del ejercicio 5. También verifica las soluciones del ejercicio 4 con una integración numérica.</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+
+def plano_fase(ax, A, titulo, lim=3, trayectorias=None):
+    y1, y2 = np.meshgrid(np.linspace(-lim, lim, 30), np.linspace(-lim, lim, 30))
+    u = A[0, 0]*y1 + A[0, 1]*y2
+    v = A[1, 0]*y1 + A[1, 1]*y2
+    ax.streamplot(y1, y2, u, v, color="#3730a3", density=1.2, linewidth=0.8)
+    w, V = np.linalg.eig(A)
+    print(titulo, "-> valores propios:", np.round(w, 3))
+    if np.all(np.isreal(w)):                      # rectas de los vectores propios
+        for k in range(2):
+            d = np.real(V[:, k])
+            ax.plot([-lim*d[0], lim*d[0]], [-lim*d[1], lim*d[1]], "r--", lw=1)
+    ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim); ax.set_title(titulo)
+    ax.set_xlabel("x1"); ax.set_ylabel("x2"); ax.grid(alpha=0.3)
+
+fig, ax = plt.subplots(2, 2, figsize=(12, 10))
+plano_fase(ax[0, 0], np.array([[2., 2.], [1., 3.]]),  "Ej. 1: nodo inestable")
+plano_fase(ax[0, 1], np.array([[-1., 2.], [-2., -1.]]), "Ej. 2: foco estable")
+plano_fase(ax[1, 0], np.array([[3., -4.], [1., -1.]]), "Ej. 3: nodo degenerado")
+
+# Ej. 4: verificación numérica de la cascada 3x3
+A3 = np.array([[-2., 0., 0.], [2., -3., 0.], [0., 3., -4.]])
+t = np.linspace(0, 3, 300)
+num = solve_ivp(lambda t, X: A3 @ X, (0, 3), [1, 0, 0], t_eval=t, rtol=1e-10, atol=1e-12)
+x3 = 3*np.exp(-2*t) - 6*np.exp(-3*t) + 3*np.exp(-4*t)
+print("Ej. 4, error máx.:", np.max(np.abs(x3 - num.y[2])))
+
+# Ej. 5: osciladores acoplados (omega0 = 1)
+t = np.linspace(0, 40, 1000)
+x1 = 0.5*(np.cos(t) + np.cos(np.sqrt(3)*t))
+x2 = 0.5*(np.cos(t) - np.cos(np.sqrt(3)*t))
+ax[1, 1].plot(t, x1, label="x1(t)"); ax[1, 1].plot(t, x2, label="x2(t)")
+ax[1, 1].set_title("Ej. 5: osciladores acoplados"); ax[1, 1].set_xlabel("t")
+ax[1, 1].legend(); ax[1, 1].grid(alpha=0.3)
+
+plt.tight_layout()
+plt.show()</code></pre>
+            <figure>
+                <img class="figure" src="img/s13fig1.png" alt="Planos fase de un nodo inestable, un foco estable y un nodo degenerado, y oscilaciones de dos masas acopladas">
+                <figcaption>Resultado del script.</figcaption>
+            </figure>
+        </section>
+
+        <!-- ================= SECCIÓN 4 ================= -->
+        <section id="ia">
+            <h2>4. Práctica de apoyo con Inteligencia Artificial</h2>
+            <p>Copia el siguiente prompt en tu tutor de IA:</p>
+<pre><code>Actúa como un profesor universitario de Álgebra Lineal y Ecuaciones Diferenciales.
+Explícame por qué la sustitución X = v e^(lambda t) convierte X' = A X en el
+problema de valores propios (A - lambda I) v = 0.
+Luego dame tres matrices 2x2, una por una, con valores propios reales
+distintos, complejos y repetidos con un solo vector propio. Para cada una
+pídeme que (1) calcule los valores propios, (2) encuentre los vectores
+propios (o el generalizado), (3) escriba la solución general real y
+(4) clasifique el origen con la traza y el determinante.
+No des la respuesta de inmediato: espera mi resultado y corrígeme.
+Finalmente, plantea un sistema 3x3 triangular y pregúntame por qué sus
+valores propios están en la diagonal.</code></pre>
+            <p><strong>Tarea de análisis.</strong> Verifica cada solución derivando $\mathbf{X}(t)$ y comparando con $\mathbf{A}\mathbf{X}(t)$.</p>
+        </section>
+
+        <!-- ================= SECCIÓN 5 ================= -->
+        <section id="quiz" class="quiz-container">
+            <h2>5. Autoevaluación interactiva</h2>
+            <p>Cada examen toma 5 preguntas al azar de un banco de 10, con las opciones en orden aleatorio.</p>
+            <div id="quiz-score" class="quiz-score" role="status"></div>
+            <div id="quiz-questions"></div>
+            <div class="btn-group">
+                <button type="button" id="btn-evaluate" class="btn-action btn-evaluate">Evaluar respuestas</button>
+                <button type="button" id="btn-reload" class="btn-action btn-reload">Generar nuevo examen</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="../assets/js/sessions-data.js"></script>
+    <script src="../assets/js/session-ui.js"></script>
+    <script src="../assets/js/quiz-data/sesion13.js"></script>
+    <script src="../assets/js/quiz-engine.js"></script>
+</body>
+</html>

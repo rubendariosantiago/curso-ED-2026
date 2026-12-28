@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 17: Fundamentos de la transformada de Laplace</title>
+
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/quiz.css">
+
+    <script src="../assets/js/mathjax-config.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body data-session="17">
+    <div class="container">
+
+        <header class="session-header">
+            <p class="session-meta">Unidad 4 · Transformada de Laplace · Sesión 17</p>
+            <h1>Fundamentos de la transformada de Laplace</h1>
+        </header>
+
+        <!-- ================= SECCIÓN 1 ================= -->
+        <section id="teoria">
+            <h2>1. Marco teórico y fundamentos matemáticos</h2>
+
+            <p>Los métodos de las sesiones 8 a 11 resuelven la ecuación diferencial «de frente», encontrando una solución complementaria y una particular y ajustando después las condiciones iniciales. La transformada de Laplace sigue una estrategia distinta, parecida a la de los logaritmos: se cambia de lenguaje, se resuelve un problema más sencillo y se regresa.</p>
+
+            $$\underbrace{\text{PVI en la variable }t}_{\text{ecuación diferencial}}\ \xrightarrow{\ \ \mathcal L\ \ }\ \underbrace{\text{ecuación algebraica en }s}_{\text{se despeja }Y(s)}\ \xrightarrow{\ \ \mathcal L^{-1}\ \ }\ y(t)$$
+
+            <p>La ventaja es que derivar en $t$ se convierte en multiplicar por $s$, y que las condiciones iniciales entran automáticamente. En esta sesión construimos las dos herramientas necesarias: <em>transformar</em> funciones y <em>antitransformar</em> expresiones en $s$. En la sesión 18 las usaremos para resolver ecuaciones diferenciales.</p>
+
+            <div class="box box-theory">
+                <h3>Definición y condiciones de existencia</h3>
+                <p>La <strong>transformada de Laplace</strong> de una función $f(t)$ definida para $t\ge0$ es</p>
+                $$F(s)=\mathcal L\{f(t)\}=\int_0^\infty f(t)\,e^{-st}\,dt,$$
+                <p>para los valores de $s$ en los que la integral impropia converge. Transforma una función de $t$ en una función de $s$. Para que exista basta que $f$ cumpla dos condiciones:</p>
+                <ul>
+                    <li>Ser <strong>continua por tramos</strong> en $[0,\infty)$: en todo intervalo finito tiene, a lo más, un número finito de discontinuidades de salto.</li>
+                    <li>Ser de <strong>orden exponencial</strong>: existen constantes $M\gt0$ y $k$ tales que $|f(t)|\le Me^{kt}$ para todo $t\ge0$.</li>
+                </ul>
+                <p>En ese caso la integral converge para $s\gt k$, pues $|F(s)|\le\int_0^\infty Me^{-(s-k)t}dt=\dfrac{M}{s-k}$, y además $F(s)\to0$ cuando $s\to\infty$. Por ejemplo, $\sin t$, $t^n$, $e^{at}$ y $t^ne^{at}\cos bt$ son de orden exponencial, pero $e^{t^2}$ no lo es (crece más rápido que cualquier $e^{kt}$) y $\tan t$ tampoco es continua por tramos. Las condiciones son <em>suficientes</em>, no necesarias: $1/\sqrt t$ no está acotada cerca de $0$ y aun así tiene transformada.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Linealidad y transformada inversa</h3>
+                <p>La transformada hereda la linealidad de la integral: si $a$ y $b$ son constantes,</p>
+                $$\mathcal L\{af(t)+bg(t)\}=aF(s)+bG(s).$$
+                <p>La <strong>transformada inversa</strong>, $\mathcal L^{-1}\{F(s)\}=f(t)$, recupera la función original. Está bien definida porque (teorema de Lerch) dos funciones continuas con la misma transformada son idénticas. También es lineal:</p>
+                $$\mathcal L^{-1}\{aF(s)+bG(s)\}=a\,f(t)+b\,g(t).$$
+                <p>Lo que <em>no</em> es lineal es el producto: en general $\mathcal L\{f(t)\,g(t)\}\neq F(s)\,G(s)$.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Tabla de transformadas básicas</h3>
+                <div class="table-wrap">
+                <table>
+                    <thead><tr><th>$f(t)$</th><th>$F(s)=\mathcal L\{f(t)\}$</th><th>Se cumple para</th></tr></thead>
+                    <tbody>
+                        <tr><td>$1$</td><td>$\dfrac1s$</td><td>$s\gt0$</td></tr>
+                        <tr><td>$t^n$, $n=0,1,2,\dots$</td><td>$\dfrac{n!}{s^{n+1}}$</td><td>$s\gt0$</td></tr>
+                        <tr><td>$t^\alpha$, $\alpha\gt-1$</td><td>$\dfrac{\Gamma(\alpha+1)}{s^{\alpha+1}}$</td><td>$s\gt0$</td></tr>
+                        <tr><td>$e^{at}$</td><td>$\dfrac1{s-a}$</td><td>$s\gt a$</td></tr>
+                        <tr><td>$\cos at$</td><td>$\dfrac{s}{s^2+a^2}$</td><td>$s\gt0$</td></tr>
+                        <tr><td>$\sin at$</td><td>$\dfrac{a}{s^2+a^2}$</td><td>$s\gt0$</td></tr>
+                        <tr><td>$\cosh at$</td><td>$\dfrac{s}{s^2-a^2}$</td><td>$s\gt|a|$</td></tr>
+                        <tr><td>$\sinh at$</td><td>$\dfrac{a}{s^2-a^2}$</td><td>$s\gt|a|$</td></tr>
+                    </tbody>
+                </table>
+                </div>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Estrategia para la transformada inversa</h3>
+                <p>Casi nunca una expresión $F(s)$ aparece directamente en la tabla. El trabajo consiste en <em>reescribirla</em> como suma de términos de la tabla, con ayuda de tres recursos: separar el numerador, ajustar constantes (por ejemplo, $\dfrac{4}{s^2+16}$ es $\sin4t$ y $\dfrac{3}{s^2+16}$ es $\tfrac34\sin4t$) y, si $F$ es un cociente de polinomios, descomponer en <strong>fracciones parciales</strong>. Para el denominador factorizado:</p>
+                <ul>
+                    <li>A cada factor lineal simple $(s-r)$ le corresponde $\dfrac{A}{s-r}$, con $A=\big[(s-r)F(s)\big]_{s=r}$ (regla de Heaviside, o «de cubrir»). Su inversa es $Ae^{rt}$.</li>
+                    <li>A un factor repetido $(s-r)^m$ le corresponden $\dfrac{A_1}{s-r}+\dfrac{A_2}{(s-r)^2}+\cdots+\dfrac{A_m}{(s-r)^m}$.</li>
+                    <li>Si el grado del numerador es mayor o igual que el del denominador, primero se divide.</li>
+                </ul>
+                <p>Los factores cuadráticos irreducibles, como $s^2+2s+5$, requieren el primer teorema de traslación, de la sesión 18.</p>
+            </div>
+
+            <div class="box box-danger">
+                <h3>Errores comunes</h3>
+                <ul>
+                    <li><strong>Signo del exponente:</strong> $\mathcal L\{e^{-4t}\}=\dfrac1{s+4}$, no $\dfrac1{s-4}$. Este error trastoca todo el cálculo posterior de una ecuación diferencial.</li>
+                    <li>Confundir los numeradores: $\mathcal L\{\cos at\}$ lleva $s$ y $\mathcal L\{\sin at\}$ lleva $a$. Por tanto, $\mathcal L\{\sin4t\}=\dfrac{4}{s^2+16}$ y no $\dfrac{s}{s^2+16}$.</li>
+                    <li>Olvidar el factorial: $\mathcal L\{t^3\}=\dfrac{6}{s^4}$ y no $\dfrac1{s^4}$.</li>
+                    <li>Usar $\mathcal L\{fg\}=FG$. La transformada del producto no es el producto de transformadas; ese resultado corresponde a la <em>convolución</em> (sesión 20).</li>
+                    <li>Transformar una función sin orden exponencial (como $e^{t^2}$) o no acotada de forma no integrable (como $1/t$): la integral diverge.</li>
+                </ul>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 2 ================= -->
+        <section id="ejercicios">
+            <h2>2. Ejercicios resueltos</h2>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 1. Transformadas básicas con la definición</div>
+                <div class="exercise-statement">Usa la definición para calcular $\mathcal L\{1\}$, $\mathcal L\{t^n\}$ y $\mathcal L\{e^{at}\}$, y generaliza a $\mathcal L\{t^\alpha\}$. Úsalo para obtener $\mathcal L\{\sqrt t\}$ y $\mathcal L\{1/\sqrt t\}$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Para $f=1$, la integral es $\displaystyle\int_0^\infty e^{-st}dt=\left[\frac{e^{-st}}{-s}\right]_0^\infty=\frac1s$, donde usamos $e^{-st}\to0$ cuando $s\gt0$. Para $f=e^{at}$ se combinan los exponentes, $e^{at}e^{-st}=e^{-(s-a)t}$, y el mismo cálculo da</p>
+                    $$\mathcal L\{e^{at}\}=\int_0^\infty e^{-(s-a)t}dt=\frac1{s-a},\qquad s\gt a.$$
+                    <p>Para $t^n$ integramos por partes con $u=t^n$ y $dv=e^{-st}dt$. El término de frontera se anula (en $\infty$ porque la exponencial domina a la potencia, y en $0$ porque $t^n=0$ si $n\ge1$), y queda una relación de recurrencia:</p>
+                    $$\mathcal L\{t^n\}=\frac ns\int_0^\infty t^{n-1}e^{-st}dt=\frac ns\,\mathcal L\{t^{n-1}\}.$$
+                    <p>Aplicándola repetidamente, $\mathcal L\{t^n\}=\dfrac ns\cdot\dfrac{n-1}{s}\cdots\dfrac1s\cdot\dfrac1s=\dfrac{n!}{s^{n+1}}$. Para un exponente real $\alpha\gt-1$, el cambio de variable $u=st$ en la integral da</p>
+                    $$\mathcal L\{t^\alpha\}=\int_0^\infty t^\alpha e^{-st}dt=\frac{1}{s^{\alpha+1}}\int_0^\infty u^\alpha e^{-u}du=\frac{\Gamma(\alpha+1)}{s^{\alpha+1}}.$$
+                    <p>Con $\Gamma(\tfrac12)=\sqrt\pi$ y $\Gamma(\tfrac32)=\tfrac12\Gamma(\tfrac12)$, resulta</p>
+                    $$\mathcal L\{\sqrt t\}=\frac{\sqrt\pi}{2\,s^{3/2}},\qquad \mathcal L\{t^{-1/2}\}=\sqrt{\frac\pi s}.$$
+                    <p>La segunda función no está acotada cerca de $t=0$, pero su singularidad es integrable, y por eso la transformada existe: las condiciones de existencia son suficientes, no necesarias.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 2. Seno, coseno y funciones hiperbólicas</div>
+                <div class="exercise-statement">Deduce $\mathcal L\{\cos at\}$, $\mathcal L\{\sin at\}$, $\mathcal L\{\cosh at\}$ y $\mathcal L\{\sinh at\}$ a partir de $\mathcal L\{e^{at}\}$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La fórmula de la exponencial, $\mathcal L\{e^{at}\}=\dfrac1{s-a}$, sigue valiendo para exponentes complejos cuando $s\gt0$. Con $a\to ia$ y la fórmula de Euler, $e^{iat}=\cos at+i\sin at$, tenemos</p>
+                    $$\mathcal L\{\cos at\}+i\,\mathcal L\{\sin at\}=\frac1{s-ia}=\frac{s+ia}{(s-ia)(s+ia)}=\frac{s+ia}{s^2+a^2}.$$
+                    <p>Como $s$ y $a$ son reales, al comparar la parte real y la imaginaria queda</p>
+                    $$\mathcal L\{\cos at\}=\frac{s}{s^2+a^2},\qquad \mathcal L\{\sin at\}=\frac{a}{s^2+a^2}.$$
+                    <p>Para las funciones hiperbólicas escribimos $\cosh at=\tfrac12(e^{at}+e^{-at})$ y $\sinh at=\tfrac12(e^{at}-e^{-at})$. Por linealidad,</p>
+                    \begin{align*}
+                    \mathcal L\{\cosh at\}&=\frac12\left(\frac1{s-a}+\frac1{s+a}\right)=\frac{s}{s^2-a^2},\\
+                    \mathcal L\{\sinh at\}&=\frac12\left(\frac1{s-a}-\frac1{s+a}\right)=\frac{a}{s^2-a^2},
+                    \end{align*}
+                    <p>válidas para $s\gt|a|$. Observa el parecido entre las parejas: el signo de $a^2$ en el denominador distingue las funciones circulares de las hiperbólicas.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 3. Linealidad, tabla e identidades</div>
+                <div class="exercise-statement">Calcula la transformada de $f_1=2t+3\sin4t$, $\;f_2=\sin^2 2t$, $\;f_3=(t+1)^3$ y $\;f_4=4e^{-3t}-2\cos2t$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>En el primer caso basta aplicar la linealidad y la tabla:</p>
+                    $$\mathcal L\{f_1\}=2\cdot\frac1{s^2}+3\cdot\frac4{s^2+16}=\frac2{s^2}+\frac{12}{s^2+16}.$$
+                    <p>La función $\sin^22t$ no está en la tabla, pero la identidad $\sin^2\theta=\tfrac12(1-\cos2\theta)$ la convierte en $\tfrac12-\tfrac12\cos4t$. Entonces</p>
+                    $$\mathcal L\{f_2\}=\frac1{2s}-\frac{s}{2(s^2+16)}=\frac{(s^2+16)-s^2}{2s(s^2+16)}=\frac{8}{s(s^2+16)}.$$
+                    <p>Para $(t+1)^3$ desarrollamos el binomio, $t^3+3t^2+3t+1$, y transformamos cada potencia con $n!/s^{n+1}$:</p>
+                    $$\mathcal L\{f_3\}=\frac6{s^4}+\frac{6}{s^3}+\frac3{s^2}+\frac1s.$$
+                    <p>Finalmente, observando el signo del exponente, $\mathcal L\{e^{-3t}\}=\dfrac1{s+3}$, y entonces</p>
+                    $$\mathcal L\{f_4\}=\frac4{s+3}-\frac{2s}{s^2+4}.$$
+                    <p>La idea general es que, antes de buscar un teorema, conviene reescribir la función con álgebra o trigonometría hasta dejarla como combinación lineal de funciones de la tabla.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 4. Función definida por tramos</div>
+                <div class="exercise-statement">Usa la definición para hallar la transformada de
+                    $$f(t)=\begin{cases}2,&0\lt t\lt1,\\5,&1\le t\lt3,\\4e^{-t},&t\ge3.\end{cases}$$
+                </div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La función es continua por tramos y de orden exponencial. Dividimos la integral en los tres intervalos y calculamos cada una:</p>
+                    \begin{align*}
+                    \int_0^12e^{-st}dt&=\frac2s\big(1-e^{-s}\big),\\
+                    \int_1^35e^{-st}dt&=\frac5s\big(e^{-s}-e^{-3s}\big),\\
+                    \int_3^\infty4e^{-(s+1)t}dt&=\frac{4}{s+1}\,e^{-3(s+1)}.
+                    \end{align*}
+                    <p>Sumando los tres resultados y agrupando los términos con el mismo exponente,</p>
+                    $$F(s)=\frac2s+\frac3s\,e^{-s}-\frac5s\,e^{-3s}+\frac{4e^{-3}}{s+1}\,e^{-3s}.$$
+                    <p>La aparición de factores $e^{-as}$ es la «firma» de las funciones que cambian de forma en $t=a$. En la sesión 19 veremos que se pueden obtener sin integrar, con las funciones escalón.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 5. Transformadas inversas</div>
+                <div class="exercise-statement">Encuentra la transformada inversa de
+                    $$F_1=\frac{12}{s^3}+\frac{3s+2}{s^2+16},\qquad F_2=\frac{10}{(s+2)(s-3)},\qquad F_3=\frac{s+4}{s^2(s+2)}.$$
+                </div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La primera función solo necesita ajuste de constantes. Como $\mathcal L\{t^2\}=\dfrac2{s^3}$, escribimos $\dfrac{12}{s^3}=6\cdot\dfrac2{s^3}$; y separamos el numerador, $\dfrac{3s+2}{s^2+16}=3\,\dfrac{s}{s^2+16}+\dfrac12\cdot\dfrac4{s^2+16}$. Entonces</p>
+                    $$f_1(t)=6t^2+3\cos4t+\tfrac12\sin4t.$$
+                    <p>En $F_2$ proponemos $\dfrac{10}{(s+2)(s-3)}=\dfrac{A}{s-3}+\dfrac{B}{s+2}$. Con la regla de cubrir, $A=\dfrac{10}{3+2}=2$ y $B=\dfrac{10}{-2-3}=-2$, por lo que</p>
+                    $$f_2(t)=2e^{3t}-2e^{-2t}.$$
+                    <p>La tercera tiene un factor repetido, $s^2$, de modo que la descomposición necesita un término para cada potencia: $\dfrac{s+4}{s^2(s+2)}=\dfrac{A}{s}+\dfrac{B}{s^2}+\dfrac{C}{s+2}$. Cubriendo $s^2$ y evaluando en $s=0$ se obtiene $B=\dfrac42=2$, y cubriendo $s+2$ y evaluando en $s=-2$, $C=\dfrac{2}{4}=\dfrac12$. El coeficiente restante sale de igualar los términos de $s^2$ en el numerador, $A+C=0$, es decir $A=-\tfrac12$. Entonces</p>
+                    $$f_3(t)=-\tfrac12+2t+\tfrac12e^{-2t}.$$
+                    <p>Se verifica con $t\to0$: $\mathcal L^{-1}$ debe dar $f_3(0)=-\tfrac12+\tfrac12=0$, que concuerda con $F_3(s)\sim1/s^2$ cuando $s\to\infty$ (una función que no tiene término constante en $s^{-1}$ empieza en $0$).</p>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 3 ================= -->
+        <section id="python">
+            <h2>3. Simulación en Python</h2>
+            <p>El script verifica numéricamente varias entradas de la tabla integrando $\int_0^\infty f(t)e^{-st}dt$ con <code>scipy.integrate.quad</code>, y muestra gráficamente por qué importan el orden exponencial y el valor de $s$: el integrando de $e^{2t}$ solo decae si $s\gt2$, y el de $e^{t^2}$ termina por divergir para cualquier $s$. A la derecha se grafica la función por tramos del ejercicio 4.</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import quad
+
+# 1) Verificación numérica de la tabla: F(s) = integral de f(t) e^{-st} dt
+#    (el integrando f(t) e^{-st} se escribe ya combinado, para evitar desbordes)
+tabla = [
+    ("1",       lambda t, s: np.exp(-s*t),                                lambda s: 1/s,                      1.5),
+    ("t^3",     lambda t, s: t**3*np.exp(-s*t),                           lambda s: 6/s**4,                   1.5),
+    ("e^{2t}",  lambda t, s: np.exp((2 - s)*t),                           lambda s: 1/(s - 2),                3.0),
+    ("cos 3t",  lambda t, s: np.cos(3*t)*np.exp(-s*t),                    lambda s: s/(s**2 + 9),             2.0),
+    ("sin 3t",  lambda t, s: np.sin(3*t)*np.exp(-s*t),                    lambda s: 3/(s**2 + 9),             2.0),
+    ("cosh 2t", lambda t, s: 0.5*(np.exp((2 - s)*t) + np.exp((-2 - s)*t)), lambda s: s/(s**2 - 4),           3.0),
+    ("sqrt(t)", lambda t, s: np.sqrt(t)*np.exp(-s*t),                     lambda s: np.sqrt(np.pi)/(2*s**1.5), 1.5),
+]
+for nombre, integrando, F, s in tabla:
+    numerica, _ = quad(integrando, 0, np.inf, args=(s,), limit=200)
+    print(f"L{{{nombre}}} en s = {s}: numérica = {numerica:.6f}, tabla = {F(s):.6f}")
+
+fig, ax = plt.subplots(1, 3, figsize=(16, 4.6))
+
+# 2) Convergencia del integrando para f = e^{2t}: solo converge si s > 2
+t = np.linspace(0, 6, 400)
+for s, estilo in ((1.0, "r--"), (2.0, "k-."), (3.0, "b-")):
+    ax[0].plot(t, np.exp(2*t - s*t), estilo, label=f"s = {s}")
+ax[0].set_ylim(0, 8)
+ax[0].set_title("Integrando de L{e^{2t}}: converge si s > 2")
+ax[0].set_xlabel("t"); ax[0].legend()
+
+# 3) e^{t^2} no es de orden exponencial: diverge para cualquier s
+t = np.linspace(0, 14, 600)
+for s in (1.0, 5.0, 10.0):
+    ax[1].semilogy(t, np.exp(t**2 - s*t), label=f"s = {s}")
+ax[1].set_title("Integrando de L{e^{t²}}: diverge siempre")
+ax[1].set_xlabel("t"); ax[1].legend()
+
+# 4) Función por tramos del ejercicio 4
+t = np.linspace(0, 6, 1200)
+f = np.where(t < 1, 2.0, np.where(t < 3, 5.0, 4*np.exp(-t)))
+ax[2].plot(t, f, lw=2)
+ax[2].set_title("Ej. 4: función por tramos"); ax[2].set_xlabel("t"); ax[2].set_ylabel("f(t)")
+
+for a in ax: a.grid(alpha=0.3, which="both")
+plt.tight_layout()
+plt.show()</code></pre>
+            <figure>
+                <img class="figure" src="img/s17fig1.png" alt="Integrandos de la transformada de e^{2t} para tres valores de s, divergencia del integrando de e^{t^2} y gráfica de la función por tramos del ejercicio 4">
+                <figcaption>Resultado del script.</figcaption>
+            </figure>
+            <p>La segunda herramienta es simbólica. Con SymPy se pueden verificar transformadas directas e inversas, incluidas las de este ejercicio (úsala para comprobar tus cálculos, no para sustituirlos):</p>
+<pre><code>import sympy as sp
+
+t, s = sp.symbols("t s", positive=True)
+
+# Transformadas directas
+for f in (2*t + 3*sp.sin(4*t), sp.sin(2*t)**2, (t + 1)**3, sp.sqrt(t)):
+    print(f, "->", sp.simplify(sp.laplace_transform(f, t, s, noconds=True)))
+
+# Transformadas inversas
+for F in (12/s**3 + (3*s + 2)/(s**2 + 16),
+          10/((s + 2)*(s - 3)),
+          (s + 4)/(s**2*(s + 2))):
+    print(F, "->", sp.simplify(sp.inverse_laplace_transform(F, s, t)))</code></pre>
+        </section>
+
+        <!-- ================= SECCIÓN 4 ================= -->
+        <section id="ia">
+            <h2>4. Práctica de apoyo con Inteligencia Artificial</h2>
+            <p>Copia el siguiente prompt en tu tutor de IA:</p>
+<pre><code>Actúa como un profesor universitario de Ecuaciones Diferenciales.
+Voy a practicar las transformadas de Laplace y sus inversas con la tabla básica
+(1, t^n, e^(at), sin, cos, sinh, cosh). Dame, una por una, cinco funciones de
+t para transformar (incluye una que necesite una identidad trigonométrica y una
+definida por tramos) y cinco funciones de s para antitransformar (incluye una
+con fracciones parciales simples y una con un factor repetido).
+No me des la respuesta de inmediato: espera mi resultado, corrígeme explicando
+el error (por ejemplo, un signo en e^(-at) o un factorial que olvidé) y luego
+sigue con la siguiente.
+Al final pregúntame por qué e^(t^2) no tiene transformada de Laplace y por
+qué L{f g} no es igual a L{f} L{g}.</code></pre>
+            <p><strong>Tarea de análisis.</strong> Verifica con <code>sympy</code> (segundo script de la sección 3) al menos tres de los resultados que te dé la IA.</p>
+        </section>
+
+        <!-- ================= SECCIÓN 5 ================= -->
+        <section id="quiz" class="quiz-container">
+            <h2>5. Autoevaluación interactiva</h2>
+            <p>Cada examen toma 5 preguntas al azar de un banco de 10, con las opciones en orden aleatorio.</p>
+            <div id="quiz-score" class="quiz-score" role="status"></div>
+            <div id="quiz-questions"></div>
+            <div class="btn-group">
+                <button type="button" id="btn-evaluate" class="btn-action btn-evaluate">Evaluar respuestas</button>
+                <button type="button" id="btn-reload" class="btn-action btn-reload">Generar nuevo examen</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="../assets/js/sessions-data.js"></script>
+    <script src="../assets/js/session-ui.js"></script>
+    <script src="../assets/js/quiz-data/sesion17.js"></script>
+    <script src="../assets/js/quiz-engine.js"></script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 12: Sistemas de dos ED y el método de sustitución sistemática</title>
+
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/quiz.css">
+
+    <script src="../assets/js/mathjax-config.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body data-session="12">
+    <div class="container">
+
+        <header class="session-header">
+            <p class="session-meta">Unidad 3 · Sistemas de ecuaciones diferenciales · Sesión 12</p>
+            <h1>Sistemas de dos ecuaciones diferenciales y el método de sustitución sistemática</h1>
+        </header>
+
+        <!-- ================= SECCIÓN 1 ================= -->
+        <section id="teoria">
+            <h2>1. Marco teórico y fundamentos matemáticos</h2>
+
+            <p>Rara vez una cantidad evoluciona sola. La rapidez con que cambia la sal en un tanque depende de la sal en el tanque vecino; la de una población depende de la de su depredador; la de una masa, de la posición de la masa contigua. Cuando la tasa de cambio de cada variable depende del estado de las demás, el modelo es un <strong>sistema de ecuaciones diferenciales</strong>.</p>
+
+            <div class="box box-theory">
+                <h3>Sistemas de primer orden y problema de valor inicial</h3>
+                <p>Un sistema de dos ecuaciones de primer orden con incógnitas $x(t)$ e $y(t)$ tiene la forma normal</p>
+                $$x'=f(t,x,y),\qquad y'=g(t,x,y).$$
+                <p>Es <strong>lineal</strong> si $f$ y $g$ son lineales en $x$ e $y$:</p>
+                \begin{align*}
+                x'&=a_{11}(t)\,x+a_{12}(t)\,y+g_1(t),\\
+                y'&=a_{21}(t)\,x+a_{22}(t)\,y+g_2(t).
+                \end{align*}
+                <p>Una <em>solución</em> es un par de funciones $(x(t),y(t))$ que satisface ambas ecuaciones en un intervalo. Un <strong>PVI</strong> añade las condiciones $x(t_0)=x_0$ e $y(t_0)=y_0$. Si los coeficientes $a_{ij}$ y las funciones $g_i$ son continuos en un intervalo $I$ que contiene a $t_0$, el PVI tiene una única solución en todo $I$. La solución general de un sistema $2\times2$ contiene <em>dos</em> constantes arbitrarias.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Relación con las ecuaciones de orden superior</h3>
+                <p>Toda ecuación de segundo orden $y''=F(t,y,y')$ equivale a un sistema de primer orden: con $x_1=y$ y $x_2=y'$ se obtiene $x_1'=x_2$, $x_2'=F(t,x_1,x_2)$. Por ejemplo, $y''+3y'+2y=0$ se convierte en $x_1'=x_2$, $x_2'=-2x_1-3x_2$. Esta conversión es la base de los métodos numéricos de las sesiones 14 y 15. El camino inverso, de un sistema a una ecuación de orden superior, es el método de esta sesión.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Sustitución sistemática (eliminación)</h3>
+                <p>Consideremos el sistema homogéneo de coeficientes constantes</p>
+                $$x'=a\,x+b\,y,\qquad y'=c\,x+d\,y.$$
+                <p>Derivamos la primera ecuación, $x''=a\,x'+b\,y'$, y sustituimos $y'=cx+dy$ para obtener $x''=a\,x'+bc\,x+d\,(b\,y)$. Pero la primera ecuación permite despejar $b\,y=x'-a\,x$, y al sustituir resulta una ecuación de segundo orden <em>solo en $x$</em>:</p>
+                $$x''-(a+d)\,x'+(ad-bc)\,x=0.$$
+                <p>Su ecuación característica es $\lambda^2-T\lambda+\Delta=0$, donde $T=a+d$ es la traza y $\Delta=ad-bc$ el determinante de la matriz de coeficientes. Se resuelve con los métodos de la sesión 8 y se recupera $y$ de $y=\dfrac{x'-a\,x}{b}$ (si $b\neq0$). Esta fórmula es la que asegura que $x$ e $y$ comparten las <em>mismas</em> dos constantes.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Notación de operadores</h3>
+                <p>Con $D=\dfrac{d}{dt}$ el sistema se escribe $(D-a)x-b\,y=0$, $\;-c\,x+(D-d)y=0$ y se manipula como un sistema algebraico: se multiplica por operadores, se suma y se «elimina» una incógnita. El determinante del operador, $(D-a)(D-d)-bc=D^2-TD+\Delta$, es exactamente el operador de la ecuación de segundo orden obtenida arriba. Si en un sistema con forzamientos aparecen derivadas de $g_1$ o $g_2$, deben calcularse con cuidado, y el número de constantes arbitrarias es el grado del determinante.</p>
+            </div>
+
+            <div class="box box-danger">
+                <h3>Errores comunes</h3>
+                <ul>
+                    <li><strong>Constantes espurias.</strong> Después de hallar $x$, <em>no</em> se resuelve la segunda ecuación de forma independiente: aparecerían cuatro constantes en lugar de dos. La función $y$ se obtiene <em>algebraicamente</em> de $x$ y $x'$.</li>
+                    <li>Condiciones iniciales mal planteadas: en un sistema de primer orden se prescribe $x(t_0)$ e $y(t_0)$. Imponer $y'(t_0)$ además de $y(t_0)$ puede ser redundante o contradictorio, porque $y'(t_0)$ ya queda determinada por la ecuación.</li>
+                    <li>Dividir entre $b$ sin analizar el caso $b=0$. Entonces la primera ecuación solo contiene a $x$ y se resuelve primero; luego se sustituye en la segunda (sistema triangular).</li>
+                    <li>Pensar que el método sirve para sistemas no lineales: la eliminación produce ecuaciones no lineales difíciles. En esos casos se usa el plano fase o métodos numéricos.</li>
+                </ul>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 2 ================= -->
+        <section id="ejercicios">
+            <h2>2. Ejercicios resueltos</h2>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 1. Sistema acoplado solo en las derivadas</div>
+                <div class="exercise-statement">Resuelve
+                    \begin{align*}
+                    x'+y'&=4t,\\
+                    x'-y'&=4e^{2t},
+                    \end{align*}
+                    con $x(0)=2$, $y(0)=3$.
+                </div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Aquí las incógnitas no aparecen sin derivar, de modo que podemos tratar a $x'$ e $y'$ como incógnitas algebraicas. Al sumar las dos ecuaciones se obtiene $2x'=4t+4e^{2t}$, es decir $x'=2t+2e^{2t}$, y al restarlas, $2y'=4t-4e^{2t}$, es decir $y'=2t-2e^{2t}$. Integrando cada una,</p>
+                    \begin{align*}
+                    x(t)&=t^2+e^{2t}+C_1,\\
+                    y(t)&=t^2-e^{2t}+C_2.
+                    \end{align*}
+                    <p>En este caso las dos constantes son independientes porque el sistema es realmente un par de ecuaciones separadas. Las condiciones iniciales dan $1+C_1=2$ y $-1+C_2=3$, por lo que $C_1=1$, $C_2=4$ y</p>
+                    $$x(t)=t^2+e^{2t}+1,\qquad y(t)=t^2-e^{2t}+4.$$
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 2. Sistema homogéneo con raíces reales distintas</div>
+                <div class="exercise-statement">Resuelve $x'=x+2y$, $\;y'=2x+y$, con $x(0)=1$, $y(0)=3$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Aquí $a=d=1$ y $b=c=2$, de modo que $T=2$ y $\Delta=1-4=-3$. La ecuación para $x$ es</p>
+                    $$x''-2x'-3x=0,\qquad \lambda^2-2\lambda-3=(\lambda-3)(\lambda+1)=0,$$
+                    <p>y por tanto $x=C_1e^{3t}+C_2e^{-t}$. De la primera ecuación del sistema, $y=\dfrac{x'-x}{2}$, con $x'=3C_1e^{3t}-C_2e^{-t}$:</p>
+                    $$y=\frac12\Big[(3C_1-C_1)e^{3t}+(-C_2-C_2)e^{-t}\Big]=C_1e^{3t}-C_2e^{-t}.$$
+                    <p>Las condiciones iniciales dan $C_1+C_2=1$ y $C_1-C_2=3$, de donde $C_1=2$ y $C_2=-1$. La solución del PVI es</p>
+                    $$x(t)=2e^{3t}-e^{-t},\qquad y(t)=2e^{3t}+e^{-t}.$$
+                    <p>Se comprueba derivando: $x'=6e^{3t}+e^{-t}=x+2y$. El sistema tiene un modo que crece ($e^{3t}$, con $x=y$) y uno que decae ($e^{-t}$, con $x=-y$): es un punto silla.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 3. Raíces complejas</div>
+                <div class="exercise-statement">Resuelve $x'=3x-2y$, $\;y'=4x-y$, con $x(0)=1$, $y(0)=0$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Ahora $a=3$, $b=-2$, $c=4$, $d=-1$, con $T=2$ y $\Delta=-3+8=5$. La ecuación para $x$ es</p>
+                    $$x''-2x'+5x=0,\qquad \lambda=1\pm2i,$$
+                    <p>y la solución real es $x=e^{t}\big(C_1\cos2t+C_2\sin2t\big)$. Para $y$ usamos $y=\dfrac{x'-3x}{-2}=\dfrac{3x-x'}{2}$, con $x'=e^t\big[(C_1+2C_2)\cos2t+(C_2-2C_1)\sin2t\big]$:</p>
+                    $$y=\frac{e^t}{2}\Big[(2C_1-2C_2)\cos2t+(2C_2+2C_1)\sin2t\Big]=e^{t}\Big[(C_1-C_2)\cos2t+(C_1+C_2)\sin2t\Big].$$
+                    <p>La condición $x(0)=1$ da $C_1=1$, y $y(0)=C_1-C_2=0$ da $C_2=1$. La solución es</p>
+                    $$x(t)=e^t(\cos2t+\sin2t),\qquad y(t)=2e^t\sin2t.$$
+                    <p>Como la parte real de las raíces es positiva, las trayectorias son espirales que se alejan del origen (foco inestable).</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 4. Aplicación: dos tanques acoplados con alimentación externa</div>
+                <div class="exercise-statement">
+                    El tanque $A$ contiene $100$ L y el tanque $B$ contiene $50$ L, ambos inicialmente de agua pura. Entra al tanque $A$ una solución de $0.1$ kg/L a $200$ L/h. La mezcla pasa de $A$ a $B$ a $100$ L/h, de $B$ a $A$ a $100$ L/h, y sale de $A$ a $200$ L/h. Sean $x(t)$ e $y(t)$ los kg de sal en $A$ y $B$. Determina $x(t)$ e $y(t)$ y los valores límite.
+                </div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Los volúmenes se mantienen constantes. La sal en $A$ entra con la alimentación ($200\times0.1=20$ kg/h) y con la mezcla de $B$ ($100\,y/50=2y$), y sale hacia $B$ ($100\,x/100=x$) y al exterior ($200\,x/100=2x$). La sal en $B$ entra desde $A$ ($x$) y sale hacia $A$ ($2y$). El sistema es</p>
+                    \begin{align*}
+                    x'&=-3x+2y+20,\\
+                    y'&=x-2y.
+                    \end{align*}
+                    <p>Despejamos $x$ de la segunda ecuación, $x=y'+2y$, y derivamos: $x'=y''+2y'$. Al sustituir ambas en la primera ecuación,</p>
+                    $$y''+2y'=-3(y'+2y)+2y+20\quad\Longrightarrow\quad y''+5y'+4y=20.$$
+                    <p>La homogénea tiene raíces $-1$ y $-4$, y como el forzamiento es constante proponemos $y_p=5$. Entonces $y=5+C_1e^{-t}+C_2e^{-4t}$. La relación $x=y'+2y$ da</p>
+                    $$x=10+C_1e^{-t}-2C_2e^{-4t}.$$
+                    <p>Las condiciones $x(0)=y(0)=0$ conducen a $C_1+C_2=-5$ y $C_1-2C_2=-10$, de donde $C_2=\tfrac53$ y $C_1=-\tfrac{20}3$. La solución es</p>
+                    \begin{align*}
+                    x(t)&=10-\tfrac{20}{3}e^{-t}-\tfrac{10}{3}e^{-4t},\\
+                    y(t)&=5-\tfrac{20}{3}e^{-t}+\tfrac{5}{3}e^{-4t}.
+                    \end{align*}
+                    <p>Cuando $t\to\infty$, $x\to10$ kg y $y\to5$ kg. Las concentraciones límite son $10/100=0.1$ kg/L y $5/50=0.1$ kg/L, iguales a la de la alimentación, como era de esperar.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 5. Raíz característica doble</div>
+                <div class="exercise-statement">Resuelve $x'=2x+y$, $\;y'=-x+4y$, con $x(0)=1$, $y(0)=0$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Ahora $T=6$ y $\Delta=8+1=9$, por lo que la ecuación para $x$ es $x''-6x'+9x=0$, con la raíz doble $\lambda=3$ y</p>
+                    $$x=(C_1+C_2t)\,e^{3t}.$$
+                    <p>De la primera ecuación, $y=x'-2x$. Como $x'=(3C_1+C_2+3C_2t)\,e^{3t}$,</p>
+                    $$y=\big(C_1+C_2+C_2t\big)\,e^{3t}.$$
+                    <p>Las condiciones iniciales dan $C_1=1$ y $C_1+C_2=0$, es decir $C_2=-1$. La solución es</p>
+                    $$x(t)=(1-t)\,e^{3t},\qquad y(t)=-t\,e^{3t}.$$
+                    <p>Se verifica en la segunda ecuación: $y'=-(1+3t)e^{3t}$ y $-x+4y=-(1-t)e^{3t}-4te^{3t}=-(1+3t)e^{3t}$. Con raíz doble y un solo vector propio (sesión 13), el sistema es un nodo degenerado: aparece un término $t\,e^{3t}$ en ambas componentes.</p>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 3 ================= -->
+        <section id="python">
+            <h2>3. Simulación en Python</h2>
+            <p>El script grafica cuatro de las soluciones y las verifica contra una integración numérica del sistema. En el ejercicio 3 dibuja la trayectoria en el plano fase $(x,y)$, y en el ejercicio 4 muestra la convergencia a los valores límite.</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+
+fig, ax = plt.subplots(2, 2, figsize=(12, 8))
+ax = ax.ravel()
+
+def resolver(F, y0, T, n=800):
+    t = np.linspace(0, T, n)
+    s = solve_ivp(F, (0, T), y0, t_eval=t, rtol=1e-10, atol=1e-12)
+    return t, s.y
+
+# Ej. 2: x' = x + 2y, y' = 2x + y  (silla)
+t, num = resolver(lambda t, u: [u[0] + 2*u[1], 2*u[0] + u[1]], [1, 3], 1.5)
+x, y = 2*np.exp(3*t) - np.exp(-t), 2*np.exp(3*t) + np.exp(-t)
+print("Ej. 2, error máx.:", np.max(np.abs(x - num[0])))
+ax[0].plot(t, x, label="x(t)"); ax[0].plot(t, y, label="y(t)")
+ax[0].set_title("Ej. 2: punto silla"); ax[0].set_xlabel("t"); ax[0].legend()
+
+# Ej. 3: x' = 3x - 2y, y' = 4x - y  (espiral inestable), plano fase
+t, num = resolver(lambda t, u: [3*u[0] - 2*u[1], 4*u[0] - u[1]], [1, 0], 3)
+x = np.exp(t)*(np.cos(2*t) + np.sin(2*t)); y = 2*np.exp(t)*np.sin(2*t)
+print("Ej. 3, error máx.:", np.max(np.abs(x - num[0])))
+ax[1].plot(x, y); ax[1].plot(1, 0, "ro")
+ax[1].set_title("Ej. 3: espiral en el plano fase"); ax[1].set_xlabel("x"); ax[1].set_ylabel("y")
+
+# Ej. 4: dos tanques
+t, num = resolver(lambda t, u: [-3*u[0] + 2*u[1] + 20, u[0] - 2*u[1]], [0, 0], 4)
+x = 10 - 20/3*np.exp(-t) - 10/3*np.exp(-4*t)
+y = 5 - 20/3*np.exp(-t) + 5/3*np.exp(-4*t)
+print("Ej. 4, error máx.:", np.max(np.abs(y - num[1])))
+ax[2].plot(t, x, label="x(t): tanque A"); ax[2].plot(t, y, label="y(t): tanque B")
+ax[2].axhline(10, ls=":", color="gray"); ax[2].axhline(5, ls=":", color="gray")
+ax[2].set_title("Ej. 4: sal en los tanques"); ax[2].set_xlabel("t (h)"); ax[2].set_ylabel("kg"); ax[2].legend()
+
+# Ej. 5: raíz doble
+t, num = resolver(lambda t, u: [2*u[0] + u[1], -u[0] + 4*u[1]], [1, 0], 2)
+x, y = (1 - t)*np.exp(3*t), -t*np.exp(3*t)
+print("Ej. 5, error máx.:", np.max(np.abs(y - num[1])))
+ax[3].plot(t, x, label="x(t)"); ax[3].plot(t, y, label="y(t)")
+ax[3].set_title("Ej. 5: raíz doble"); ax[3].set_xlabel("t"); ax[3].legend()
+
+for a in ax: a.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()</code></pre>
+            <figure>
+                <img class="figure" src="img/s12fig1.png" alt="Cuatro paneles: soluciones del punto silla, espiral en el plano fase, convergencia de la sal en dos tanques y solución con raíz doble">
+                <figcaption>Resultado del script.</figcaption>
+            </figure>
+        </section>
+
+        <!-- ================= SECCIÓN 4 ================= -->
+        <section id="ia">
+            <h2>4. Práctica de apoyo con Inteligencia Artificial</h2>
+            <p>Copia el siguiente prompt en tu tutor de IA:</p>
+<pre><code>Actúa como un profesor universitario de Ecuaciones Diferenciales.
+Considera el sistema x' = a x + b y, y' = c x + d y con constantes.
+Muéstrame, derivando y sustituyendo, que x cumple
+x'' - (a+d) x' + (ad - bc) x = 0, y dime por qué eso garantiza que
+x e y comparten las mismas dos constantes.
+Después dame tres sistemas 2x2, uno por uno (raíces reales distintas,
+complejas y doble). Para cada uno pídeme que (1) obtenga la ecuación de
+segundo orden para x, (2) recupere y algebraicamente y (3) aplique
+x(0) y y(0). Si integro la segunda ecuación por separado, explícame
+cuántas constantes aparecen y por qué es un error.</code></pre>
+            <p><strong>Tarea de análisis.</strong> Reemplaza cada solución en las dos ecuaciones originales. Una solución que cumple solo una de ellas delata una constante espuria.</p>
+        </section>
+
+        <!-- ================= SECCIÓN 5 ================= -->
+        <section id="quiz" class="quiz-container">
+            <h2>5. Autoevaluación interactiva</h2>
+            <p>Cada examen toma 5 preguntas al azar de un banco de 10, con las opciones en orden aleatorio.</p>
+            <div id="quiz-score" class="quiz-score" role="status"></div>
+            <div id="quiz-questions"></div>
+            <div class="btn-group">
+                <button type="button" id="btn-evaluate" class="btn-action btn-evaluate">Evaluar respuestas</button>
+                <button type="button" id="btn-reload" class="btn-action btn-reload">Generar nuevo examen</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="../assets/js/sessions-data.js"></script>
+    <script src="../assets/js/session-ui.js"></script>
+    <script src="../assets/js/quiz-data/sesion12.js"></script>
+    <script src="../assets/js/quiz-engine.js"></script>
+</body>
+</html>

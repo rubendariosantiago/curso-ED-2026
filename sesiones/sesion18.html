@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 18: Propiedades operacionales y solución de ecuaciones diferenciales con Laplace</title>
+
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/quiz.css">
+
+    <script src="../assets/js/mathjax-config.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body data-session="18">
+    <div class="container">
+
+        <header class="session-header">
+            <p class="session-meta">Unidad 4 · Transformada de Laplace · Sesión 18</p>
+            <h1>Propiedades operacionales y solución de ecuaciones diferenciales</h1>
+        </header>
+
+        <!-- ================= SECCIÓN 1 ================= -->
+        <section id="teoria">
+            <h2>1. Marco teórico y fundamentos matemáticos</h2>
+
+            <p>En la sesión 17 aprendimos a transformar y antitransformar usando la definición y la tabla. Ese repertorio es limitado: hay pocas funciones en la tabla. Las <strong>propiedades operacionales</strong> explican cómo se comporta la transformada ante las operaciones del cálculo (derivar, integrar, multiplicar por $e^{at}$ o por $t$), y con ellas se obtienen muchas más transformadas sin integrar. Más importante aún, la propiedad de la derivada es la que permite resolver ecuaciones diferenciales.</p>
+
+            <div class="box box-theory">
+                <h3>Transformada de la derivada</h3>
+                <p>Sea $y(t)$ continua y de orden exponencial, con $y'(t)$ continua por tramos, y sea $Y(s)=\mathcal L\{y(t)\}$. Al integrar por partes con $u=e^{-st}$ y $dv=y'(t)\,dt$,</p>
+                $$\mathcal L\{y'\}=\Big[y(t)e^{-st}\Big]_0^\infty+s\int_0^\infty y(t)e^{-st}dt=sY(s)-y(0),$$
+                <p>donde el término en el infinito se anula para $s$ suficientemente grande. Aplicando la fórmula dos veces, y en general $n$ veces,</p>
+                \begin{align*}
+                \mathcal L\{y''\}&=s^2Y(s)-s\,y(0)-y'(0),\\
+                \mathcal L\{y^{(n)}\}&=s^nY(s)-s^{n-1}y(0)-s^{n-2}y'(0)-\cdots-y^{(n-1)}(0).
+                \end{align*}
+                <p>La derivación en $t$ se convierte en multiplicación por $s$, y los valores iniciales aparecen de manera <em>automática</em>: no hay que ajustar constantes al final.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Primer teorema de traslación</h3>
+                <p>Si $F(s)=\mathcal L\{f(t)\}$, entonces, para cualquier constante $a$,</p>
+                $$\mathcal L\{e^{at}f(t)\}=F(s-a),\qquad \mathcal L^{-1}\{F(s-a)\}=e^{at}f(t).$$
+                <p>La demostración es inmediata: $\int_0^\infty e^{at}f(t)e^{-st}dt=\int_0^\infty f(t)e^{-(s-a)t}dt=F(s-a)$. Multiplicar por $e^{at}$ en el tiempo equivale a trasladar la gráfica de $F$ en el eje $s$. Resultan tres transformadas muy útiles:</p>
+                <div class="table-wrap">
+                <table>
+                    <thead><tr><th>$f(t)$</th><th>$\mathcal L\{f(t)\}$</th></tr></thead>
+                    <tbody>
+                        <tr><td>$t^ne^{at}$</td><td>$\dfrac{n!}{(s-a)^{n+1}}$</td></tr>
+                        <tr><td>$e^{at}\cos bt$</td><td>$\dfrac{s-a}{(s-a)^2+b^2}$</td></tr>
+                        <tr><td>$e^{at}\sin bt$</td><td>$\dfrac{b}{(s-a)^2+b^2}$</td></tr>
+                    </tbody>
+                </table>
+                </div>
+                <p>Para antitransformar una fracción con un denominador cuadrático irreducible hay que <em>completar el cuadrado</em>: $s^2+2s+5=(s+1)^2+4$. Así aparece $s-a$ con $a=-1$, y la inversa lleva el factor $e^{-t}$. Cuando la fracción tiene un factor $(s-a)^m$ repetido, sus términos $\dfrac{1}{(s-a)^{k}}$ se invierten a $\dfrac{t^{k-1}}{(k-1)!}e^{at}$.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Estrategia para resolver ecuaciones diferenciales con Laplace</h3>
+                <p>Para un PVI lineal con coeficientes constantes, el método consta de tres etapas:</p>
+                <ul>
+                    <li><strong>Transformar</strong> la ecuación término a término, con linealidad y la fórmula de la derivada. Cada derivada deja su condición inicial; la ED se convierte en una ecuación <em>algebraica</em> para $Y(s)$.</li>
+                    <li><strong>Despejar</strong> $Y(s)$ con álgebra elemental.</li>
+                    <li><strong>Antitransformar</strong> $Y(s)$: reescribirla con fracciones parciales, completando el cuadrado, y usando la tabla y el primer teorema de traslación.</li>
+                </ul>
+                <p>Para $a\,y''+b\,y'+c\,y=f(t)$ con $y(0)=y_0$ y $y'(0)=y_1$, la ecuación transformada es $(as^2+bs+c)\,Y=F(s)+(as+b)\,y_0+a\,y_1$, y por tanto</p>
+                $$Y(s)=\underbrace{\frac{(as+b)\,y_0+a\,y_1}{as^2+bs+c}}_{\text{respuesta a las condiciones iniciales}}+\underbrace{\frac{F(s)}{as^2+bs+c}}_{\text{respuesta al forzamiento}}.$$
+                <p>El denominador $P(s)=as^2+bs+c$ es el polinomio característico de la ecuación homogénea: sus raíces son los polos de $Y(s)$ y controlan el comportamiento de la solución ($e^{rt}$ por cada polo real $r$, oscilaciones $e^{\alpha t}\cos\beta t$ por cada par complejo $\alpha\pm i\beta$). Si todos tienen parte real negativa, el transitorio se extingue. Los polos de $F(s)$ producen la respuesta forzada.</p>
+                <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Método</th><th>Ventajas</th><th>Inconvenientes</th></tr></thead>
+                    <tbody>
+                        <tr><td>Coeficientes indeterminados / variación de parámetros</td><td>Solución en $t$ sin cambiar de variable; el primero es rápido con forzamientos simples.</td><td>Hay que ajustar las constantes al final; sin solución para forzamientos discontinuos.</td></tr>
+                        <tr><td>Transformada de Laplace</td><td>Incorpora las condiciones iniciales; el mismo procedimiento para cualquier forzamiento, incluidos los discontinuos, impulsivos y periódicos (sesiones 19 a 21); también resuelve sistemas.</td><td>Requiere fracciones parciales y manejar bien la tabla.</td></tr>
+                    </tbody>
+                </table>
+                </div>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Ejemplo guía de la estrategia</h3>
+                <p>Resolvamos $y'+2y=e^{-2t}$, $y(0)=2$. Al transformar, con $\mathcal L\{e^{-2t}\}=\dfrac1{s+2}$, tenemos $sY-2+2Y=\dfrac1{s+2}$, y al despejar,</p>
+                $$Y=\frac{2}{s+2}+\frac{1}{(s+2)^2}.$$
+                <p>El primer término es $2e^{-2t}$. El segundo es $\dfrac1{s^2}$ trasladado a $s+2$, es decir, $\mathcal L^{-1}\left\{\dfrac1{(s+2)^2}\right\}=te^{-2t}$ por el primer teorema de traslación. La solución es</p>
+                $$y(t)=(t+2)\,e^{-2t}.$$
+                <p>Aparece $te^{-2t}$ porque el forzamiento tiene el mismo exponente que la solución homogénea: el polo $s=-2$ es doble en $Y(s)$, lo que equivale a la regla de modificación de los coeficientes indeterminados.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Derivada e integral de la transformada; transformada de una integral</h3>
+                <p>Derivando bajo la integral, $F'(s)=\int_0^\infty f(t)(-t)e^{-st}dt$, de modo que multiplicar por $t$ equivale a derivar en $s$:</p>
+                $$\mathcal L\{t^nf(t)\}=(-1)^n\frac{d^nF}{ds^n}.$$
+                <p>Si $\lim_{t\to0^+}f(t)/t$ existe, dividir entre $t$ equivale a integrar en $s$:</p>
+                $$\mathcal L\left\{\frac{f(t)}{t}\right\}=\int_s^\infty F(\sigma)\,d\sigma.$$
+                <p>Finalmente, si $g(t)=\int_0^tf(\tau)\,d\tau$, entonces $g'=f$ y $g(0)=0$, y por la fórmula de la derivada $F=sG$, es decir,</p>
+                $$\mathcal L\left\{\int_0^tf(\tau)\,d\tau\right\}=\frac{F(s)}{s}.$$
+                <p>Esta última propiedad permite resolver ecuaciones <em>integro-diferenciales</em>, en las que $y$ aparece dentro de una integral.</p>
+            </div>
+
+            <div class="box box-danger">
+                <h3>Errores comunes</h3>
+                <ul>
+                    <li><strong>Signos en las condiciones iniciales:</strong> la fórmula es $s^2Y-s\,y(0)-y'(0)$. Un error en un signo se propaga a todo el resto del cálculo.</li>
+                    <li>Transformar mal el forzamiento: $\mathcal L\{e^{-4t}\}=\dfrac1{s+4}$. Con $\dfrac1{s-4}$ se obtiene, en realidad, la solución de otra ecuación (con $e^{4t}$).</li>
+                    <li>Aplicar el teorema de traslación en el sentido contrario: $e^{-3t}$ corresponde a $F(s+3)$, no a $F(s-3)$.</li>
+                    <li>Intentar antitransformar $\dfrac{s+2}{s^2+2s+5}$ sin completar el cuadrado: se debe escribir $\dfrac{(s+1)+1}{(s+1)^2+4}$.</li>
+                    <li>En ecuaciones integro-diferenciales, olvidar multiplicar <em>ambos</em> lados por $s$ al eliminar el denominador $Y/s$.</li>
+                    <li>No comprobar el resultado: siempre conviene evaluar $y(0)$ y $y'(0)$ en la solución final.</li>
+                </ul>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 2 ================= -->
+        <section id="ejercicios">
+            <h2>2. Ejercicios resueltos</h2>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 1. Transformadas con propiedades operacionales</div>
+                <div class="exercise-statement">Calcula $\mathcal L\{t^2e^{2t}\}$, $\mathcal L\{3e^{-3t}\cos2t\}$, $\mathcal L\{t\cos2t\}$, $\mathcal L\{t^2\sin2t\}$, $\mathcal L\left\{\dfrac{\sin2t}{t}\right\}$ y $\mathcal L\left\{\dfrac{e^{2t}-e^{-2t}}{t}\right\}$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>En las dos primeras interviene el primer teorema de traslación: se transforma la parte «sin exponencial» y se sustituye $s$ por $s-a$. Para $t^2e^{2t}$, $\mathcal L\{t^2\}=\dfrac2{s^3}$ con $s\to s-2$; para $3e^{-3t}\cos2t$, $\mathcal L\{3\cos2t\}=\dfrac{3s}{s^2+4}$ con $s\to s+3$:</p>
+                    $$\mathcal L\{t^2e^{2t}\}=\frac{2}{(s-2)^3},\qquad \mathcal L\{3e^{-3t}\cos2t\}=\frac{3(s+3)}{(s+3)^2+4}.$$
+                    <p>Para $t\cos2t$ derivamos la transformada del coseno y cambiamos el signo:</p>
+                    $$\mathcal L\{t\cos2t\}=-\frac{d}{ds}\left(\frac{s}{s^2+4}\right)=-\frac{(s^2+4)-2s^2}{(s^2+4)^2}=\frac{s^2-4}{(s^2+4)^2}.$$
+                    <p>Para $t^2\sin2t$ derivamos dos veces la del seno, $\dfrac{2}{s^2+4}$; la primera derivada es $\dfrac{-4s}{(s^2+4)^2}$ y la segunda,</p>
+                    $$\mathcal L\{t^2\sin2t\}=\frac{-4(s^2+4)+16s^2}{(s^2+4)^3}=\frac{12s^2-16}{(s^2+4)^3}.$$
+                    <p>En las dos últimas dividimos entre $t$; ambos cocientes tienen límite en $t=0$ (valen $2$ y $4$), de modo que podemos integrar en $s$:</p>
+                    \begin{align*}
+                    \mathcal L\left\{\frac{\sin2t}{t}\right\}&=\int_s^\infty\frac{2}{\sigma^2+4}\,d\sigma=\frac\pi2-\arctan\frac s2=\arctan\frac2s,\\
+                    \mathcal L\left\{\frac{e^{2t}-e^{-2t}}{t}\right\}&=\int_s^\infty\left(\frac1{\sigma-2}-\frac1{\sigma+2}\right)d\sigma=\ln\frac{s+2}{s-2},\qquad s\gt2.
+                    \end{align*}
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 2. Ecuación de segundo orden con forzamiento exponencial</div>
+                <div class="exercise-statement">Resuelve $y''-16y=e^{-4t}$ con $y(0)=1$ y $y'(0)=4$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Transformamos la ecuación. Con $\mathcal L\{y''\}=s^2Y-s-4$ y $\mathcal L\{e^{-4t}\}=\dfrac{1}{s+4}$ (atención al signo), resulta</p>
+                    $$s^2Y-s-4-16Y=\frac1{s+4}\quad\Longrightarrow\quad(s-4)(s+4)\,Y=(s+4)+\frac1{s+4}.$$
+                    <p>Despejando $Y$, el primer sumando se simplifica con el factor $(s+4)$, y</p>
+                    $$Y=\frac1{s-4}+\frac{1}{(s-4)(s+4)^2}.$$
+                    <p>El segundo término requiere fracciones parciales, con un factor repetido: $\dfrac{1}{(s-4)(s+4)^2}=\dfrac{A}{s-4}+\dfrac{B}{s+4}+\dfrac{C}{(s+4)^2}$. Cubriendo $s-4$ y evaluando en $s=4$, $A=\dfrac1{64}$; cubriendo $(s+4)^2$ y evaluando en $s=-4$, $C=-\dfrac18$; y como las fracciones deben decaer como $s^{-2}$, $A+B=0$, es decir $B=-\dfrac1{64}$. Antitransformando, con $\mathcal L^{-1}\left\{\dfrac1{(s+4)^2}\right\}=te^{-4t}$,</p>
+                    $$y(t)=\frac{65}{64}e^{4t}-\frac1{64}e^{-4t}-\frac t8\,e^{-4t}.$$
+                    <p>Comprobación: $y(0)=\tfrac{65}{64}-\tfrac1{64}=1$ y $y'(0)=\tfrac{260}{64}+\tfrac{4}{64}-\tfrac{8}{64}=4$. El término $te^{-4t}$ es el signo de resonancia: la exponencial del forzamiento coincide con una raíz de la ecuación característica, $r=-4$.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 3. Raíces complejas: completar el cuadrado</div>
+                <div class="exercise-statement">Resuelve $y''+2y'+5y=5$ con $y(0)=0$, $y'(0)=0$ e interpreta el resultado.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Con condiciones iniciales nulas, la ecuación transformada es $(s^2+2s+5)Y=\dfrac5s$, y por tanto</p>
+                    $$Y=\frac{5}{s\,(s^2+2s+5)}.$$
+                    <p>El factor cuadrático es irreducible, de modo que proponemos $\dfrac{A}{s}+\dfrac{Bs+C}{s^2+2s+5}$ e igualamos $5=A(s^2+2s+5)+(Bs+C)s$. En $s=0$ resulta $A=1$; los términos en $s^2$ dan $1+B=0$, es decir $B=-1$; y los términos en $s$ dan $2+C=0$, es decir $C=-2$. Completamos el cuadrado en el denominador, $s^2+2s+5=(s+1)^2+4$, y reescribimos el numerador para que aparezca $s+1$:</p>
+                    $$Y=\frac1s-\frac{s+2}{(s+1)^2+4}=\frac1s-\frac{s+1}{(s+1)^2+4}-\frac12\cdot\frac{2}{(s+1)^2+4}.$$
+                    <p>Por el primer teorema de traslación, con $a=-1$ y $b=2$, la solución es</p>
+                    $$y(t)=1-e^{-t}\left(\cos2t+\tfrac12\sin2t\right).$$
+                    <p>Los polos $s=-1\pm2i$ de la ecuación homogénea producen un transitorio que oscila con frecuencia $2$ y decae como $e^{-t}$; el polo $s=0$ del forzamiento constante produce el valor estacionario $y=\dfrac55=1$. Se verifica $y(0)=1-1=0$ y $y'(0)=0$.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 4. Resonancia y derivada de la transformada</div>
+                <div class="exercise-statement">Resuelve $y''+4y=\cos2t$ con $y(0)=0$ y $y'(0)=0$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Al transformar, $(s^2+4)Y=\dfrac{s}{s^2+4}$, es decir,</p>
+                    $$Y=\frac{s}{(s^2+4)^2}.$$
+                    <p>Este denominador, un cuadrado, no está en la tabla. Aquí ayuda la propiedad de la derivada de la transformada: como $\mathcal L\{\sin2t\}=\dfrac{2}{s^2+4}$,</p>
+                    $$\mathcal L\{t\sin2t\}=-\frac{d}{ds}\left(\frac{2}{s^2+4}\right)=\frac{4s}{(s^2+4)^2}.$$
+                    <p>Por tanto $Y=\tfrac14\,\mathcal L\{t\sin2t\}$ y la solución es</p>
+                    $$y(t)=\tfrac14\,t\sin2t.$$
+                    <p>Es el mismo resultado que se obtiene con coeficientes indeterminados cuando la frecuencia del forzamiento coincide con la natural ($\omega=2$): una oscilación cuya amplitud crece linealmente, es decir, resonancia pura. En el plano de $s$ se manifiesta como un polo doble en $s=\pm2i$.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 5. Ecuación integro-diferencial</div>
+                <div class="exercise-statement">Resuelve $y'+\displaystyle\int_0^ty(\tau)\,d\tau-2y=te^{t}$ con $y(0)=3$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Por el primer teorema de traslación, $\mathcal L\{te^t\}=\dfrac1{(s-1)^2}$. Al transformar la ecuación con la fórmula de la derivada y la de la integral, queda</p>
+                    $$sY-3+\frac Ys-2Y=\frac1{(s-1)^2}.$$
+                    <p>Para eliminar el denominador multiplicamos <em>toda</em> la ecuación por $s$, incluyendo el lado derecho:</p>
+                    $$s^2Y-3s+Y-2sY=\frac{s}{(s-1)^2}\quad\Longrightarrow\quad(s-1)^2\,Y=3s+\frac{s}{(s-1)^2}.$$
+                    <p>Despejando $Y$ y escribiendo $s=(s-1)+1$ en los numeradores para tener potencias de $s-1$,</p>
+                    $$Y=\frac{3s}{(s-1)^2}+\frac{s}{(s-1)^4}=\frac3{s-1}+\frac3{(s-1)^2}+\frac1{(s-1)^3}+\frac1{(s-1)^4}.$$
+                    <p>Cada término es una potencia de $\dfrac1{s-1}$, y como $\mathcal L^{-1}\left\{\dfrac1{(s-1)^{n+1}}\right\}=\dfrac{t^n}{n!}e^{t}$,</p>
+                    $$y(t)=e^{t}\left(3+3t+\frac{t^2}{2}+\frac{t^3}{6}\right).$$
+                    <p>Se verifica $y(0)=3$ y, sustituyendo en la ecuación, que $y'+\int_0^ty-2y=te^t$ (la sección 3 lo comprueba numéricamente).</p>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 3 ================= -->
+        <section id="python">
+            <h2>3. Simulación en Python</h2>
+            <p>El script implementa la estrategia de las tres etapas con SymPy: transforma el PVI, despeja $Y(s)$ y antitransforma. Cada resultado se compara con una integración numérica independiente (<code>solve_ivp</code>). La ecuación integro-diferencial se convierte en un sistema añadiendo $z=\int_0^ty$ como incógnita.</p>
+<pre><code>import numpy as np
+import sympy as sp
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+
+t, s = sp.symbols("t s", positive=True)
+Y = sp.Symbol("Y")
+
+def resolver_PVI(a2, a1, a0, f, y0, dy0):
+    """a2 y'' + a1 y' + a0 y = f(t), y(0) = y0, y'(0) = dy0, con Laplace."""
+    F = sp.laplace_transform(f, t, s, noconds=True)                  # 1) transformar
+    ecuacion = a2*(s**2*Y - s*y0 - dy0) + a1*(s*Y - y0) + a0*Y - F
+    Ys = sp.simplify(sp.solve(ecuacion, Y)[0])                       # 2) despejar Y(s)
+    ys = sp.simplify(sp.inverse_laplace_transform(Ys, s, t))         # 3) antitransformar
+    return Ys, ys
+
+problemas = [
+    ("Ej. 2: y'' - 16y = e^{-4t}",  (1, 0, -16, sp.exp(-4*t), 1, 4), lambda t, u: [u[1], 16*u[0] + np.exp(-4*t)], [1, 4], 1.5),
+    ("Ej. 3: y'' + 2y' + 5y = 5",   (1, 2, 5, sp.Integer(5), 0, 0),  lambda t, u: [u[1], 5 - 2*u[1] - 5*u[0]],  [0, 0], 8),
+    ("Ej. 4: y'' + 4y = cos 2t",    (1, 0, 4, sp.cos(2*t), 0, 0),    lambda t, u: [u[1], np.cos(2*t) - 4*u[0]], [0, 0], 12),
+]
+
+fig, ax = plt.subplots(2, 2, figsize=(12, 8))
+ax = ax.ravel()
+for a, (titulo, datos, campo, u0, T) in zip(ax, problemas):
+    Ys, ys = resolver_PVI(*datos)
+    print(titulo, "\n   Y(s) =", Ys, "\n   y(t) =", ys)
+    tt = np.linspace(0, T, 600)
+    exacta = sp.lambdify(t, ys, "numpy")(tt)
+    num = solve_ivp(campo, (0, T), u0, t_eval=tt, rtol=1e-10, atol=1e-12)
+    a.plot(tt, exacta, lw=2.2, label="Laplace")
+    a.plot(tt, num.y[0], "k:", lw=1.3, label="numérica")
+    a.set_title(titulo); a.set_xlabel("t"); a.legend()
+    print("   error máximo:", np.max(np.abs(exacta - num.y[0])))
+
+# Ej. 5: y' + integral(y) - 2y = t e^t, y(0) = 3  ->  sistema con z = integral de y
+T = 3
+tt = np.linspace(0, T, 600)
+exacta = np.exp(tt)*(3 + 3*tt + tt**2/2 + tt**3/6)
+num = solve_ivp(lambda t, u: [t*np.exp(t) - u[1] + 2*u[0], u[0]], (0, T), [3, 0],
+                t_eval=tt, rtol=1e-10, atol=1e-10)
+ax[3].plot(tt, exacta, lw=2.2, label="Laplace")
+ax[3].plot(tt, num.y[0], "k:", lw=1.3, label="numérica")
+ax[3].set_title("Ej. 5: ecuación integro-diferencial"); ax[3].set_xlabel("t"); ax[3].legend()
+print("Ej. 5, error relativo máximo:", np.max(np.abs(exacta - num.y[0])/exacta))
+
+for a in ax: a.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()</code></pre>
+            <figure>
+                <img class="figure" src="img/s18fig1.png" alt="Cuatro paneles que comparan la solución obtenida con Laplace con la solución numérica para los ejercicios 2 a 5">
+                <figcaption>Resultado del script.</figcaption>
+            </figure>
+        </section>
+
+        <!-- ================= SECCIÓN 4 ================= -->
+        <section id="ia">
+            <h2>4. Práctica de apoyo con Inteligencia Artificial</h2>
+            <p>Copia el siguiente prompt en tu tutor de IA:</p>
+<pre><code>Actúa como un profesor universitario de Ecuaciones Diferenciales.
+Quiero practicar la estrategia de Laplace: transformar, despejar Y(s) y
+antitransformar. Dame un PVI de segundo orden con coeficientes constantes
+(con condiciones y(0) y y'(0) no nulas) y pídeme, por separado: (1) la ED
+transformada, (2) Y(s) despejada, (3) las fracciones parciales o el cuadrado
+completado y (4) y(t). Revisa cada etapa y corrígeme, sobre todo los signos de
+las condiciones iniciales y la dirección del teorema de traslación.
+Después dame una ecuación donde el forzamiento coincida con una raíz de la
+ecuación característica y pregúntame por qué aparece t*e^(at) en la solución
+y qué ocurre con los polos de Y(s).
+Por último, pídeme que decida si la solución es estable mirando solo los
+polos de Y(s).</code></pre>
+            <p><strong>Tarea de análisis.</strong> Resuelve el mismo PVI con coeficientes indeterminados y compara: ¿qué método fue más corto? ¿Cuál obtiene las constantes con menos álgebra?</p>
+        </section>
+
+        <!-- ================= SECCIÓN 5 ================= -->
+        <section id="quiz" class="quiz-container">
+            <h2>5. Autoevaluación interactiva</h2>
+            <p>Cada examen toma 5 preguntas al azar de un banco de 10, con las opciones en orden aleatorio.</p>
+            <div id="quiz-score" class="quiz-score" role="status"></div>
+            <div id="quiz-questions"></div>
+            <div class="btn-group">
+                <button type="button" id="btn-evaluate" class="btn-action btn-evaluate">Evaluar respuestas</button>
+                <button type="button" id="btn-reload" class="btn-action btn-reload">Generar nuevo examen</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="../assets/js/sessions-data.js"></script>
+    <script src="../assets/js/session-ui.js"></script>
+    <script src="../assets/js/quiz-data/sesion18.js"></script>
+    <script src="../assets/js/quiz-engine.js"></script>
+</body>
+</html>

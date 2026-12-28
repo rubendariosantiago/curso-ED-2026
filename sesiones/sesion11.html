@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesión 11: Aplicaciones de las ED de segundo orden</title>
+
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/quiz.css">
+
+    <script src="../assets/js/mathjax-config.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body data-session="11">
+    <div class="container">
+
+        <header class="session-header">
+            <p class="session-meta">Unidad 2 · Ecuaciones diferenciales de segundo orden · Sesión 11</p>
+            <h1>Aplicaciones: vibraciones mecánicas y circuitos RLC</h1>
+        </header>
+
+        <!-- ================= SECCIÓN 1 ================= -->
+        <section id="teoria">
+            <h2>1. Marco teórico y fundamentos matemáticos</h2>
+
+            <p>Las ecuaciones lineales de segundo orden con coeficientes constantes describen sistemas mecánicos y eléctricos con la misma estructura matemática. Esta sesión integra todo lo visto en la unidad: la solución homogénea (sesión 8), la respuesta forzada (sesión 9) y, en el caso de fuerzas más generales, la variación de parámetros (sesión 10).</p>
+
+            <div class="box box-theory">
+                <h3>Sistema masa-resorte-amortiguador</h3>
+                <p>Sea $x(t)$ el desplazamiento de una masa $m$ respecto de su posición de <em>equilibrio estático</em>. Las fuerzas son la restauradora del resorte, $-kx$ (ley de Hooke), la de amortiguamiento viscoso, $-c\,x'$, y una fuerza externa $F(t)$. La segunda ley de Newton da</p>
+                $$m\,x''+c\,x'+k\,x=F(t).$$
+                <p>Si el resorte es vertical, el peso $mg$ no aparece en la ecuación: en el equilibrio $mg=ks$ (con $s$ el alargamiento estático), y la gravedad se cancela cuando $x$ se mide desde esa posición. Con $\omega_0=\sqrt{k/m}$ (frecuencia natural) y $\delta=\dfrac{c}{2m}$, la forma canónica es</p>
+                $$x''+2\delta\,x'+\omega_0^2\,x=\frac{F(t)}{m}.$$
+            </div>
+
+            <div class="box box-theory">
+                <h3>Movimiento libre ($F=0$)</h3>
+                <p>La ecuación característica $r^2+2\delta r+\omega_0^2=0$ tiene raíces $r=-\delta\pm\sqrt{\delta^2-\omega_0^2}$, y su discriminante, $\delta^2-\omega_0^2=\dfrac{c^2-4mk}{4m^2}$, clasifica el movimiento:</p>
+                <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Régimen</th><th>Condición</th><th>Raíces</th><th>Comportamiento</th></tr></thead>
+                    <tbody>
+                        <tr><td>Sobreamortiguado</td><td>$c^2\gt4mk$</td><td>Reales distintas negativas</td><td>Regreso lento, sin oscilar.</td></tr>
+                        <tr><td>Críticamente amortiguado</td><td>$c^2=4mk$</td><td>Real doble $-\delta$</td><td>Regreso más rápido sin oscilar.</td></tr>
+                        <tr><td>Subamortiguado</td><td>$c^2\lt4mk$</td><td>$-\delta\pm i\omega_d$</td><td>Oscila con $\omega_d=\sqrt{\omega_0^2-\delta^2}$ y envolvente $e^{-\delta t}$.</td></tr>
+                    </tbody>
+                </table>
+                </div>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Movimiento forzado y resonancia</h3>
+                <p>Con $F(t)=F_0\cos\omega t$ y amortiguamiento $c\gt0$, la respuesta estacionaria es $x_p=A(\omega)\cos(\omega t-\varphi)$, con</p>
+                $$A(\omega)=\frac{F_0}{\sqrt{(k-m\omega^2)^2+(c\,\omega)^2}}.$$
+                <p>Esta amplitud tiene un máximo ("resonancia práctica") en $\omega_r=\sqrt{\omega_0^2-2\delta^2}$ si $\omega_0^2\gt2\delta^2$. Si $c=0$ y $\omega=\omega_0$ ocurre la <strong>resonancia pura</strong>: la solución particular lleva un factor $t$ y la amplitud crece sin límite.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>Circuito RLC en serie y analogía eléctrica</h3>
+                <p>Por la segunda ley de Kirchhoff, la suma de las caídas de voltaje en el inductor ($L\,i'$), la resistencia ($Ri$) y el capacitor ($q/C$) iguala la fuente $E(t)$. Con $i=q'$,</p>
+                $$L\,q''+R\,q'+\frac1C\,q=E(t).$$
+                <p>La correspondencia con el sistema mecánico es exacta: $x\leftrightarrow q$, $m\leftrightarrow L$, $c\leftrightarrow R$, $k\leftrightarrow1/C$ y $F\leftrightarrow E$. Todo lo dicho sobre regímenes y resonancia se traduce al circuito.</p>
+            </div>
+
+            <div class="box box-theory">
+                <h3>El péndulo simple</h3>
+                <p>Un péndulo de longitud $L$ cumple $\theta''+\dfrac gL\sin\theta=0$, que es no lineal. Para oscilaciones pequeñas ($\sin\theta\approx\theta$) se linealiza a $\theta''+\dfrac gL\theta=0$: un oscilador armónico de frecuencia $\omega_0=\sqrt{g/L}$ y periodo $T=2\pi\sqrt{L/g}$.</p>
+            </div>
+
+            <div class="box box-danger">
+                <h3>Errores comunes</h3>
+                <ul>
+                    <li><strong>Confundir peso y masa.</strong> En el sistema inglés $m=W/g$ con $g=32$ ft/s², y la masa se mide en slugs; en el SI, $g\approx9.8$ m/s².</li>
+                    <li>Errores de signo en las condiciones iniciales: se debe fijar una convención (por ejemplo, hacia abajo positivo, de modo que una velocidad ascendente es negativa).</li>
+                    <li>Olvidar dividir entre $m$ (o $L$) al pasar a la forma canónica, o confundir $c$ con $\delta=c/2m$ en las raíces.</li>
+                    <li>Aplicar las condiciones iniciales a la solución homogénea solamente, sin la particular.</li>
+                </ul>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 2 ================= -->
+        <section id="ejercicios">
+            <h2>2. Ejercicios resueltos</h2>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 1. Movimiento libre críticamente amortiguado</div>
+                <div class="exercise-statement">Un cuerpo que pesa $8$ lb estira un resorte $2$ ft. Se sumerge en un medio que ofrece una resistencia numéricamente igual a $2$ veces la velocidad instantánea. Se suelta desde un punto $1$ ft debajo del equilibrio con una velocidad ascendente de $3$ ft/s. Determina $x(t)$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>En el sistema inglés la masa es $m=\dfrac Wg=\dfrac8{32}=\dfrac14$ slug, y por la ley de Hooke $k=\dfrac Ws=\dfrac82=4$ lb/ft. El coeficiente de amortiguamiento es $c=2$ lb·s/ft. La ecuación $\tfrac14x''+2x'+4x=0$ se simplifica, al multiplicar por $4$, a</p>
+                    $$x''+8x'+16x=0.$$
+                    <p>La ecuación característica $(r+4)^2=0$ tiene la raíz doble $r=-4$ (se verifica $c^2=4mk$, ya que $4=4\cdot\tfrac14\cdot4$), es decir, el movimiento es críticamente amortiguado y $x=(C_1+C_2t)e^{-4t}$. Con la convención de que hacia abajo es positivo, las condiciones iniciales son $x(0)=1$ y $x'(0)=-3$. La primera da $C_1=1$; como $x'=(-4C_1+C_2-4C_2t)e^{-4t}$, la segunda da $-4+C_2=-3$, es decir $C_2=1$. La solución es</p>
+                    $$x(t)=(1+t)\,e^{-4t}\ \text{ft}.$$
+                    <p>Como $(1+t)e^{-4t}\gt0$ para todo $t\ge0$, la masa nunca cruza el equilibrio: regresa a él sin oscilar, como corresponde al caso crítico.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 2. Resonancia pura</div>
+                <div class="exercise-statement">Una masa de $1$ kg cuelga de un resorte con $k=9$ N/m, sin amortiguamiento. Parte del reposo en el equilibrio y se aplica $F(t)=6\cos3t$ N. Determina $x(t)$ e interpreta.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La ecuación es $x''+9x=6\cos3t$. La homogénea tiene raíces $\pm3i$, con $x_c=C_1\cos3t+C_2\sin3t$, de modo que $\omega_0=3$ rad/s coincide con la frecuencia del forzamiento. Hay solapamiento y proponemos $x_p=t(A\cos3t+B\sin3t)$. Al derivar dos veces, los términos proporcionales a $t$ se cancelan con $9x_p$, y queda</p>
+                    $$-6A\sin3t+6B\cos3t=6\cos3t\quad\Longrightarrow\quad A=0,\ B=1.$$
+                    <p>Entonces $x=C_1\cos3t+C_2\sin3t+t\sin3t$. Las condiciones $x(0)=0$ y $x'(0)=3C_2=0$ dan $C_1=C_2=0$, y</p>
+                    $$x(t)=t\sin3t\ \text{m}.$$
+                    <p>La amplitud $t$ crece linealmente sin cota: es resonancia pura. En un sistema real, el resorte se rompería o la linealidad dejaría de ser válida.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 3. Circuito RLC: carga y corriente</div>
+                <div class="exercise-statement">Un circuito RLC en serie tiene $L=0.25$ H, $R=10\ \Omega$, $C=0.01$ F y $E(t)=100\sin10t$ V. Con $q(0)=0$ e $i(0)=0$, halla $q(t)$ e $i(t)$ y la amplitud estacionaria de la corriente.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Sustituimos en $Lq''+Rq'+\frac1Cq=E$: $0.25q''+10q'+100q=100\sin10t$. Al multiplicar por $4$,</p>
+                    $$q''+40q'+400q=400\sin10t.$$
+                    <p>La ecuación característica es $(r+20)^2=0$, con raíz doble $-20$, y $q_c=(C_1+C_2t)e^{-20t}$. Para la respuesta estacionaria proponemos $q_p=A\cos10t+B\sin10t$; al sustituir y agrupar senos y cosenos se obtiene el sistema</p>
+                    \begin{align*}
+                    300A+400B&=0,\\
+                    -400A+300B&=400,
+                    \end{align*}
+                    <p>cuya solución es $A=-0.64$ y $B=0.48$. La solución general es $q=(C_1+C_2t)e^{-20t}-0.64\cos10t+0.48\sin10t$. De $q(0)=0$ resulta $C_1=0.64$. Derivando para obtener la corriente,</p>
+                    $$i(t)=q'(t)=\big(-20C_1+C_2-20C_2t\big)e^{-20t}+6.4\sin10t+4.8\cos10t,$$
+                    <p>y la condición $i(0)=-12.8+C_2+4.8=0$ da $C_2=8$. Entonces</p>
+                    \begin{align*}
+                    q(t)&=(0.64+8t)\,e^{-20t}-0.64\cos10t+0.48\sin10t\ \text{C},\\
+                    i(t)&=-(4.8+160t)\,e^{-20t}+6.4\sin10t+4.8\cos10t\ \text{A}.
+                    \end{align*}
+                    <p>La parte con $e^{-20t}$ es el transitorio; la estacionaria de la corriente es $6.4\sin10t+4.8\cos10t=\sqrt{6.4^2+4.8^2}\,\sin(10t+\varphi)$, con amplitud $8$ A.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 4. Fuerza constante en un sistema subamortiguado</div>
+                <div class="exercise-statement">Una masa $m=1$ kg está unida a un resorte con $k=5$ N/m y un amortiguador con $c=2$ N·s/m. Se aplica una fuerza constante $F=10$ N. Si parte del reposo en $x=0$, encuentra $x(t)$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La ecuación es $x''+2x'+5x=10$. La homogénea tiene $r^2+2r+5=(r+1)^2+4=0$, es decir $r=-1\pm2i$ (subamortiguado), y $x_c=e^{-t}(C_1\cos2t+C_2\sin2t)$. Como el forzamiento es constante, proponemos $x_p=A$, y entonces $5A=10$ da $A=2$: la nueva posición de equilibrio bajo la fuerza (se verifica $F/k=2$). La solución general es $x=x_c+2$.</p>
+                    <p>De $x(0)=0$ se obtiene $C_1=-2$. Como $x'=e^{-t}\big[(-C_1+2C_2)\cos2t+(-C_2-2C_1)\sin2t\big]$, la condición $x'(0)=0$ da $-C_1+2C_2=0$, es decir $C_2=-1$. Por tanto</p>
+                    $$x(t)=2-e^{-t}\big(2\cos2t+\sin2t\big)\ \text{m}.$$
+                    <p>La masa oscila con frecuencia $\omega_d=2$ rad/s alrededor del nuevo equilibrio $x=2$ y se acerca a él exponencialmente.</p>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 5. Resonancia práctica</div>
+                <div class="exercise-statement">Para el sistema $x''+2x'+5x=10\cos\omega t$ (masa $1$ kg, $c=2$, $k=5$), determina la frecuencia $\omega$ que maximiza la amplitud de la respuesta estacionaria y el valor de ese máximo.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>La amplitud estacionaria es $A(\omega)=\dfrac{10}{\sqrt{(5-\omega^2)^2+4\omega^2}}$. Maximizar $A$ equivale a minimizar el radicando. Con $u=\omega^2$ definimos $D(u)=(5-u)^2+4u$, cuya derivada es $D'(u)=-2(5-u)+4=2u-6$, que se anula en $u=3$ y corresponde a un mínimo porque $D''=2\gt0$. Entonces</p>
+                    $$\omega_r=\sqrt3\approx1.73\ \text{rad/s},\qquad D(3)=4+12=16,\qquad A_{\max}=\frac{10}{4}=2.5\ \text{m}.$$
+                    <p>Este resultado coincide con la fórmula $\omega_r=\sqrt{\omega_0^2-2\delta^2}=\sqrt{5-2}=\sqrt3$. Observa que la frecuencia de máxima respuesta no es la natural $\omega_0=\sqrt5\approx2.24$, sino menor; y que $2.5$ m supera la deformación estática $F_0/k=2$ m en un $25\,\%$. Si el amortiguamiento fuera mayor ($\omega_0^2\le2\delta^2$) no habría máximo.</p>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- ================= SECCIÓN 3 ================= -->
+        <section id="python">
+            <h2>3. Simulación en Python</h2>
+            <p>El script reproduce los ejercicios 1, 2, 3 y 5. En los tres primeros compara la solución analítica con una integración numérica; en el último muestra la curva de resonancia.</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+
+fig, ax = plt.subplots(2, 2, figsize=(12, 8))
+ax = ax.ravel()
+
+def comparar(a, t, exacta, f, y0, titulo, ylab):
+    num = solve_ivp(f, (t[0], t[-1]), y0, t_eval=t, rtol=1e-10, atol=1e-12)
+    a.plot(t, exacta, lw=2.2, label="Analítica")
+    a.plot(num.t, num.y[0], "k:", lw=1.2, label="Numérica")
+    a.set_title(titulo); a.set_xlabel("t"); a.set_ylabel(ylab)
+    a.grid(alpha=0.3); a.legend()
+    print(titulo, "-> error máximo:", np.max(np.abs(exacta - num.y[0])))
+
+# Ej. 1: x'' + 8x' + 16x = 0, x(0) = 1, x'(0) = -3
+t = np.linspace(0, 3, 400)
+comparar(ax[0], t, (1 + t)*np.exp(-4*t),
+         lambda t, u: [u[1], -8*u[1] - 16*u[0]], [1, -3],
+         "Ej. 1: crítico", "x (ft)")
+
+# Ej. 2: x'' + 9x = 6 cos 3t, x(0) = x'(0) = 0
+t = np.linspace(0, 20, 800)
+comparar(ax[1], t, t*np.sin(3*t),
+         lambda t, u: [u[1], 6*np.cos(3*t) - 9*u[0]], [0, 0],
+         "Ej. 2: resonancia pura", "x (m)")
+
+# Ej. 3: q'' + 40q' + 400q = 400 sin 10t, q(0) = q'(0) = 0
+t = np.linspace(0, 2, 600)
+q = (0.64 + 8*t)*np.exp(-20*t) - 0.64*np.cos(10*t) + 0.48*np.sin(10*t)
+comparar(ax[2], t, q,
+         lambda t, u: [u[1], 400*np.sin(10*t) - 40*u[1] - 400*u[0]], [0, 0],
+         "Ej. 3: carga en el circuito RLC", "q (C)")
+
+# Ej. 5: curva de resonancia A(w) = 10 / sqrt((5 - w^2)^2 + 4 w^2)
+w = np.linspace(0, 4, 500)
+A = 10/np.sqrt((5 - w**2)**2 + 4*w**2)
+ax[3].plot(w, A, lw=2.2)
+ax[3].plot(np.sqrt(3), 2.5, "ro", label="máximo: w = √3, A = 2.5")
+ax[3].axhline(2, color="gray", ls=":", label="deformación estática F0/k = 2")
+ax[3].set_title("Ej. 5: curva de resonancia")
+ax[3].set_xlabel("ω (rad/s)"); ax[3].set_ylabel("A (m)")
+ax[3].grid(alpha=0.3); ax[3].legend()
+
+plt.tight_layout()
+plt.show()</code></pre>
+            <figure>
+                <img class="figure" src="img/s11fig1.png" alt="Cuatro paneles: movimiento crítico, resonancia pura con amplitud creciente, carga del circuito RLC y curva de resonancia con máximo en raíz de 3">
+                <figcaption>Resultado del script.</figcaption>
+            </figure>
+        </section>
+
+        <!-- ================= SECCIÓN 4 ================= -->
+        <section id="ia">
+            <h2>4. Práctica de apoyo con Inteligencia Artificial</h2>
+            <p>Copia el siguiente prompt en tu modelo de IA para practicar el planteamiento, que es la parte más difícil de las aplicaciones:</p>
+<pre><code>Actúa como un profesor universitario de Física y Ecuaciones Diferenciales.
+Genera un problema de aplicación (masa-resorte o circuito RLC) con
+valores numéricos y condiciones iniciales, e indícame las unidades.
+Pídeme, en este orden: (1) la ecuación diferencial, con las unidades
+convertidas correctamente (por ejemplo, peso a masa en slugs),
+(2) el régimen de amortiguamiento, justificado con el discriminante,
+(3) la solución con las condiciones iniciales y (4) una interpretación física.
+Después de cada etapa, corrige mis cálculos y mis signos antes de continuar.</code></pre>
+            <p><strong>Tarea de análisis.</strong> Dibuja el análogo eléctrico de tu problema mecánico y comprueba que el régimen de amortiguamiento coincide.</p>
+        </section>
+
+        <!-- ================= SECCIÓN 5 ================= -->
+        <section id="quiz" class="quiz-container">
+            <h2>5. Autoevaluación interactiva</h2>
+            <p>Cada examen toma 5 preguntas al azar de un banco de 10, con las opciones en orden aleatorio.</p>
+            <div id="quiz-score" class="quiz-score" role="status"></div>
+            <div id="quiz-questions"></div>
+            <div class="btn-group">
+                <button type="button" id="btn-evaluate" class="btn-action btn-evaluate">Evaluar respuestas</button>
+                <button type="button" id="btn-reload" class="btn-action btn-reload">Generar nuevo examen</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="../assets/js/sessions-data.js"></script>
+    <script src="../assets/js/session-ui.js"></script>
+    <script src="../assets/js/quiz-data/sesion11.js"></script>
+    <script src="../assets/js/quiz-engine.js"></script>
+</body>
+</html>

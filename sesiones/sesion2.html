@@ -3,319 +3,253 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sesión: Ecuaciones Diferenciales Separables</title>
-    <!-- Configuración de MathJax -->
-    <script>
-        window.MathJax = {
-            tex: {
-                inlineMath: [['\\(', '\\)']],
-                displayMath: [['$$', '$$']]
-            }
-        };
-    </script>
+    <title>Sesión 2: Ecuaciones diferenciales separables y dinámica poblacional</title>
+
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/quiz.css">
+
+    <script src="../assets/js/mathjax-config.js"></script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-    
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 20px;
-            background-color: #f9f9f9;
-        }
-        
-        .canvas-module {
-            background-color: #ffffff;
-            padding: 40px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-
-        /* Estilos obligatorios */
-        h2 {
-            color: #1A237E;
-            border-bottom: 3px solid #1A237E;
-            padding-bottom: 10px;
-        }
-
-        h3 {
-            color: #1A237E;
-            margin-top: 30px;
-        }
-
-        h4 {
-            color: #00695C; 
-            font-size: 1.2em;
-            margin-bottom: 5px;
-            margin-top: 25px;
-        }
-
-        .solucion {
-            color: #D84315;
-            font-weight: bold;
-        }
-
-        hr.separador {
-            border: 0;
-            border-top: 2px solid #1976D2;
-            margin: 40px 0;
-            opacity: 0.6;
-        }
-
-        pre {
-            background-color: #2d2d2d;
-            color: #f8f8f2;
-            padding: 15px;
-            border-radius: 5px;
-            overflow-x: auto;
-            font-family: 'Courier New', Courier, monospace;
-        }
-
-        blockquote.prompt-ia {
-            border-left: 5px solid #0056b3;
-            background-color: #e9f2fb;
-            padding: 15px;
-            font-style: italic;
-            border-radius: 0 8px 8px 0;
-        }
-
-        .quiz-question {
-            background-color: #f5f7fa;
-            border: 1px solid #e1e4e8;
-            padding: 20px;
-            margin-bottom: 20px;
-            border-radius: 8px;
-        }
-
-        .quiz-options {
-            list-style: none;
-            padding: 0;
-        }
-
-        .quiz-options li { margin: 10px 0; }
-        .quiz-options label { cursor: pointer; display: flex; align-items: center; }
-        .quiz-options input[type="radio"] { margin-right: 10px; transform: scale(1.2); }
-
-        .btn-verificar {
-            background-color: #1976D2;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 1em;
-            margin-top: 10px;
-            transition: background-color 0.3s;
-        }
-        .btn-verificar:hover { background-color: #115293; }
-
-        .feedback-box {
-            margin-top: 15px;
-            padding: 15px;
-            border-radius: 5px;
-            display: none;
-        }
-        .feedback-correct { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-        .feedback-incorrect { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-    </style>
 </head>
-<body>
+<body data-session="2">
+    <div class="container">
 
-<div class="canvas-module">
-    <h2>Ecuaciones Diferenciales Separables y Dinámica Poblacional</h2>
+        <header class="session-header">
+            <p class="session-meta">Unidad 1 · Ecuaciones diferenciales de primer orden · Sesión 2</p>
+            <h1>Ecuaciones diferenciales separables y dinámica poblacional</h1>
+        </header>
 
-    <h3>1. Introducción y Objetivos</h3>
-    <p>Una ecuación diferencial ordinaria de primer orden de la forma \( \frac{dy}{dx} = f(x,y) \) se dice que es <strong>separable</strong> o que tiene variables separables si es posible factorizar la función \( f(x,y) \) como el producto de una función exclusiva de \( x \) por una función exclusiva de \( y \). Es decir: $$ \frac{dy}{dx} = g(x)h(y) $$</p>
-    <p>Este es uno de los métodos más fundamentales en el estudio de las ecuaciones diferenciales. Su importancia radica en que nos permite modelar una infinidad de fenómenos naturales, desde el enfriamiento de un objeto hasta la propagación de un virus y el crecimiento de poblaciones.</p>
-    
-    <p><strong>Objetivos de la sesión:</strong></p>
-    <ul>
-        <li>Identificar ecuaciones diferenciales que son de variables separables.</li>
-        <li>Aplicar técnicas de integración avanzadas para resolver analíticamente ecuaciones separables.</li>
-        <li>Modelar e interpretar sistemas de crecimiento poblacional (Malthus, Logístico y con Efecto Allee).</li>
-    </ul>
+        <!-- ================= SECCIÓN 1 ================= -->
+        <section id="teoria">
+            <h2>1. Marco teórico y fundamentos matemáticos</h2>
 
-    <hr class="separador">
+            <div class="box box-theory">
+                <h3>Definición</h3>
+                <p>Una ED de primer orden $\dfrac{dy}{dx}=f(x,y)$ es <strong>separable</strong> si el lado derecho se factoriza como el producto de una función solo de $x$ por una función solo de $y$:</p>
+                $$\frac{dy}{dx}=g(x)\,h(y).$$
+                <p>El método debe su utilidad a que reduce el problema a dos integrales ordinarias, una en cada variable. Es la herramienta básica para modelar fenómenos que van del enfriamiento de un objeto al crecimiento de una población.</p>
+            </div>
 
-    <h3>2. Desarrollo y Ejercicios Operativos</h3>
-    <p>Para resolver estas ecuaciones, el procedimiento consiste en separar algebraicamente las variables (las \( y \) con \( dy \) y las \( x \) con \( dx \)) y luego integrar ambos miembros de la ecuación: $$ \int \frac{1}{h(y)} dy = \int g(x) dx + C $$</p>
+            <div class="box box-theory">
+                <h3>Método de solución</h3>
+                <p>Para los valores de $y$ donde $h(y)\neq0$, dividimos entre $h(y)$ y multiplicamos por $dx$ para llevar cada variable a su lado:</p>
+                $$\frac{dy}{h(y)}=g(x)\,dx \quad\Longrightarrow\quad \int\frac{dy}{h(y)}=\int g(x)\,dx+C.$$
+                <p>El resultado suele quedar en forma <em>implícita</em>, $H(y)=G(x)+C$. Conviene despejar $y$ solo si es posible y útil, y siempre indicar el intervalo donde la solución es válida.</p>
+            </div>
 
-    <h4>Ejercicio 1</h4>
-    <p>Resuelve la ecuación diferencial: $$ x \frac{dy}{dx} = \frac{1}{y^3} $$ </p>
-    <p><span class="solucion">Solución:</span> Separando las variables, multiplicamos por \( y^3 \) y por \( \frac{dx}{x} \): se tiene
-    $$ y^3 dy = \frac{1}{x} dx $$
-    Integrando ambos lados:
-    $$ \int y^3 dy = \int \frac{1}{x} dx \implies \frac{y^4}{4} = \ln|x| + C $$
-    Despejando \( y \), obtenemos la solución general implícita o explícita: $$ y = \pm \sqrt[4]{4\ln|x| + C_1} $$ (donde \( C_1 = 4C \)).</p>
+            <div class="box box-danger">
+                <h3>Errores comunes</h3>
+                <ul>
+                    <li><strong>Soluciones perdidas:</strong> cada raíz $y_0$ de $h(y)=0$ da una solución constante $y\equiv y_0$ que la división eliminó. Hay que revisarlas aparte.</li>
+                    <li><strong>No toda ED es separable:</strong> $y'=x+y$ no se factoriza como $g(x)h(y)$. Tampoco es separable $y'=\sin(xy)$.</li>
+                    <li>Integrar un lado respecto a $x$ y el otro respecto a $y$ <em>sin</em> haber separado antes, o poner una constante en cada lado en vez de una sola.</li>
+                </ul>
+            </div>
 
-    <h4>Ejercicio 2</h4>
-    <p>Resuelve la ecuación: $$ \frac{dy}{dx} = y^2 e^{-x} $$ </p>
-    <p><span class="solucion">Solución:</span> Separamos variables pasando \( y^2 \) dividiendo y \( dx \) multiplicando:
-    $$ y^{-2} dy = e^{-x} dx $$
-    ntegrando ambos miembros:
-    $$ \int y^{-2} dy = \int e^{-x} dx \implies -y^{-1} = -e^{-x} + C $$
-    Multiplicando por -1 y despejando \( y \): $$ \frac{1}{y} = e^{-x} - C \implies y = \frac{1}{e^{-x} - C} $$)</p>
+            <h3>Tres modelos de población</h3>
+            <p>Sea $P(t)$ el tamaño de una población en el tiempo $t$. Los modelos de esta sesión son ED autónomas, $P'=F(P)$, y por tanto separables. Sus <strong>equilibrios</strong> son las raíces de $F(P)=0$, y su estabilidad se decide por el signo de $F$ a cada lado.</p>
+            <div class="table-wrap">
+            <table>
+                <thead><tr><th>Modelo</th><th>Ecuación</th><th>Equilibrios</th><th>Comportamiento</th></tr></thead>
+                <tbody>
+                    <tr><td>Malthus</td><td>$P'=kP$</td><td>$P=0$ (inestable)</td><td>Crecimiento exponencial ilimitado; válido a corto plazo.</td></tr>
+                    <tr><td>Logístico</td><td>$P'=kP\left(1-\dfrac PN\right)$</td><td>$P=0$ (inestable), $P=N$ (estable)</td><td>Curva sigmoidea; la población tiende a la capacidad de carga $N$.</td></tr>
+                    <tr><td>Efecto Allee</td><td>$P'=kP(N-P)(P-a)$, $0\lt a\lt N$</td><td>$P=0$ (estable), $P=a$ (inestable), $P=N$ (estable)</td><td>Si $P\lt a$ se extingue; si $P\gt a$ tiende a $N$.</td></tr>
+                </tbody>
+            </table>
+            </div>
+        </section>
 
-    <h4>Ejercicio 3</h4>
-    <p>Encuentra la solución de: $$ e^x y \frac{dy}{dx} = e^{-y} + e^{-2x-y} $$</p>
-    <p><span class="solucion">Solución:</span> Primero, usamos propiedades de los exponentes para factorizar el lado derecho:
-    $$ e^x y \frac{dy}{dx} = e^{-y}(1 + e^{-2x}) $$
-    Separamos las variables:
-    $$ y e^y dy = \frac{1 + e^{-2x}}{e^x} dx = (e^{-x} + e^{-3x}) dx $$
-    Integramos. Para el lado izquierdo usamos integración por partes (\( u = y, dv = e^y dy \)):
-    $$ y e^y - e^y = -e^{-x} - \frac{1}{3}e^{-3x} + C $$
-    Esta es la solución general en forma implícita.</p>
+        <hr>
 
-    <h4>Ejercicio 4 </h4>
-    <p>Resuelve: $$ \frac{dy}{dx} = \frac{xy + 3x - y - 3}{xy - 2x + 4y - 8} $$</p>
-    <p><span class="solucion">Solución:</span> Agrupamos términos para factorizar numerador y denominador:
-    $$ \frac{dy}{dx} = \frac{x(y + 3) - 1(y + 3)}{x(y - 2) + 4(y - 2)} = \frac{(x - 1)(y + 3)}{(x + 4)(y - 2)} $$
-    Separando variables:
-    $$ \frac{y - 2}{y + 3} dy = \frac{x - 1}{x + 4} dx $$
-    Realizamos división polinomial en ambas integrales:
-    $$ \int \left( 1 - \frac{5}{y + 3} \right) dy = \int \left( 1 - \frac{5}{x + 4} \right) dx $$
-    $$ y - 5\ln|y + 3| = x - 5\ln|x + 4| + C $$</p>
+        <!-- ================= SECCIÓN 2 ================= -->
+        <section id="ejercicios">
+            <h2>2. Ejercicios resueltos</h2>
 
-    <h4>Ejercicio 5 (Problema de Valor Inicial)</h4>
-    <p>Resuelve el PVI: $$ \sin(x) dx + y \cos(x) dy = 0 ,\quad\quad \hbox{con }\quad \( y(0) = 2 $$</p>
-    <p><span class="solucion">Solución:</span> Reacomodamos la ecuación:
-    $$ y \cos(x) dy = -\sin(x) dx \implies y dy = -\frac{\sin(x)}{\cos(x)} dx = -\tan(x) dx $$
-    Integrando:
-    $$ \frac{y^2}{2} = \ln|\cos(x)| + C $$
-    Aplicamos la condición inicial \( y(\pi/) = 2 \). 
-    $$ \frac{2^2}{2} = \ln|\cos(0)| + C \implies 2 = 0 + C \implies C = 2 $$
-    Finalmente, la solución es: \( y = \sqrt{2\ln|\cos(x)| + 4} \).</p>
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 1</div>
+                <div class="exercise-statement">Resuelve $x\dfrac{dy}{dx}=\dfrac{1}{y^3}$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Multiplicamos por $y^3$ y dividimos entre $x$ (con $x\neq0$) para separar las variables, y después integramos:</p>
+                    $$y^3\,dy=\frac{dx}{x}\quad\Longrightarrow\quad \frac{y^4}{4}=\ln|x|+C.$$
+                    <p>Despejando $y$ y llamando $C_1=4C$, la solución general es</p>
+                    $$y=\pm\sqrt[4]{4\ln|x|+C_1}.$$
+                </div>
+            </div>
 
-    <hr class="separador">
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 2</div>
+                <div class="exercise-statement">Resuelve $\dfrac{dy}{dx}=y^2e^{-x}$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Observamos primero que $y=0$ es una solución constante. Para $y\neq0$ separamos e integramos:</p>
+                    $$y^{-2}\,dy=e^{-x}\,dx\quad\Longrightarrow\quad -\frac1y=-e^{-x}+C.$$
+                    <p>Multiplicando por $-1$ y despejando $y$,</p>
+                    $$y=\frac{1}{e^{-x}-C}.$$
+                    <p>La solución $y=0$ no pertenece a esta familia, y para $C\gt0$ la solución deja de existir en el punto donde $e^{-x}=C$.</p>
+                </div>
+            </div>
 
-    <h3>3. Aplicaciones Prácticas: Dinámica Poblacional</h3>
-    <p>Sea \( P(t) \) el tamaño de una población en el tiempo \( t \).</p>
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 3</div>
+                <div class="exercise-statement">Encuentra la solución de $e^{x}y\dfrac{dy}{dx}=e^{-y}+e^{-2x-y}$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Factorizamos el lado derecho con las propiedades de los exponentes: $e^{-y}+e^{-2x-y}=e^{-y}(1+e^{-2x})$. Separamos las variables,</p>
+                    $$ye^{y}\,dy=\frac{1+e^{-2x}}{e^{x}}\,dx=\big(e^{-x}+e^{-3x}\big)\,dx.$$
+                    <p>El lado izquierdo requiere integración por partes con $u=y$ y $dv=e^{y}dy$, y el derecho es inmediato:</p>
+                    $$ye^{y}-e^{y}=-e^{-x}-\frac13e^{-3x}+C.$$
+                    <p>Esta es la solución general en forma implícita.</p>
+                </div>
+            </div>
 
-    <h4>A. Modelo de Malthus (Crecimiento Ilimitado)</h4>
-    <p>Supone que la tasa de crecimiento es proporcional a la población presente: $$ \frac{dP}{dt} = kP $$</p>
-    <p><span class="solucion">Solución paso a paso:</span> Separamos variables: \( \frac{dP}{P} = k dt \). Integrando: \( \ln(P) = kt + C \). Despejando: \( P(t) = P_0 e^{kt} \). Este modelo es válido solo a corto plazo.</p>
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 4</div>
+                <div class="exercise-statement">Resuelve $\dfrac{dy}{dx}=\dfrac{xy+3x-y-3}{xy-2x+4y-8}$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>El lado derecho no es evidentemente un producto, pero agrupando términos sí se factoriza:</p>
+                    $$\frac{dy}{dx}=\frac{x(y+3)-(y+3)}{x(y-2)+4(y-2)}=\frac{(x-1)(y+3)}{(x+4)(y-2)}.$$
+                    <p>Separamos variables, observando que $y=-3$ es una solución constante:</p>
+                    $$\frac{y-2}{y+3}\,dy=\frac{x-1}{x+4}\,dx.$$
+                    <p>Cada fracción es impropia (grados iguales), así que dividimos: $\dfrac{y-2}{y+3}=1-\dfrac{5}{y+3}$ y $\dfrac{x-1}{x+4}=1-\dfrac{5}{x+4}$. Integrando,</p>
+                    $$y-5\ln|y+3|=x-5\ln|x+4|+C.$$
+                </div>
+            </div>
 
-    <h4>B. Modelo Logístico (Capacidad de Carga)</h4>
-    <p>Introduce un límite ecológico \( N \) (capacidad de carga): $$ \frac{dP}{dt} = kP \left(1 - \frac{P}{N}\right) $$</p>
-    <p><span class="solucion">Solución paso a paso:</span> Separando: \( \frac{dP}{P(1 - P/N)} = k dt \). Usamos fracciones parciales: \( \frac{1}{P} + \frac{1/N}{1 - P/N} \). Integrando: \( \ln|P| - \ln|1 - P/N| = kt + C \). Al despejar, se obtiene la curva sigmoidea: $$ P(t) = \frac{N}{1 + \left(\frac{N - P_0}{P_0}\right) e^{-kt}} $$</p>
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 5. Problema de valor inicial</div>
+                <div class="exercise-statement">Resuelve el PVI $\sin x\,dx+y\cos x\,dy=0$, $\;y(0)=2$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Reacomodamos la ecuación como $y\cos x\,dy=-\sin x\,dx$ y, para $\cos x\neq0$, separamos:</p>
+                    $$y\,dy=-\tan x\,dx\quad\Longrightarrow\quad \frac{y^2}{2}=\ln|\cos x|+C.$$
+                    <p>La condición inicial $y(0)=2$ da $\tfrac{4}{2}=\ln1+C$, es decir $C=2$. Despejando y eligiendo la raíz positiva, que es la que cumple $y(0)=2$,</p>
+                    $$y(x)=\sqrt{2\ln|\cos x|+4}.$$
+                    <p>La raíz existe solo si $\ln\cos x\ge-2$, es decir $\cos x\ge e^{-2}$. El intervalo de existencia que contiene a $x_0=0$ es $|x|\lt\arccos(e^{-2})\approx1.435$.</p>
+                </div>
+            </div>
 
-    <h4>C. Modelo con Efecto Allee (Umbral de Supervivencia)</h4>
-    <p>En algunas especies, si la población cae por debajo de un umbral \( a \), se extingue. El modelo es: $$ \frac{dP}{dt} = kP(N - P)(P - a) $$ donde \( 0 < a < N \).</p>
-    <p><span class="solucion">Análisis:</span> Separar e integrar requiere 3 fracciones parciales. Lo importante es el análisis cualitativo:</p>
-    <ul>
-        <li>Si \( P > N \): \( dP/dt < 0 \) (la población decrece a \( N \)).</li>
-        <li>Si \( a < P < N \): \( dP/dt > 0 \) (la población crece a \( N \)).</li>
-        <li>Si \( P < a \): \( dP/dt < 0 \) (la población decrece a 0, extinción).</li>
-    </ul>
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 6. Modelo de Malthus y modelo logístico</div>
+                <div class="exercise-statement">
+                    Resuelve el modelo de Malthus $P'=kP$ con $P(0)=P_0$ y el modelo logístico $P'=kP\left(1-\dfrac PN\right)$ con $P(0)=P_0$, donde $0\lt P_0\lt N$.
+                </div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>En el modelo de Malthus separamos $\dfrac{dP}{P}=k\,dt$, integramos para obtener $\ln P=kt+C$ y aplicamos $P(0)=P_0$:</p>
+                    $$P(t)=P_0e^{kt}.$$
+                    <p>La población crece sin límite, lo cual es realista solo a corto plazo. Para el modelo logístico, con $P\neq0$ y $P\neq N$, separamos variables:</p>
+                    $$\frac{dP}{P\left(1-\frac PN\right)}=k\,dt.$$
+                    <p>La descomposición en fracciones parciales es $\dfrac{1}{P\left(1-P/N\right)}=\dfrac1P+\dfrac{1/N}{1-P/N}$, y al integrar queda</p>
+                    $$\ln|P|-\ln\left|1-\frac PN\right|=kt+C \quad\Longrightarrow\quad \frac{P}{1-P/N}=Ae^{kt}.$$
+                    <p>Despejamos $P$ y determinamos $A=\dfrac{P_0}{1-P_0/N}$ con la condición inicial. El resultado es la curva sigmoidea</p>
+                    $$P(t)=\frac{N}{1+\left(\dfrac{N-P_0}{P_0}\right)e^{-kt}}.$$
+                    <p>Como $e^{-kt}\to0$, resulta $P(t)\to N$: la capacidad de carga es el equilibrio estable. La tasa de crecimiento $kP(1-P/N)$ es máxima en $P=N/2$, que es el punto de inflexión de la curva.</p>
+                </div>
+            </div>
 
-    <hr class="separador">
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 7. Modelo con efecto Allee</div>
+                <div class="exercise-statement">
+                    En algunas especies, si la población cae por debajo de un umbral $a$ se extingue. Analiza el modelo $P'=kP(N-P)(P-a)$ con $0\lt a\lt N$ y $k\gt0$: halla los equilibrios, su estabilidad y la solución implícita.
+                </div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Los equilibrios son $P=0$, $P=a$ y $P=N$. Para estudiar el signo de $P'$ en cada intervalo observamos los factores: si $P\gt N$ se tiene $N-P\lt0$ y $P-a\gt0$, así que $P'\lt0$; si $a\lt P\lt N$ ambos factores son positivos y $P'\gt0$; si $0\lt P\lt a$ se tiene $P-a\lt0$ y $P'\lt0$. En consecuencia $P=0$ y $P=N$ son estables, y $P=a$ es inestable: separa las poblaciones que se extinguen de las que prosperan.</p>
+                    <p>Para la solución explícita separamos variables y descomponemos en tres fracciones parciales,</p>
+                    $$\frac{1}{P(N-P)(P-a)}=\frac{A}{P}+\frac{B}{N-P}+\frac{C}{P-a}.$$
+                    <p>Evaluando $1=A(N-P)(P-a)+BP(P-a)+CP(N-P)$ en $P=0$, $P=N$ y $P=a$ se obtiene</p>
+                    $$A=-\frac{1}{aN},\qquad B=\frac{1}{N(N-a)},\qquad C=\frac{1}{a(N-a)}.$$
+                    <p>Al integrar $\int\left(\frac AP+\frac B{N-P}+\frac C{P-a}\right)dP=\int k\,dt$ resulta la solución implícita</p>
+                    $$-\frac{1}{aN}\ln|P|-\frac{1}{N(N-a)}\ln|N-P|+\frac{1}{a(N-a)}\ln|P-a|=kt+C_1.$$
+                    <p>La gráfica de las soluciones se muestra en la sección 3. Observa que el modelo explica por qué una especie en peligro puede extinguirse aunque su hábitat sea capaz de sostenerla.</p>
+                </div>
+            </div>
+        </section>
 
-    <h3>4. Exploración Interactiva (Formativa)</h3>
-    <p>
-    Entra a la liga siguiente, allí podrás explorar los modelos de Malthus y Logístico y analizar sus diferencias: diferenciales  mediante un archivo de Python en Google-Colab  <a href=" https://colab.research.google.com/drive/1iiOrz2sraznQMP2fisZ9n2Jvxb8eJmyz?usp=sharing" target="_blank">Exploración de modelos de Malthus y Logístico</a>     
-    </p>
+        <hr>
 
+        <!-- ================= SECCIÓN 3 ================= -->
+        <section id="python">
+            <h2>3. Simulación en Python</h2>
+            <p>El script compara la solución exacta de Malthus con la logística (izquierda) y resuelve numéricamente el modelo con efecto Allee para distintas poblaciones iniciales (derecha). Las curvas que parten debajo de $a$ se extinguen y las que parten arriba convergen a $N$.</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
 
-    <hr class="separador">
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.8))
 
-    <h3>5. Práctica con Inteligencia Artificial</h3>
-    <p>Para dominar las fracciones parciales en modelos poblacionales avanzados, copia y pega este prompt en tu IA (ChatGPT o Gemini):</p>
-    <blockquote class="prompt-ia">
-        "Actúa como un profesor universitario de ecuaciones diferenciales. Muestra paso a paso cómo integrar la ecuación de variables separables del modelo de crecimiento poblacional con Efecto Allee: dP / [P(N-P)(P-a)] = k dt. Usa fracciones parciales genéricas (A, B, C) y explícame el planteamiento inicial de la descomposición sin resolver todo el álgebra pesada. Termina con una pregunta breve sobre el significado biológico de los signos de las constantes."
-    </blockquote>
-    <p><strong>Tarea de análisis:</strong> Verifica cómo la IA plantea la descomposición en fracciones simples. ¿Aseguró que los factores del denominador sean lineales? Responde a la pregunta biológica como autoevaluación.</p>
+# --- Malthus vs. logístico (soluciones exactas) ---
+k, N, P0 = 0.4, 100.0, 5.0
+t = np.linspace(0, 20, 400)
+malthus = P0*np.exp(k*t)
+logistico = N/(1 + ((N - P0)/P0)*np.exp(-k*t))
 
-    <hr class="separador">
+ax1.plot(t, malthus, "--", label="Malthus")
+ax1.plot(t, logistico, lw=2, label="Logístico")
+ax1.axhline(N, color="gray", ls=":", label="N (capacidad de carga)")
+ax1.set_ylim(0, 1.3*N)
+ax1.set_title("Malthus vs. logístico")
+ax1.set_xlabel("t"); ax1.set_ylabel("P(t)")
+ax1.legend(); ax1.grid(alpha=0.3)
 
-    <h3>6. Autoevaluación Interactiva</h3>
-    <p>Comprueba tus conocimientos conceptuales de esta sesión:</p>
+# --- Efecto Allee: P' = k P (N - P)(P - a), solución numérica ---
+kA, a = 4e-4, 20.0
+f = lambda t, P: kA*P*(N - P)*(P - a)
+tt = np.linspace(0, 60, 600)
+for P0A in [5, 15, 19, 21, 30, 60, 120]:
+    sol = solve_ivp(f, (0, 60), [P0A], t_eval=tt, rtol=1e-8)
+    ax2.plot(sol.t, sol.y[0], lw=1.8, label=f"P0 = {P0A}")
+ax2.axhline(a, color="k", ls="--", lw=1)
+ax2.axhline(N, color="gray", ls=":", lw=1)
+ax2.set_title("Efecto Allee: umbral a = 20, capacidad N = 100")
+ax2.set_xlabel("t"); ax2.set_ylabel("P(t)")
+ax2.legend(ncol=2, fontsize=8); ax2.grid(alpha=0.3)
 
-    <!-- Pregunta 1 -->
-    <div class="quiz-question">
-        <p><strong>1. ¿Cuál de las siguientes ecuaciones NO es de variables separables?</strong></p>
-        <ul class="quiz-options">
-            <li><label><input type="radio" name="q1" value="A"> A) \( y' = e^{x+y} \)</label></li>
-            <li><label><input type="radio" name="q1" value="B"> B) \( y' = x^2 y + y \)</label></li>
-            <li><label><input type="radio" name="q1" value="C"> C) \( y' = x + y \)</label></li>
-            <li><label><input type="radio" name="q1" value="D"> D) \( y' = \frac{x}{y} \)</label></li>
-        </ul>
-        <button class="btn-verificar" onclick="checkAnswer('q1', 'C')">Verificar</button>
-        <div class="feedback-box" id="feedback-q1"></div>
+plt.tight_layout()
+plt.show()</code></pre>
+            <figure>
+                <img class="figure" src="img/s2fig1.png" alt="A la izquierda, crecimiento exponencial de Malthus y curva logística que se aproxima a N; a la derecha, soluciones del modelo de Allee que se extinguen o tienden a N según la población inicial">
+                <figcaption>Resultado del script.</figcaption>
+            </figure>
+            <p><strong>Actividad formativa.</strong> Puedes explorar estos modelos de forma interactiva en <a href="https://colab.research.google.com/drive/1iiOrz2sraznQMP2fisZ9n2Jvxb8eJmyz?usp=sharing" target="_blank" rel="noopener">el cuaderno de Google Colab</a>. Modifica $k$, $N$ y $P_0$ y describe qué cambia y qué no cambia en el comportamiento a largo plazo.</p>
+        </section>
+
+        <!-- ================= SECCIÓN 4 ================= -->
+        <section id="ia">
+            <h2>4. Práctica de apoyo con Inteligencia Artificial</h2>
+            <p>Copia el siguiente prompt en la IA de tu preferencia para dominar las fracciones parciales de los modelos avanzados:</p>
+<pre><code>Actúa como un profesor universitario de Ecuaciones Diferenciales.
+Muestra cómo integrar la ecuación separable del modelo con efecto Allee:
+dP / [P(N-P)(P-a)] = k dt.
+Usa fracciones parciales con constantes genéricas A, B, C y explícame
+cómo se obtienen evaluando en las raíces, sin resolver todo el álgebra.
+Después pregúntame, una por una: (1) qué equilibrios son estables y por qué,
+(2) qué ocurre si la población inicial es exactamente a. Corrige mis
+respuestas explicando cualquier error.</code></pre>
+            <p><strong>Tarea de análisis.</strong> Compara los coeficientes que propone la IA con los del ejercicio 7. ¿Aseguró que los tres factores del denominador fueran lineales y distintos?</p>
+        </section>
+
+        <!-- ================= SECCIÓN 5 ================= -->
+        <section id="quiz" class="quiz-container">
+            <h2>5. Autoevaluación interactiva</h2>
+            <p>Cada examen toma 5 preguntas al azar de un banco de 10, con las opciones en orden aleatorio.</p>
+            <div id="quiz-score" class="quiz-score" role="status"></div>
+            <div id="quiz-questions"></div>
+            <div class="btn-group">
+                <button type="button" id="btn-evaluate" class="btn-action btn-evaluate">Evaluar respuestas</button>
+                <button type="button" id="btn-reload" class="btn-action btn-reload">Generar nuevo examen</button>
+            </div>
+        </section>
+
     </div>
 
-    <!-- Pregunta 2 -->
-    <div class="quiz-question">
-        <p><strong>2. En el modelo logístico \( P' = kP(1 - P/N) \), ¿qué sucede con la población a largo plazo si la población inicial \( P_0 \) es mayor que cero?</strong></p>
-        <ul class="quiz-options">
-            <li><label><input type="radio" name="q2" value="A"> A) Crece infinitamente.</label></li>
-            <li><label><input type="radio" name="q2" value="B"> B) Tiende a la capacidad de carga \( N \).</label></li>
-            <li><label><input type="radio" name="q2" value="C"> C) Se extingue (tiende a 0).</label></li>
-            <li><label><input type="radio" name="q2" value="D"> D) Oscila cíclicamente.</label></li>
-        </ul>
-        <button class="btn-verificar" onclick="checkAnswer('q2', 'B')">Verificar</button>
-        <div class="feedback-box" id="feedback-q2"></div>
-    </div>
-
-    <!-- Pregunta 3 -->
-    <div class="quiz-question">
-        <p><strong>3. En el modelo con efecto Allee \( P' = kP(N-P)(P-a) \), ¿qué representa el parámetro \( a \)?</strong></p>
-        <ul class="quiz-options">
-            <li><label><input type="radio" name="q3" value="A"> A) La tasa de crecimiento máxima.</label></li>
-            <li><label><input type="radio" name="q3" value="B"> B) La población inicial.</label></li>
-            <li><label><input type="radio" name="q3" value="C"> C) El umbral mínimo de supervivencia; por debajo de \( a \), la población se extingue.</label></li>
-            <li><label><input type="radio" name="q3" value="D"> D) El número de depredadores.</label></li>
-        </ul>
-        <button class="btn-verificar" onclick="checkAnswer('q3', 'C')">Verificar</button>
-        <div class="feedback-box" id="feedback-q3"></div>
-    </div>
-
-</div>
-
-<script>
-    const feedbacks = {
-        'q1': "Correcto. La opción C (\( y' = x + y \)) es una ecuación lineal, pero NO puede factorizarse como un producto \( g(x)h(y) \). Las demás sí: en A tenemos \( e^x e^y \), en B tenemos \( y(x^2+1) \) y D ya está separada.",
-        'q2': "Correcto. El término \( (1 - P/N) \) actúa como un freno ecológico. Matemáticamente, \( \lim_{t \to \infty} P(t) = N \), independientemente de la población inicial (siempre que \( P_0 > 0 \)).",
-        'q3': "Correcto. Si \( P < a \), el factor \( (P - a) \) se vuelve negativo, haciendo que \( P' < 0 \). Biológicamente, representa una población tan pequeña que los individuos no pueden encontrar parejas para reproducirse."
-    };
-
-    function checkAnswer(questionId, correctOption) {
-        const options = document.getElementsByName(questionId);
-        let selectedValue = null;
-        
-        for (const option of options) {
-            if (option.checked) {
-                selectedValue = option.value;
-                break;
-            }
-        }
-
-        const feedbackBox = document.getElementById('feedback-' + questionId);
-
-        if (!selectedValue) {
-            alert("Por favor, selecciona una respuesta.");
-            return;
-        }
-
-        feedbackBox.style.display = "block";
-        feedbackBox.classList.remove('feedback-correct', 'feedback-incorrect');
-
-        if (selectedValue === correctOption) {
-            feedbackBox.classList.add('feedback-correct');
-            feedbackBox.innerHTML = `<strong>¡Correcto!</strong> <br> ${feedbacks[questionId]}`;
-        } else {
-            feedbackBox.classList.add('feedback-incorrect');
-            feedbackBox.innerHTML = `<strong>Incorrecto (Opción ${selectedValue}).</strong> <br> <em>Explicación:</em> ${feedbacks[questionId]}`;
-        }
-        
-        if(window.MathJax) {
-            MathJax.typesetPromise([feedbackBox]).catch(function (err) {
-                console.log('Error MathJax: ' + err.message);
-            });
-        }
-    }
-</script>
-
+    <script src="../assets/js/sessions-data.js"></script>
+    <script src="../assets/js/session-ui.js"></script>
+    <script src="../assets/js/quiz-data/sesion2.js"></script>
+    <script src="../assets/js/quiz-engine.js"></script>
 </body>
 </html>

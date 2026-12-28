@@ -3,409 +3,269 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sesión: Ecuaciones Diferenciales Lineales y Mezclas</title>
-    <!-- Configuración de MathJax -->
-    <script>
-        window.MathJax = {
-            tex: {
-                inlineMath: [['\\(', '\\)']],
-                displayMath: [['$$', '$$']]
-            }
-        };
-    </script>
+    <title>Sesión 4: Ecuaciones diferenciales exactas</title>
+
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/quiz.css">
+
+    <script src="../assets/js/mathjax-config.js"></script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-    
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 20px;
-            background-color: #f9f9f9;
-        }
-        
-        .canvas-module {
-            background-color: #ffffff;
-            padding: 40px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-
-        /* Estilos obligatorios según el prompt maestro */
-        h2 {
-            color: #1A237E;
-            border-bottom: 3px solid #1A237E;
-            padding-bottom: 10px;
-        }
-
-        h3 {
-            color: #1A237E;
-            margin-top: 30px;
-        }
-
-        h4 {
-            color: #00695C; 
-            font-size: 1.2em;
-            margin-bottom: 5px;
-            margin-top: 25px;
-        }
-
-        .solucion {
-            color: #D84315;
-            font-weight: bold;
-        }
-
-        hr.separador {
-            border: 0;
-            border-top: 2px solid #1976D2;
-            margin: 40px 0;
-            opacity: 0.6;
-        }
-
-        .image-placeholder {
-            border: 2px dashed #9e9e9e;
-            background-color: #f5f5f5;
-            color: #757575;
-            text-align: center;
-            padding: 40px;
-            margin: 20px 0;
-            border-radius: 8px;
-            font-style: italic;
-        }
-
-        pre {
-            background-color: #2d2d2d;
-            color: #f8f8f2;
-            padding: 15px;
-            border-radius: 5px;
-            overflow-x: auto;
-            font-family: 'Courier New', Courier, monospace;
-        }
-
-        blockquote.prompt-ia {
-            border-left: 5px solid #0056b3;
-            background-color: #e9f2fb;
-            padding: 15px;
-            font-style: italic;
-            border-radius: 0 8px 8px 0;
-        }
-
-        /* Estilos de Quiz */
-        .quiz-question {
-            background-color: #f5f7fa;
-            border: 1px solid #e1e4e8;
-            padding: 20px;
-            margin-bottom: 20px;
-            border-radius: 8px;
-        }
-
-        .quiz-options {
-            list-style: none;
-            padding: 0;
-        }
-
-        .quiz-options li { margin: 10px 0; }
-        .quiz-options label { cursor: pointer; display: flex; align-items: flex-start; }
-        .quiz-options input[type="radio"] { margin-right: 10px; margin-top: 5px; transform: scale(1.2); }
-
-        .btn-verificar {
-            background-color: #1976D2;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 1em;
-            margin-top: 10px;
-            transition: background-color 0.3s;
-        }
-        .btn-verificar:hover { background-color: #115293; }
-
-        .feedback-box {
-            margin-top: 15px;
-            padding: 15px;
-            border-radius: 5px;
-            display: none;
-        }
-        .feedback-correct { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-        .feedback-incorrect { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-    </style>
 </head>
-<body>
+<body data-session="4">
+    <div class="container">
 
-<div class="canvas-module">
-    <h2>Ecuaciones Diferenciales Lineales y Problemas de Mezclas</h2>
+        <header class="session-header">
+            <p class="session-meta">Unidad 1 · Ecuaciones diferenciales de primer orden · Sesión 4</p>
+            <h1>Ecuaciones diferenciales exactas y factores integrantes</h1>
+        </header>
 
-    <h3>1. Introducción y Objetivos</h3>
-    <p>Una ecuación diferencial de primer orden se dice que es <strong>lineal</strong> si se puede escribir en la forma estándar:</p>
-    <p>$$ \frac{dy}{dx} + P(x)y = Q(x) $$</p>
-    <p>A diferencia de las ecuaciones separables u homogéneas, la estrategia para resolver estas ecuaciones es  elegante: multiplicamos toda la ecuación por una función especial llamada <strong>Factor Integrante</strong>, denotado como \( \mu(x) \). Al hacer esto, el lado izquierdo de la ecuación se comprime  en la derivada de un producto. La fórmula para el factor integrante es siempre:</p>
-    <p>$$ \mu(x) = e^{\int P(x) dx} $$</p>
-    
-    <p><strong>Objetivos de la sesión:</strong></p>
-    <ul>
-        <li>Llevar cualquier ecuación lineal de primer orden a su forma estándar.</li>
-        <li>Calcular el factor integrante \( \mu(x) \) y utilizarlo para resolver la ecuación.</li>
-        <li>Modelar y resolver problemas físicos de <strong>mezclas y soluciones</strong> utilizando ecuaciones lineales.</li>
-    </ul>
+        <!-- ================= SECCIÓN 1 ================= -->
+        <section id="teoria">
+            <h2>1. Marco teórico y fundamentos matemáticos</h2>
 
-    <hr class="separador">
+            <p>Hasta ahora hemos resuelto ecuaciones reconociendo una estructura algebraica: variables separables, homogeneidad. La idea de esta sesión es distinta y de naturaleza geométrica: una ecuación $M\,dx+N\,dy=0$ se puede integrar directamente cuando el lado izquierdo es la diferencial total de alguna función $F(x,y)$. En ese caso las soluciones son simplemente las curvas de nivel de $F$.</p>
 
-    <h3>2. Desarrollo y Ejercicios Operativos</h3>
-    <p>El método de resolución sigue los cuatro pasos siguientes:</p>
-    <ul>
-    <li>  Escribir en forma estándar, 
-    <li>  Calcular el factor integrante  $$  \mu(x) = e^{\int P(x) dx}  $$
-     <li>   Calcular el tpermino \(I\):   $$  I = \int \mu Q(x) dx  $$
-      <li>   Usar la fórmula  $$ y=\frac{I+C}{\mu}  $$
-    </ul> 
+            <div class="box box-theory">
+                <h3>Diferencial total y ecuación exacta</h3>
+                <p>Si $F(x,y)$ tiene derivadas parciales continuas, su <strong>diferencial total</strong> es</p>
+                $$dF=\frac{\partial F}{\partial x}\,dx+\frac{\partial F}{\partial y}\,dy.$$
+                <p>La ecuación $M(x,y)\,dx+N(x,y)\,dy=0$ es <strong>exacta</strong> si existe una función $F$, llamada <em>función potencial</em>, tal que</p>
+                $$\frac{\partial F}{\partial x}=M,\qquad \frac{\partial F}{\partial y}=N.$$
+                <p>Entonces la ecuación equivale a $dF=0$, y su solución general implícita es la familia de curvas de nivel</p>
+                $$F(x,y)=C.$$
+                <p>En términos físicos, $\mathbf{F}=(M,N)$ es un campo <em>conservativo</em> con potencial $F$, y las soluciones de la ED son las curvas equipotenciales.</p>
+            </div>
 
-    <h4>Ejercicio 1 </h4>
-    <p>Resuelve la ecuación diferencial: $$ \frac{dy}{dx} + \frac{2}{x}y = 3 $$</p>
-    <p><span class="solucion">Solución:</span> Ya está en forma estándar. Identificamos $$ P(x) = \frac{2}{x}  \hbox{  y  }  Q(x) = 3 $$
-    Calculamos el factor integrante:</p>
-    <p>$$ \mu(x)  = e^{\int P(x) dx} = e^{\int \frac{2}{x} dx} = e^{2\ln|x|} = e^{\ln(x^2)} = x^2 $$</p>
-    <p>Calculamos \(I\) :</p>
-    <p>$$ I= \int \mu Q(x) dx= \int 3x^2dx = x^3$$</p>
-    <p>Finalmente, la solución es::</p>
-    <p>$$ y =\frac{I+C}{\mu} =\frac{x^3+C}{x^2}  =    x + \frac{C}{x^2} $$</p>
+            <div class="box box-theory">
+                <h3>Criterio de exactitud</h3>
+                <p>Sean $M$, $N$, $M_y$ y $N_x$ continuas en un rectángulo $R$. Entonces $M\,dx+N\,dy=0$ es exacta en $R$ si y solo si</p>
+                $$\frac{\partial M}{\partial y}=\frac{\partial N}{\partial x}.$$
+                <p><em>Necesidad.</em> Si existe $F$ con $F_x=M$ y $F_y=N$, la igualdad de las derivadas parciales mixtas da $M_y=F_{xy}=F_{yx}=N_x$.</p>
+                <p><em>Suficiencia.</em> Se construye $F$. Integrando $F_x=M$ respecto a $x$, $F=\int M\,dx+g(y)$. Para que $F_y=N$ debe cumplirse $g'(y)=N-\dfrac{\partial}{\partial y}\!\int M\,dx$. El lado derecho no depende de $x$, porque su derivada respecto a $x$ es $N_x-M_y=0$, así que $g$ se obtiene integrando respecto a $y$.</p>
+            </div>
 
-    <h4>Ejercicio 2 </h4>
-    <p>Resuelve: $$ x \frac{dy}{dx} - 4y = x^6 e^x $$</p>
-    <p><span class="solucion">Solución:</span> Dividimos entre \( x \) para llevarla a la forma estándar:</p>
-    <p>$$ \frac{dy}{dx} - \frac{4}{x}y = x^5 e^x $$</p>
-    <p>Aquí $$ P(x) = -\frac{4}{x}, \quad \hbox{ y } \quad   Q(x) = x^5 e^x   $$. El factor integrante es:</p>
-    <p>$$ \mu(x) = e^{\int P(x) dx}= e^{\int -\frac{4}{x} dx} = e^{-4\ln(x)} = x^{-4} $$
-     De donde $$ I= \int \mu Q(x) dx=\int \mu(x) Q(x)dx= \int  x^{-4}x^5 e^x  dx  = \int  x e^x  dx$$
-    Integramos (usando integración por partes: 
-    $$ I = x e^x - e^x $$ Por lo cual 
-    $$ y = \frac{I+C}{\mu} =\frac{ x e^x - e^x+C}{x^{-4} } =x^5 e^x - x^4 e^x + C x^4 $$</p>
+            <div class="box box-theory">
+                <h3>Método de solución</h3>
+                <p>Se verifica $M_y=N_x$. Se integra $M$ respecto a $x$ tratando $y$ como constante, y se agrega una función incógnita de $y$:</p>
+                $$F(x,y)=\int M(x,y)\,dx+g(y).$$
+                <p>Se deriva respecto a $y$ y se iguala a $N$; de ahí sale $g'(y)$, que se integra para hallar $g(y)$. La solución es $F(x,y)=C$. También puede comenzarse integrando $N$ respecto a $y$, y conviene elegir la integral más sencilla.</p>
+            </div>
 
-    <h4>Ejercicio 3</h4>
-    <p>Encuentra la solución general de: $$ \cos(x)\frac{dy}{dx} + \sin(x)y = 1  \hbox{ para  }  x \in (-\pi/2, \pi/2) $$.</p>
-    <p><span class="solucion">Solución:</span> Dividimos por \( \cos(x) \):</p>
-    <p>$$ \frac{dy}{dx} + \tan(x)y = \sec(x) $$</p>
-    <p>Identificamos $$ P(x) = \tan(x) , \quad \hbox{ y } \quad   Q(x) = \sec(x) $$ Calculamos el factor integrante:
-    $$ \mu(x)= e^{\int P(x) dx} = e^{\int \tan(x) dx} = e^{\ln|\sec(x)|} = \sec(x) $$
-      De donde $$ I=\int \mu Q(x)dx= \int  \sec(x)\sec(x) dx  =\int  \sec^2(x)dx=\tan(x)$$
-    Entonces
-    $$ y = \frac{I+C}{\mu} =\frac{ \tan(x)+C}{ \sec(x)} = \sin(x) + C\cos(x)  $$</p>
+            <div class="box box-theory">
+                <h3>Factores integrantes</h3>
+                <p>Si $M_y\neq N_x$, a veces existe una función $\mu(x,y)$ tal que $\mu M\,dx+\mu N\,dy=0$ sí es exacta. La condición $(\mu M)_y=(\mu N)_x$ equivale a</p>
+                $$\mu_yM-\mu_xN=\mu\,(N_x-M_y).$$
+                <p>Esta ecuación en derivadas parciales es difícil en general, pero se simplifica en dos casos importantes:</p>
+                <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Condición</th><th>Factor integrante</th></tr></thead>
+                    <tbody>
+                        <tr><td>$\dfrac{M_y-N_x}{N}=f(x)$ depende solo de $x$</td><td>$\mu(x)=\exp\!\left(\displaystyle\int f(x)\,dx\right)$</td></tr>
+                        <tr><td>$\dfrac{N_x-M_y}{M}=h(y)$ depende solo de $y$</td><td>$\mu(y)=\exp\!\left(\displaystyle\int h(y)\,dy\right)$</td></tr>
+                    </tbody>
+                </table>
+                </div>
+                <p>En el primer caso $\mu_y=0$ y la condición se reduce a $\mu'/\mu=(M_y-N_x)/N$. En el segundo, $\mu_x=0$ y se reduce a $\mu'/\mu=(N_x-M_y)/M$.</p>
+            </div>
 
+            <div class="box box-theory">
+                <h3>Conexión con lo ya estudiado</h3>
+                <p>Toda ecuación separable $g(x)\,dx+h(y)\,dy=0$ es exacta, con $F=\int g\,dx+\int h\,dy$. Y toda lineal $y'+P(x)y=Q(x)$, escrita como $(Py-Q)\,dx+dy=0$, cumple $\dfrac{M_y-N_x}{N}=P(x)$, de modo que su factor integrante $\mu=e^{\int P\,dx}$ es el caso $\mu(x)$ de esta sesión.</p>
+            </div>
 
-    <h4>Ejercicio 4 </h4>
-    <p>Resuelve el Problema de Valor Inicial (PVI) y genera su gráfica: 
-    $$ y' + y = \sin(x) , \hbox{ con }  y(0) = 1 $$</p>
-    <p><span class="solucion">Solución:</span> 
-    La forma estándar nos da 
-    $$ P(x) = 1, \quad \hbox{ y } \quad   Q(x) =\sin(x)    $$
-    Luego $$ \mu= e^{\int P(x) dx} = e^{\int 1 dx} = e^x $$
-    También  $$ I=\int \mu Q(x)dx=  \sin(x) e^x = \frac{1}{2}e^x (\sin(x) - \cos(x))  $$
-    Recuerde que la integral \( \int e^x \sin(x) dx \) es cíclica (se hace por partes dos veces):
-    Finalmente, la solución es:
-    $$ y = \frac{I+C}{\mu} =\frac{ \frac{1}{2}e^x (\sin(x) - \cos(x)) +C }{ e^x } = \frac{1}{2}( \sin(x) - \cos(x) )+Ce^{-x}  $$
-     Aplicamos la condición inicial \( y(0) = 1 \):
-    $$ 1 = \frac{1}{2}(0 - 1) + C e^0 \implies 1 = -\frac{1}{2} + C \implies C = \frac{3}{2} $$
-    La solución particular es entonces: $$ y = \frac{1}{2}(\sin(x) - \cos(x)) + \frac{3}{2}e^{-x} .$$
-     En la figura siguiente se muestra la gráfica de la curva solución. Nota que al aumentar \(x\) desaparece el término exponencial (esa es nuestra solución estable) </p>
-          <div style="text-align: center;">
-             <img src="img/s4fig1.png" alt="ejemplo" width="450" height="300">
-      </div>
-    
+            <div class="box box-danger">
+                <h3>Errores comunes</h3>
+                <ul>
+                    <li>Olvidar la función $g(y)$ al integrar $M$ respecto a $x$ y agregar solo una constante. La «constante» de integración respecto a $x$ puede depender de $y$.</li>
+                    <li>Aplicar el criterio sin escribir antes la ecuación en la forma $M\,dx+N\,dy=0$; un signo mal ubicado cambia $M_y$ y $N_x$.</li>
+                    <li>Multiplicar por $\mu$ y no verificar de nuevo la exactitud. Además, donde $\mu$ se anula o no está definido pueden perderse o aparecer soluciones.</li>
+                    <li>Creer que $M_y=N_x$ basta en cualquier dominio. Para $M=\dfrac{-y}{x^2+y^2}$, $N=\dfrac{x}{x^2+y^2}$ se cumple $M_y=N_x$ en $\mathbb{R}^2\setminus\{(0,0)\}$, pero no existe un potencial univaluado allí: la integral de línea sobre la circunferencia unitaria vale $2\pi$. El criterio requiere un dominio simplemente conexo.</li>
+                </ul>
+            </div>
+        </section>
 
-    <h4>Ejercicio 5 </h4>
-    <p>Resuelve: $$ (x^2+1)\frac{dy}{dx} + 3xy = 6x $$</p>
-    <p><span class="solucion">Solución:</span> Dividimos entre \( (x^2+1) \):</p>
-    <p>$$ \frac{dy}{dx} + \frac{3x}{x^2+1}y = \frac{6x}{x^2+1} $$</p>
-    <p>El factor integrante requiere sustitución \( u = x^2+1, du = 2x dx \):
-    $$ \mu = e^{\int P(x) dx}= \exp\left(\int \frac{3x}{x^2+1} dx\right) = \exp\left(\frac{3}{2}\ln(x^2+1)\right) = (x^2+1)^{3/2} $$
-    Calculamos ahora \(I\), tenemos
-              $$ I=\int \mu Q(x)dx= \ int  \frac{6x}{x^2+1} (x^2+1)^{3/2} dx = \int 6x  (x^2+1)^{1/2} dx  $$
-     Integramos usando otra vez \(  u = x^2+1; \quad\quad du=2xdx \)  
-                  $$ I= \frac{I+C}{\mu} =\int \mu  Q(x)dx= 3 \int u^{1/2}  du=  2u^{3/2}  = 2 (x^2+1)^{3/2}$$
-                  Finalmente 
-    $$    y = \frac{I+C}{\mu} =\frac{ 2 (x^2+1)^{3/2}+C }{(x^2+1)^{3/2}  }= 
-        2 + C(x^2+1)^{-3/2}  $$
-    </p>
+        <hr>
 
-    <hr class="separador">
+        <!-- ================= SECCIÓN 2 ================= -->
+        <section id="ejercicios">
+            <h2>2. Ejercicios resueltos</h2>
 
-    <h3>3. Aplicaciones Prácticas: Problemas de Mezclas</h3>
-    <p>Uno de los usos más clásicos de las ecuaciones lineales es el modelado de tanques de mezcla. Sea \( A(t) \) la cantidad de soluto (ej. sal) en un tanque en el instante \( t \). La rapidez con la que cambia el soluto es la diferencia entre la razón de entrada y la razón de salida:</p>
-    <p>$$ \frac{dA}{dt} = R_{entrada} - R_{salida} $$</p>
-    <p>Donde: <br>
-    \( R_{entrada} = \text{(Concentración entra)} \times \text{(Flujo entra)} \)<br>
-    \( R_{salida} = \text{(Concentración en el tanque)} \times \text{(Flujo sale)} = \left(\frac{A(t)}{V(t)}\right) \times \text{(Flujo sale)} \)</p>
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 1. Verificación y construcción del potencial</div>
+                <div class="exercise-statement">Resuelve $(2xy+3)\,dx+(x^2-1)\,dy=0$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Identificamos $M=2xy+3$ y $N=x^2-1$. Como $M_y=2x$ y $N_x=2x$, la ecuación es exacta en todo el plano. Integramos $M$ respecto a $x$:</p>
+                    $$F(x,y)=\int(2xy+3)\,dx+g(y)=x^2y+3x+g(y).$$
+                    <p>Derivamos respecto a $y$ e igualamos a $N$: $x^2+g'(y)=x^2-1$, de donde $g'(y)=-1$ y $g(y)=-y$. La solución general es</p>
+                    $$x^2y+3x-y=C\quad\Longrightarrow\quad y=\frac{C-3x}{x^2-1}.$$
+                    <p>Como comprobación, la diferencial de $F$ es $(2xy+3)\,dx+(x^2-1)\,dy$, que es la ecuación original. Observa que se trata también de una ecuación lineal en $y$, y que la solución explícita falla en $x=\pm1$.</p>
+                </div>
+            </div>
 
-    <h4>Problema A: Volumen Constante</h4>
-    <p>Un tanque contiene inicialmente 100 Litros de agua pura. Se bombea una salmuera que contiene 0.2 kg de sal por litro a razón de 5 L/min. La mezcla se mantiene uniforme mediante agitación y sale del tanque a la misma razón (5 L/min). Encuentra la cantidad de sal \( A(t) \) en cualquier tiempo.</p>
-    <p><span class="solucion">Solución </span></p>
-    <p>Planteamos las razones. $$ R_{entrada} = (0.2 \text{ kg/L})(5 \text{ L/min}) = 1 \text{ kg/min} $$
-    Como el flujo que entra es igual al que sale, el volumen es constante \( V(t) = 100 \). Entonces 
-    $$ R_{salida} = \left(\frac{A}{100}\right) \times 5 = \frac{A}{20}. $$
-    La ecuación diferencial es: $$ \frac{dA}{dt} = R_{entrada} - R_{salida} \implies \frac{dA}{dt} = 1 - \frac{A}{20} \implies \frac{dA}{dt} + \frac{1}{20}A = 1 $$
-    El factor integrante es:$$ \mu(t) = e^{\int \frac{1}{20} dt} = e^{t/20} $$.
-       Además, $$ I=\int \mu(t) Q(t)dt= \int  e^{t/20}  dx =20 e^{t/20} $$
-   por lo cual 
-    $$  A(t) = \frac{I+C}{\mu} = \frac{20 e^{t/20}+C}{e^{t/20} } = 20 + C e^{-t/20} .$$
-    Usando la condición inicial: \( A(0) = 0 \) (agua pura) se tiene: $$0 = 20 + C \implies C = -20 $$
-    Finalmente, la solución es: $$ A(t) = 20(1  - e^{-t/20}  ) \hbox{ kg } $$.</p>
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 2. Problema de valor inicial con funciones trascendentes</div>
+                <div class="exercise-statement">Resuelve el PVI
+                    $$\big(e^{2y}-y\cos xy\big)\,dx+\big(2xe^{2y}-x\cos xy+2y\big)\,dy=0,\qquad y(0)=2.$$
+                </div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Derivamos con cuidado, usando la regla del producto y la de la cadena en $\cos xy$. Para $M=e^{2y}-y\cos xy$ resulta</p>
+                    $$M_y=2e^{2y}-\cos xy+xy\sin xy,$$
+                    <p>y para $N=2xe^{2y}-x\cos xy+2y$ resulta</p>
+                    $$N_x=2e^{2y}-\cos xy+xy\sin xy.$$
+                    <p>Ambas coinciden, así que la ecuación es exacta. Integramos $M$ respecto a $x$, observando que $\int y\cos xy\,dx=\sin xy$:</p>
+                    $$F(x,y)=xe^{2y}-\sin xy+g(y).$$
+                    <p>Al derivar respecto a $y$, $F_y=2xe^{2y}-x\cos xy+g'(y)$, y al compararlo con $N$ queda $g'(y)=2y$, es decir $g(y)=y^2$. La solución general es</p>
+                    $$xe^{2y}-\sin xy+y^2=C.$$
+                    <p>La condición $y(0)=2$ da $0-0+4=C$, así que la solución del PVI es la curva implícita</p>
+                    $$xe^{2y}-\sin xy+y^2=4.$$
+                    <p>Despejar $y$ explícitamente no es posible en términos elementales; en la práctica la curva se grafica como nivel de $F$.</p>
+                </div>
+            </div>
 
-    <h4>Problema B: Volumen Variable </h4>
-    <p>Un tanque contiene inicialmente 200 Litros de agua con 10 kg de sal. Entra salmuera a 1 kg/L a una velocidad de 3 L/min. La mezcla sale a 2 L/min. Encuentra \( A(t) \).</p>
-    <p><span class="solucion">Solución:</span></p>
-    <p> En este caso \( R_{entrada} = (1)(3) = 3 \).
-    El volumen cambia, ya que entran 3 y salen 2. $$V(t) = 200 + (3 - 2)t = 200 + t $$
-    <p>La razón de salida es  $$ R_{salida} = \frac{A}{200+t} \times 2 = \frac{2A}{200+t} $$
-     Tenemos entonces la ecuación diferencial:  $$ \frac{dA}{dt} + \frac{2}{200+t}A = 3 $$
-    Calculamos el factor integrante: $$ \mu(t) = e^{\int \frac{2}{200+t} dt} = e^{2\ln(200+t)} = (200+t)^2 $$
-   Además,  $$ I=\int \mu(t) Q(t)dt= \int 3 (200+t)^2 dt = (200+t)^3 + C$$
-   Finalmente, $$ A(t) = \frac{I+C}{\mu}  =\frac{  (200+t)^3 + C C}{(200+t)^2}   = (200+t) + \frac{C}{(200+t)^2} $$
-    Usando la condición inicial \( A(0) = 10 \) se tiene $$ 10 = 200 + \frac{C}{200^2} \implies -190 = \frac{C}{40000} \implies C = -7,600,000 $$
-    Por lo cual, la solución es: $$ A(t) = (200+t) - \frac{7,600,000}{(200+t)^2} $$
-       En la figura siguiente se muestra la gráfica de la curva solución. </p>
-          <div style="text-align: center;">
-             <img src="img/s4fig2.png" alt="ejemplo" width="450" height="300">
-      </div>
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 3. Factor integrante $\mu(x)$</div>
+                <div class="exercise-statement">Resuelve $(x^2+y^2+x)\,dx+xy\,dy=0$ para $x\gt0$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Aquí $M=x^2+y^2+x$ y $N=xy$, de modo que $M_y=2y$ y $N_x=y$. No es exacta. Probamos con un factor que dependa solo de $x$:</p>
+                    $$\frac{M_y-N_x}{N}=\frac{2y-y}{xy}=\frac1x,$$
+                    <p>que sí depende solo de $x$. Entonces $\mu(x)=\exp\!\left(\int\frac{dx}{x}\right)=x$. Multiplicamos la ecuación por $x$:</p>
+                    $$(x^3+xy^2+x^2)\,dx+x^2y\,dy=0.$$
+                    <p>Ahora $M_y=2xy=N_x$, y la ecuación es exacta. Integrando $M$ respecto a $x$ obtenemos $F=\dfrac{x^4}{4}+\dfrac{x^2y^2}{2}+\dfrac{x^3}{3}+g(y)$. Como $F_y=x^2y+g'(y)$ debe igualar $x^2y$, resulta $g'(y)=0$. Multiplicando por $12$ para eliminar fracciones, la solución general es</p>
+                    $$3x^4+6x^2y^2+4x^3=C.$$
+                    <p>Como $\mu=x$ se anula en $x=0$, la recta $x=0$ requiere análisis aparte; allí $dx=0$ y $N=0$, de modo que $x=0$ satisface también la ecuación original en forma diferencial.</p>
+                </div>
+            </div>
 
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 4. Factor integrante $\mu(y)$ y solución perdida</div>
+                <div class="exercise-statement">Resuelve $y\,dx+\big(2xy-e^{-2y}\big)\,dy=0$.</div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Con $M=y$ y $N=2xy-e^{-2y}$ se tiene $M_y=1$ y $N_x=2y$, así que no es exacta. Como $\dfrac{M_y-N_x}{N}$ depende de $x$ y de $y$, probamos con la otra condición:</p>
+                    $$\frac{N_x-M_y}{M}=\frac{2y-1}{y}=2-\frac1y,$$
+                    <p>que depende solo de $y$. Entonces</p>
+                    $$\mu(y)=\exp\!\left(\int\Big(2-\frac1y\Big)dy\right)=\frac{e^{2y}}{y}.$$
+                    <p>Al multiplicar queda $e^{2y}\,dx+\Big(2xe^{2y}-\dfrac1y\Big)dy=0$, que es exacta porque $M_y=2e^{2y}=N_x$. Integrando respecto a $x$, $F=xe^{2y}+g(y)$, y de $F_y=2xe^{2y}+g'(y)=2xe^{2y}-\dfrac1y$ obtenemos $g(y)=-\ln|y|$. La solución es</p>
+                    $$xe^{2y}-\ln|y|=C.$$
+                    <p>El factor $\mu$ no está definido en $y=0$, y precisamente la función constante $y\equiv0$ satisface la ecuación original ($dy=0$ y $M=0$) sin pertenecer a la familia encontrada. Es una solución que el factor integrante hizo perder.</p>
+                </div>
+            </div>
 
-    <hr class="separador">
-    
+            <div class="exercise-card">
+                <div class="exercise-title">Ejercicio 5. Aplicación en termodinámica: entropía y proceso adiabático</div>
+                <div class="exercise-statement">
+                    Para $n$ moles de un gas ideal, el calor intercambiado en un proceso reversible cumple, por mol, $\delta Q=C_v\,dT+\dfrac{RT}{V}\,dV$, con $C_v$ y $R$ constantes. Demuestra que $\delta Q$ no es una diferencial exacta, encuentra un factor integrante y deduce la ley de los procesos adiabáticos ($\delta Q=0$).
+                </div>
+                <span class="solution-tag">Solución</span>
+                <div class="exercise-body">
+                    <p>Tomamos $T$ como la variable independiente y $V$ como la dependiente: $M=C_v$ y $N=\dfrac{RT}{V}$. Como $M_V=0$ y $N_T=\dfrac RV$, la forma no es exacta: el calor no es una función de estado. Busquemos un factor $\mu(T)$:</p>
+                    $$\frac{M_V-N_T}{N}=\frac{-R/V}{RT/V}=-\frac1T,$$
+                    <p>que depende solo de $T$. Por tanto $\mu(T)=\exp\!\left(-\int\frac{dT}{T}\right)=\dfrac1T$. Multiplicando $\delta Q$ por $1/T$ queda</p>
+                    $$\frac{\delta Q}{T}=\frac{C_v}{T}\,dT+\frac RV\,dV=d\big(C_v\ln T+R\ln V\big)=dS,$$
+                    <p>que sí es exacta, con potencial $S=C_v\ln T+R\ln V+\text{cte}$. Este es el origen de la <strong>entropía</strong>: $1/T$ es el factor integrante del calor reversible. Para un proceso adiabático, $\delta Q=0$ implica $dS=0$, es decir $C_v\ln T+R\ln V=C$, y exponenciando,</p>
+                    $$T\,V^{R/C_v}=\text{constante}.$$
+                    <p>Como $R=C_p-C_v$, se tiene $R/C_v=\gamma-1$ con $\gamma=C_p/C_v$, y se recupera la ley clásica $TV^{\gamma-1}=\text{constante}$.</p>
+                </div>
+            </div>
+        </section>
 
-    <h3>4. Exploración Interactiva </h3>
-    <p>  Entra a la liga siguiente, allí podrás explorar la solución del problema de mezclas 
-    mediante un archivo de Python en Google-Colab
-      <a href=" https://colab.research.google.com/drive/1Tf16RnnBu3Wuof5UQa-hI8vt_yQJ_kln?usp=sharing" target="_blank">Mezclas</a> 
- 
-    </p>
+        <hr>
 
-    <hr class="separador">
+        <!-- ================= SECCIÓN 3 ================= -->
+        <section id="python">
+            <h2>3. Simulación en Python</h2>
+            <p>El primer script comprueba gráficamente el significado geométrico de una ecuación exacta. Dibuja las curvas de nivel del potencial del ejercicio 3 y, sobre ellas, el campo de direcciones tangente de la ecuación <em>original</em>: los vectores $(N,-M)$ son tangentes a las curvas, que son las soluciones.</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
 
-    <h3>5. Práctica con Inteligencia Artificial</h3>
-    <p>El uso del Factor Integrante es una herramienta matemática que asombra la primera vez que se ve. Para desmitificarlo, copia y pega el siguiente prompt en tu IA (ChatGPT o Gemini):</p>
-    <blockquote class="prompt-ia">
-        "Actúa como un profesor universitario de ecuaciones diferenciales. Explícame matemáticamente y paso a paso por qué al multiplicar la ecuación y' + P(x)y = Q(x) por el factor integrante e^(∫P(x)dx), el lado izquierdo de la ecuación se convierte mágicamente en la derivada perfecta de un producto. Usa la regla del producto del cálculo diferencial en tu explicación y hazlo muy claro."
-    </blockquote>
-    <p><strong>Tarea de análisis:</strong> Presta mucha atención al paso donde la IA deriva la función exponencial \( e^{\int P(x)dx} \) usando la regla de la cadena y el Teorema Fundamental del Cálculo. Ésta es la clave de todo el método.</p>
+# Potencial del ejercicio 3 (tras multiplicar por mu = x):
+# F(x, y) = x^4/4 + x^2 y^2/2 + x^3/3
+x, y = np.meshgrid(np.linspace(0.05, 3, 400), np.linspace(-3, 3, 400))
+F = x**4/4 + x**2*y**2/2 + x**3/3
 
-    <hr class="separador">
+fig, ax = plt.subplots(figsize=(7.5, 6))
+cs = ax.contour(x, y, F, levels=[0.5, 1, 2, 4, 8, 16, 32], cmap="viridis")
+ax.clabel(cs, fmt="%.1f", fontsize=8)
 
-    <h3>6. Autoevaluación Interactiva</h3>
-    <p>Comprueba tus conocimientos conceptuales y de modelado de esta sesión seleccionando la respuesta correcta:</p>
+# Campo tangente de la ED original M dx + N dy = 0, con
+# M = x^2 + y^2 + x  y  N = x y: el vector (N, -M) es tangente a la solución
+xs, ys = np.meshgrid(np.linspace(0.2, 3, 16), np.linspace(-3, 3, 16))
+M = xs**2 + ys**2 + xs
+N = xs*ys
+norm = np.hypot(N, M)
+ax.quiver(xs, ys, N/norm, -M/norm, angles="xy", color="#3730a3", alpha=0.5)
 
-    <!-- Pregunta 1 -->
-    <div class="quiz-question">
-        <p><strong>1. ¿Cuál de las siguientes ecuaciones es LINEAL de primer orden?</strong></p>
-        <ul class="quiz-options">
-            <li><label><input type="radio" name="q1" value="A"> A) \( \quad \frac{dy}{dx} + xy^2 = x \)</label></li>
-            <li><label><input type="radio" name="q1" value="B"> B) \(  \quad y \frac{dy}{dx} + 3x = 0 \)</label></li>
-            <li><label><input type="radio" name="q1" value="C"> C) \(  \quad  x^2 \frac{dy}{dx} - e^x y = \sin(x) \)</label></li>
-            <li><label><input type="radio" name="q1" value="D"> D) \(  \quad \frac{dy}{dx} = \sin(y) + x \)</label></li>
-        </ul>
-        <button class="btn-verificar" onclick="checkAnswer('q1', 'C')">Verificar</button>
-        <div class="feedback-box" id="feedback-q1"></div>
+ax.set_xlim(0, 3); ax.set_ylim(-3, 3)
+ax.set_title("Curvas de nivel de F y campo tangente (x > 0)")
+ax.set_xlabel("x"); ax.set_ylabel("y"); ax.grid(alpha=0.3)
+plt.show()</code></pre>
+            <figure>
+                <img class="figure" src="img/s4fig1.png" alt="Curvas de nivel del potencial F con el campo de direcciones tangente a ellas">
+                <figcaption>Las curvas de nivel de $F$ son tangentes al campo de direcciones.</figcaption>
+            </figure>
+            <p>El segundo script automatiza el análisis con álgebra simbólica (SymPy): decide si una ecuación es exacta, construye el potencial y, si no lo es, busca un factor integrante $\mu(x)$ o $\mu(y)$. Úsalo para verificar tus resultados, no para sustituir el cálculo a mano.</p>
+<pre><code>import sympy as sp
+
+x, y = sp.symbols("x y", positive=True)
+
+def analizar(M, N):
+    My, Nx = sp.diff(M, y), sp.diff(N, x)
+    if sp.simplify(My - Nx) == 0:
+        F = sp.integrate(M, x)
+        g = sp.integrate(sp.simplify(N - sp.diff(F, y)), y)
+        return "exacta", sp.simplify(F + g)
+    fx = sp.simplify((My - Nx)/N)
+    if not fx.has(y):
+        return "no exacta; mu(x) =", sp.simplify(sp.exp(sp.integrate(fx, x)))
+    fy = sp.simplify((Nx - My)/M)
+    if not fy.has(x):
+        return "no exacta; mu(y) =", sp.simplify(sp.exp(sp.integrate(fy, y)))
+    return "no exacta; sin mu(x) ni mu(y)", None
+
+print(analizar(2*x*y + 3, x**2 - 1))                  # Ejercicio 1
+print(analizar(x**2 + y**2 + x, x*y))                 # Ejercicio 3
+print(analizar(y, 2*x*y - sp.exp(-2*y)))              # Ejercicio 4</code></pre>
+        </section>
+
+        <!-- ================= SECCIÓN 4 ================= -->
+        <section id="ia">
+            <h2>4. Práctica de apoyo con Inteligencia Artificial</h2>
+            <p>Copia el siguiente prompt en la IA de tu preferencia:</p>
+<pre><code>Actúa como un tutor universitario de Ecuaciones Diferenciales.
+Dame una ecuación M dx + N dy = 0 y pídeme que (1) verifique si es exacta,
+(2) construya la función potencial F(x,y) y (3) escriba la solución
+implícita. No me des la solución: espera mi respuesta, corrígeme
+explicando el error y luego dame otra.
+Haz 4 rondas: dos exactas, una que necesite un factor integrante mu(x)
+y una que necesite mu(y). En cada ronda de factor integrante, pídeme que
+justifique por qué el cociente (M_y - N_x)/N o (N_x - M_y)/M depende de una
+sola variable.
+Al final pregúntame qué pasa con la solución constante cuando mu no está
+definido en algún punto.</code></pre>
+            <p><strong>Tarea de análisis.</strong> Al terminar, compara el potencial que obtuviste con el que da la IA derivándolo: ¿recuperas exactamente $M$ y $N$?</p>
+        </section>
+
+        <!-- ================= SECCIÓN 5 ================= -->
+        <section id="quiz" class="quiz-container">
+            <h2>5. Autoevaluación interactiva</h2>
+            <p>Cada examen toma 5 preguntas al azar de un banco de 10, con las opciones en orden aleatorio.</p>
+            <div id="quiz-score" class="quiz-score" role="status"></div>
+            <div id="quiz-questions"></div>
+            <div class="btn-group">
+                <button type="button" id="btn-evaluate" class="btn-action btn-evaluate">Evaluar respuestas</button>
+                <button type="button" id="btn-reload" class="btn-action btn-reload">Generar nuevo examen</button>
+            </div>
+        </section>
+
     </div>
 
-    <!-- Pregunta 2 -->
-    <div class="quiz-question">
-        <p><strong>2. ¿Cuál es el factor integrante \( \mu(x) \) para la ecuación \( x \frac{dy}{dx} - 3y = x^4 \)?</strong></p>
-        <ul class="quiz-options">
-            <li><label><input type="radio" name="q2" value="A"> A) \(  \quad e^{-3x} \)</label></li>
-            <li><label><input type="radio" name="q2" value="B"> B) \( \quad  x^{-3} \)</label></li>
-            <li><label><input type="radio" name="q2" value="C"> C) \( \quad  x^3 \)</label></li>
-            <li><label><input type="radio" name="q2" value="D"> D) \( \quad  e^{x^4} \)</label></li>
-        </ul>
-        <button class="btn-verificar" onclick="checkAnswer('q2', 'B')">Verificar</button>
-        <div class="feedback-box" id="feedback-q2"></div>
-    </div>
-
-    <!-- Pregunta 3 -->
-    <div class="quiz-question">
-        <p><strong>3. En un problema de mezclas, si la tasa de entrada de líquido es mayor que la tasa de salida (ej. entra a 5 L/min, sale a 3 L/min), ¿qué ocurre con el término del volumen \( V(t) \) en el denominador de \( R_{salida} \)?</strong></p>
-        <ul class="quiz-options">
-            <li><label><input type="radio" name="q3" value="A"> A) Se mantiene constante y se calcula un promedio.</label></li>
-            <li><label><input type="radio" name="q3" value="B"> B) Decrece exponencialmente.</label></li>
-            <li><label><input type="radio" name="q3" value="C"> C) Es una función lineal dependiente del tiempo: \( V(t) = V_0 + 2t \).</label></li>
-            <li><label><input type="radio" name="q3" value="D"> D) No afecta a la ecuación diferencial porque el líquido está bien mezclado.</label></li>
-        </ul>
-        <button class="btn-verificar" onclick="checkAnswer('q3', 'C')">Verificar</button>
-        <div class="feedback-box" id="feedback-q3"></div>
-    </div>
-
-    <!-- Pregunta 4 -->
-    <div class="quiz-question">
-        <p><strong>4. En el Problema A (Volumen constante), ¿qué sucede con la cantidad de sal en el tanque cuando el tiempo tiende a infinito (\( t \to \infty \))?</strong></p>
-        <ul class="quiz-options">
-            <li><label><input type="radio" name="q4" value="A"> A) El tanque se vacía de sal por completo (0 kg).</label></li>
-            <li><label><input type="radio" name="q4" value="B"> B) Tiende a una cantidad estable de 20 kg (estado estacionario).</label></li>
-            <li><label><input type="radio" name="q4" value="C"> C) Crece infinitamente hasta que el tanque explota.</label></li>
-            <li><label><input type="radio" name="q4" value="D"> D) Oscila debido a que la entrada y salida son iguales.</label></li>
-        </ul>
-        <button class="btn-verificar" onclick="checkAnswer('q4', 'B')">Verificar</button>
-        <div class="feedback-box" id="feedback-q4"></div>
-    </div>
-
-    <!-- Pregunta 5 -->
-    <div class="quiz-question">
-        <p><strong>5. Al aplicar el factor integrante a la ecuación \( y' + P(x)y = Q(x) \), el lado izquierdo siempre se transforma rigurosamente en:</strong></p>
-        <ul class="quiz-options">
-            <li><label><input type="radio" name="q5" value="A"> A) \(  \quad \frac{d}{dx}[P(x) y] \)</label></li>
-            <li><label><input type="radio" name="q5" value="B"> B) \(  \quad \mu(x) Q(x) y \)</label></li>
-            <li><label><input type="radio" name="q5" value="C"> C) \(  \quad \frac{d}{dx}[\mu(x)] \cdot y \)</label></li>
-            <li><label><input type="radio" name="q5" value="D"> D) \( \quad  \frac{d}{dx}[\mu(x) y] \)</label></li>
-        </ul>
-        <button class="btn-verificar" onclick="checkAnswer('q5', 'D')">Verificar</button>
-        <div class="feedback-box" id="feedback-q5"></div>
-    </div>
-
-</div>
-
-<script>
-    const feedbacks = {
-        'q1': "La correcta es C. Para ser lineal de primer orden en la variable y, tanto y como su derivada y' deben tener potencia 1 y no ser argumento de funciones no lineales. La opción A tiene un y^2. La B multiplica y por y'. La D tiene a y dentro del seno.",
-        'q2': "La correcta es B. Primero hay que escribirla en forma estándar dividiendo todo entre x, obteniendo P(x) = -3/x. El factor es e^{∫(-3/x)dx} = e^{-3ln|x|} = x^{-3}.",
-        'q3': "La correcta es C. Si entran 5L cada minuto y salen 3L cada minuto, el volumen neto aumenta en 2L por minuto. Esto genera que el volumen sea variable de la forma V(t) = Volumen_Inicial + 2t.",
-        'q4': "La correcta es B. Matemáticamente, el término C*e^{-t/20} tiende a cero. Físicamente, el tanque se llena de una mezcla con concentración igual a la de entrada: 0.2 kg/L * 100 L = 20 kg. A esto se le conoce como el estado estable de un sistema en mezcla perfecta.",
-        'q5': "La correcta es D. Toda la ingeniería matemática detrás del factor integrante tiene como único fin forzar que el lado izquierdo de la ecuación se convierta en la derivada del producto de la función incógnita (y) por el factor integrante (μ(x))."
-    };
-
-    function checkAnswer(questionId, correctOption) {
-        const options = document.getElementsByName(questionId);
-        let selectedValue = null;
-        
-        for (const option of options) {
-            if (option.checked) {
-                selectedValue = option.value;
-                break;
-            }
-        }
-
-        const feedbackBox = document.getElementById('feedback-' + questionId);
-
-        if (!selectedValue) {
-            alert("Por favor, selecciona una respuesta.");
-            return;
-        }
-
-        feedbackBox.style.display = "block";
-        feedbackBox.classList.remove('feedback-correct', 'feedback-incorrect');
-
-        if (selectedValue === correctOption) {
-            feedbackBox.classList.add('feedback-correct');
-            feedbackBox.innerHTML = `<strong>¡Correcto!</strong> <br> ${feedbacks[questionId]}`;
-        } else {
-            feedbackBox.classList.add('feedback-incorrect');
-            feedbackBox.innerHTML = `<strong>Incorrecto (Opción ${selectedValue}).</strong> <br> <em>Explicación:</em> ${feedbacks[questionId]}`;
-        }
-        
-        if(window.MathJax) {
-            MathJax.typesetPromise([feedbackBox]).catch(function (err) {
-                console.log('Error MathJax: ' + err.message);
-            });
-        }
-    }
-</script>
-
+    <script src="../assets/js/sessions-data.js"></script>
+    <script src="../assets/js/session-ui.js"></script>
+    <script src="../assets/js/quiz-data/sesion4.js"></script>
+    <script src="../assets/js/quiz-engine.js"></script>
 </body>
 </html>
