@@ -1,0 +1,9 @@
+cff-version: 1.0.1
+message: "If you use this software, please cite it as below."
+authors:
+- family-names: Santiago Acosta
+given-names: Rubén Darío
+orcid: https://orcid.org/0000-0002-9495-9612
+title:rubendariosantiago/curso-ED-2026: Lanzamiento inicial V.0.1
+version: V.0.1
+date-released: 2026-12-28
