@@ -17,9 +17,7 @@ Cada sesión incluye teoría, ejercicios resueltos, un script de Python, un prom
 ## Cómo citar
 Consulta `CITATION.cff` (GitHub muestra el botón *Cite this repository*). Con DOI de Zenodo:
 
-> Santiago Acosta, R. D. (2026). *Ecuaciones Diferenciales. Curso 2026* (v1.0.0) [Material didáctico]. Zenodo. https://doi.org/10.5281/zenodo.XXXXXXX
-
-(El DOI se completa tras el primer release; ver `GUIA_ZENODO.md`.)
+> Santiago Acosta, R. D. (2026). *Ecuaciones Diferenciales. Curso 2026* (v1.0.0) [Material didáctico]. Zenodo. https://doi.org/10.5281/zenodo.25732548
 
 ## Licencias
 Contenido (textos, ejercicios, figuras, preguntas): CC BY 4.0 (`LICENSE-CONTENIDO.md`). Código: MIT (`LICENSE`).
